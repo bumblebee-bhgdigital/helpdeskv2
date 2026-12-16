@@ -10,10 +10,25 @@ use Platform\Notifications\NotificationDispatcher;
 class HelpdeskTicketObserver
 {
     /**
+     * Sobald story_points einen Wert bekommt (Freigabe-Button, Select, API), ist ein offener
+     * KI-Sizing-Vorschlag erledigt — kein Doppelzustand „bestätigt + Vorschlag". Siehe docs/adr/0005.
+     */
+    public function saving(HelpdeskTicket $ticket): void
+    {
+        if ($ticket->isDirty('story_points') && filled($ticket->story_points)) {
+            $ticket->ai_story_points = null;
+        }
+    }
+
+    /**
      * Neues Ticket erstellt — alle Team-Mitglieder benachrichtigen.
      */
     public function created(HelpdeskTicket $ticket): void
     {
+        // KI-Eingangs-Pipeline anstoßen (alle Erstellungswege). Läuft unabhängig von den
+        // Benachrichtigungen und ist selbst gegen fehlende KI/Config abgesichert.
+        $this->maybeDispatchAiAnalysis($ticket);
+
         if (! $ticket->team_id) {
             return;
         }
@@ -49,6 +64,20 @@ class HelpdeskTicketObserver
      */
     public function updated(HelpdeskTicket $ticket): void
     {
+        // Ticket erledigt → Wissens-Finalisierung anstoßen (Entwurf → veröffentlicht, wenn belastbar)
+        if ($ticket->wasChanged('is_done') && $ticket->is_done) {
+            try {
+                if ((bool) config('helpdesk.ai.enabled', true)) {
+                    \Platform\Helpdesk\Jobs\FinalizeTicketKnowledgeJob::dispatch($ticket->id);
+                }
+            } catch (\Throwable $e) {
+                \Illuminate\Support\Facades\Log::warning('[Helpdesk AI] Finalisierung nicht angestoßen', [
+                    'ticket_id' => $ticket->id,
+                    'error' => $e->getMessage(),
+                ]);
+            }
+        }
+
         // Ticket wurde jemandem zugewiesen
         if ($ticket->wasChanged('user_in_charge_id') && $ticket->user_in_charge_id) {
             if ($ticket->user_in_charge_id !== Auth::id()) {
@@ -69,6 +98,32 @@ class HelpdeskTicketObserver
                     );
                 }
             }
+        }
+    }
+
+    /**
+     * Stößt die KI-Eingangs-Analyse an, sofern aktiviert und die Nachricht substanziell genug ist.
+     */
+    private function maybeDispatchAiAnalysis(HelpdeskTicket $ticket): void
+    {
+        try {
+            if (! (bool) config('helpdesk.ai.enabled', true)) {
+                return;
+            }
+            if ($ticket->ai_analyzed_at) {
+                return;
+            }
+            $notes = trim((string) $ticket->notes);
+            if (mb_strlen($notes) < (int) config('helpdesk.ai.min_message_length', 20)) {
+                return;
+            }
+
+            \Platform\Helpdesk\Jobs\ClassifyTicketJob::dispatch($ticket->id);
+        } catch (\Throwable $e) {
+            \Illuminate\Support\Facades\Log::warning('[Helpdesk AI] Konnte KI-Analyse nicht anstoßen', [
+                'ticket_id' => $ticket->id,
+                'error' => $e->getMessage(),
+            ]);
         }
     }
 

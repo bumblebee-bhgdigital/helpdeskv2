@@ -15,6 +15,7 @@ class Ticket extends Component
     use WithExtraFields;
     public $ticket;
     public $dueDateModalShow = false;
+    public bool $contactModalShow = false;
     public $calendarMonth; // Aktueller Monat (1-12)
     public $calendarYear; // Aktuelles Jahr
     public $selectedDate; // Ausgewähltes Datum (Y-m-d)
@@ -41,7 +42,7 @@ class Ticket extends Component
     {
         $this->authorize('view', $helpdeskTicket);
         $this->ticket = $helpdeskTicket;
-        $this->ticket->load('helpdeskBoard');
+        $this->ticket->load(['helpdeskBoard.sla', 'userInCharge', 'user']);
 
         // Staleness-Tracking
         $this->ticket->recordView();
@@ -62,6 +63,148 @@ class Ticket extends Component
                 ->whereNull('read_at')
                 ->update(['read_at' => now()]);
         }
+    }
+
+    /**
+     * Zuletzt aktiver E-Mail-Thread dieses Tickets (Kontext-Verknüpfung aus Comms).
+     */
+    #[Computed]
+    public function latestCommsThread(): ?object
+    {
+        $threadClass = \Platform\Crm\Models\CommsEmailThread::class;
+
+        if (!class_exists($threadClass)) {
+            return null;
+        }
+
+        return $threadClass::forContext(get_class($this->ticket), $this->ticket->id)
+            ->latest('last_inbound_at')
+            ->first();
+    }
+
+    /**
+     * Kunden-Adresse aus dem verknüpften Inbound-Thread. Befüllt das "An"-Feld
+     * im Inline-Chatfenster, wenn aus dem Ticket ein neuer Thread gestartet wird.
+     * Bestehende Tickets haben bereits einen Thread – dann ist dies unkritisch.
+     */
+    #[Computed]
+    public function customerRecipients(): array
+    {
+        $address = $this->latestCommsThread?->last_inbound_from_address;
+
+        return $address ? [$address] : [];
+    }
+
+    /**
+     * CRM-Kontakt des Tickets (der "Anfragende").
+     * Auflösung: Kontakt des zuletzt aktiven Comms-Threads (Absender der letzten
+     * Kunden-Mail) vor manuell gesetztem EntityLink; ohne beides null (Empty-State).
+     */
+    #[Computed]
+    public function crmContact(): ?object
+    {
+        $contactClass = \Platform\Crm\Models\CrmContact::class;
+
+        if (!class_exists($contactClass)) {
+            return null;
+        }
+
+        // 1) Kontakt des Threads – wird beim Mail-Eingang automatisch aufgelöst
+        $contact = $this->latestCommsThread?->contact;
+        if ($contact instanceof $contactClass) {
+            return $contact->loadMissing(['emailAddresses', 'phoneNumbers', 'contactRelations.company']);
+        }
+
+        // 2) Fallback: manuell gesetzter EntityLink (Muster: ticket-preview-card)
+        try {
+            $linkService = app(\Platform\Core\Services\EntityLinkService::class);
+            $links = $linkService->getLinked(
+                $this->ticket->team_id,
+                get_class($this->ticket),
+                $this->ticket->id,
+                $contactClass,
+                'crm_contact',
+            );
+            if ($links->isNotEmpty()) {
+                $linked = $links->first()->getLinkedEntity(get_class($this->ticket), $this->ticket->id);
+                if (!empty($linked['id'])) {
+                    return $contactClass::with(['emailAddresses', 'phoneNumbers', 'contactRelations.company'])
+                        ->find($linked['id']);
+                }
+            }
+        } catch (\Throwable $e) {
+            // EntityLink ist optional – Fehler dürfen die Ticket-Ansicht nicht brechen
+        }
+
+        return null;
+    }
+
+    /**
+     * Weitere Tickets desselben Kontakts (Timeline in der Kontakt-Sidebar).
+     * Team-gefiltert, erledigte inklusive, neueste 5.
+     */
+    #[Computed]
+    public function contactTickets()
+    {
+        $threadClass = \Platform\Crm\Models\CommsEmailThread::class;
+        $contact = $this->crmContact;
+
+        if (!$contact || !class_exists($threadClass)) {
+            return collect();
+        }
+
+        // Threads speichern je nach Schreibweg FQCN oder Morph-Alias — beide Varianten abdecken
+        $contactTypeVariants = array_unique([get_class($contact), $contact->getMorphClass()]);
+
+        $threads = $threadClass::query()
+            ->whereIn('contact_type', $contactTypeVariants)
+            ->where('contact_id', $contact->id)
+            ->with('contexts')
+            ->get();
+
+        $ticketVariants = $threadClass::getContextModelVariantsFor(get_class($this->ticket));
+
+        $ticketIds = $threads
+            ->flatMap(fn ($thread) => $thread->contexts
+                ->whereIn('context_model', $ticketVariants)
+                ->pluck('context_model_id'))
+            ->merge($threads->whereIn('context_model', $ticketVariants)->pluck('context_model_id'))
+            ->filter()
+            ->unique()
+            ->reject(fn ($id) => (int) $id === (int) $this->ticket->id);
+
+        if ($ticketIds->isEmpty()) {
+            return collect();
+        }
+
+        return HelpdeskTicket::whereIn('id', $ticketIds)
+            ->where('team_id', $this->ticket->team_id)
+            ->latest('created_at')
+            ->limit(5)
+            ->get(['id', 'title', 'is_done', 'created_at']);
+    }
+
+    /**
+     * SLA-Fristen aus dem Board-SLA – rein rechnerisch ab created_at,
+     * ohne Erfüllungslogik (siehe CONTEXT.md).
+     */
+    #[Computed]
+    public function slaDue(): ?array
+    {
+        $sla = $this->ticket->sla;
+
+        if (!$sla || !$sla->is_active) {
+            return null;
+        }
+
+        return [
+            'first_response' => $sla->response_time_hours
+                ? $this->ticket->created_at->copy()->addHours($sla->response_time_hours)
+                : null,
+            'resolution' => $sla->resolution_time_hours
+                ? $this->ticket->created_at->copy()->addHours($sla->resolution_time_hours)
+                : null,
+        ];
     }
 
     public function rendered()
@@ -208,6 +351,74 @@ class Ticket extends Component
         $this->ticket->dod = $dod;
         $this->ticket->save();
         $this->newDodItem = '';
+    }
+
+    /**
+     * KI-Antwort-Entwurf als versendet markieren (Human-in-the-Loop, docs/adr/0002):
+     * Der Agent hat die Antwort über das Chatfenster gesendet — Ticket wartet auf Kundenfeedback.
+     */
+    public function markAiAnswerSent()
+    {
+        if ($this->isLockedForCurrentUser()) {
+            return;
+        }
+        $this->ticket->ai_stage = 'wartet_auf_feedback';
+        $this->ticket->last_customer_reply_at = null;
+        $this->ticket->save();
+    }
+
+    /**
+     * KI-Antwort-Entwurf verwerfen.
+     */
+    public function discardAiAnswer()
+    {
+        if ($this->isLockedForCurrentUser()) {
+            return;
+        }
+        $this->ticket->ai_draft_answer = null;
+        if ($this->ticket->ai_stage === 'beantwortet') {
+            $this->ticket->ai_stage = 'klassifiziert';
+        }
+        $this->ticket->save();
+    }
+
+    /**
+     * KI-Story-Points-Vorschlag (ab Größe M) übernehmen — Human-in-the-Loop, docs/adr/0005.
+     * Der Observer-saving-Hook leert ai_story_points, sobald story_points gesetzt wird.
+     */
+    public function applyAiStoryPoints()
+    {
+        if ($this->isLockedForCurrentUser() || ! $this->ticket->ai_story_points) {
+            return;
+        }
+        $this->ticket->story_points = $this->ticket->ai_story_points;
+        $this->ticket->save();
+    }
+
+    /**
+     * KI-Story-Points-Vorschlag verwerfen (story_points bleibt unverändert leer).
+     */
+    public function discardAiStoryPoints()
+    {
+        if ($this->isLockedForCurrentUser()) {
+            return;
+        }
+        $this->ticket->ai_story_points = null;
+        $this->ticket->save();
+    }
+
+    /**
+     * Löst die KI-Analyse manuell aus (z. B. für Demo/Test ohne Inbound-Mail).
+     */
+    public function runAiAnalysis()
+    {
+        if ($this->isLockedForCurrentUser()) {
+            return;
+        }
+        $this->ticket->ai_analyzed_at = null;
+        $this->ticket->saveQuietly();
+        \Platform\Helpdesk\Jobs\ClassifyTicketJob::dispatch($this->ticket->id);
+        $this->ticket->refresh();
     }
 
     /**

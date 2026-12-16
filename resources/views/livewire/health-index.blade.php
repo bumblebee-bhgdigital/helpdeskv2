@@ -112,75 +112,6 @@
         </x-ui-page-sidebar>
     </x-slot>
 
-    <x-slot name="activity">
-        <x-ui-page-sidebar title="Bewegung" icon="heroicon-o-bolt" width="w-80" :defaultOpen="true" storeKey="activityOpen" side="right">
-            <div class="p-4 space-y-4 bg-[var(--ui-muted-5)]">
-                <section class="p-3 rounded-lg bg-white border border-[var(--ui-border)]/40 shadow-sm">
-                    <h3 class="text-[10px] font-semibold uppercase tracking-wider text-[var(--ui-muted)] mb-2">Scope</h3>
-                    <div class="grid grid-cols-2 gap-2 text-center">
-                        <div>
-                            <div class="text-xl font-bold tabular-nums text-[var(--ui-secondary)]">{{ $totalAll }}</div>
-                            <div class="text-[10px] uppercase tracking-wider text-[var(--ui-muted)]">Boards</div>
-                        </div>
-                        <div>
-                            <div class="text-xl font-bold tabular-nums text-[var(--ui-secondary)]">{{ $movedBoardsCount }}</div>
-                            <div class="text-[10px] uppercase tracking-wider text-[var(--ui-muted)]">bewegt vs Vortag</div>
-                        </div>
-                    </div>
-                    @if($lastTakenOn)
-                        <div class="mt-3 pt-3 border-t border-[var(--ui-border)]/40 text-[10px] text-[var(--ui-muted)] text-center">
-                            Snapshot {{ $lastTakenOn->format('d.m.Y') }} · Cron nächtlich 03:15
-                        </div>
-                    @endif
-                </section>
-
-                @if($topGainers->isNotEmpty())
-                    <section class="p-3 rounded-lg bg-white border border-[var(--ui-border)]/40 shadow-sm">
-                        <h3 class="text-[10px] font-semibold uppercase tracking-wider text-emerald-700 mb-2 inline-flex items-center gap-1.5">
-                            @svg('heroicon-o-arrow-trending-up', 'w-3 h-3')
-                            <span>Größte Gewinner</span>
-                        </h3>
-                        <ul class="space-y-1.5">
-                            @foreach($topGainers as $s)
-                                @php $t = $tone($s->health_color); @endphp
-                                <li>
-                                    <a href="{{ route('helpdesk.boards.health', $s->helpdesk_board_id) }}" wire:navigate
-                                       class="flex items-center gap-2 px-2 py-1.5 rounded hover:bg-[var(--ui-muted-5)] transition-colors group">
-                                        <span class="w-2 h-2 rounded-full {{ $t['dot'] }} flex-shrink-0"></span>
-                                        <span class="flex-1 min-w-0 text-[12px] text-[var(--ui-secondary)] truncate group-hover:text-emerald-700">{{ $s->board?->name }}</span>
-                                        <span class="text-[11px] tabular-nums font-semibold text-emerald-600 flex-shrink-0">↑{{ $s->delta_health_score }}</span>
-                                    </a>
-                                </li>
-                            @endforeach
-                        </ul>
-                    </section>
-                @endif
-
-                @if($topLosers->isNotEmpty())
-                    <section class="p-3 rounded-lg bg-white border border-[var(--ui-border)]/40 shadow-sm">
-                        <h3 class="text-[10px] font-semibold uppercase tracking-wider text-rose-700 mb-2 inline-flex items-center gap-1.5">
-                            @svg('heroicon-o-arrow-trending-down', 'w-3 h-3')
-                            <span>Größte Verlierer</span>
-                        </h3>
-                        <ul class="space-y-1.5">
-                            @foreach($topLosers as $s)
-                                @php $t = $tone($s->health_color); @endphp
-                                <li>
-                                    <a href="{{ route('helpdesk.boards.health', $s->helpdesk_board_id) }}" wire:navigate
-                                       class="flex items-center gap-2 px-2 py-1.5 rounded hover:bg-[var(--ui-muted-5)] transition-colors group">
-                                        <span class="w-2 h-2 rounded-full {{ $t['dot'] }} flex-shrink-0"></span>
-                                        <span class="flex-1 min-w-0 text-[12px] text-[var(--ui-secondary)] truncate group-hover:text-emerald-700">{{ $s->board?->name }}</span>
-                                        <span class="text-[11px] tabular-nums font-semibold text-rose-600 flex-shrink-0">↓{{ abs($s->delta_health_score) }}</span>
-                                    </a>
-                                </li>
-                            @endforeach
-                        </ul>
-                    </section>
-                @endif
-            </div>
-        </x-ui-page-sidebar>
-    </x-slot>
-
     <div class="flex-1 min-w-0 min-h-0 flex flex-col overflow-hidden">
         {{-- Header --}}
         <div class="px-4 pt-3 pb-3 border-b border-[var(--ui-border)]/40 bg-white">
@@ -199,6 +130,8 @@
                             @case('name') Name @break
                             @default schwächster zuerst
                         @endswitch
+                        · {{ $movedBoardsCount }} bewegt vs Vortag
+                        @if($lastTakenOn) · Snapshot {{ $lastTakenOn->format('d.m.Y') }} @endif
                     </p>
                 </div>
                 <div class="flex items-center gap-4 flex-shrink-0 text-[11px]">
@@ -233,6 +166,54 @@
 
         {{-- Liste --}}
         <div class="flex-1 overflow-y-auto px-4 py-3 bg-[var(--ui-muted-5)]">
+            @if($topGainers->isNotEmpty() || $topLosers->isNotEmpty())
+                <div class="grid md:grid-cols-2 gap-4 mb-4">
+                    @if($topGainers->isNotEmpty())
+                        <section class="p-3 rounded-lg bg-white border border-[var(--ui-border)]/40 shadow-sm">
+                            <h3 class="text-[10px] font-semibold uppercase tracking-wider text-emerald-700 mb-2 inline-flex items-center gap-1.5">
+                                @svg('heroicon-o-arrow-trending-up', 'w-3 h-3')
+                                <span>Größte Gewinner</span>
+                            </h3>
+                            <ul class="space-y-1.5">
+                                @foreach($topGainers as $s)
+                                    @php $t = $tone($s->health_color); @endphp
+                                    <li>
+                                        <a href="{{ route('helpdesk.boards.health', $s->helpdesk_board_id) }}" wire:navigate
+                                           class="flex items-center gap-2 px-2 py-1.5 rounded hover:bg-[var(--ui-muted-5)] transition-colors group">
+                                            <span class="w-2 h-2 rounded-full {{ $t['dot'] }} flex-shrink-0"></span>
+                                            <span class="flex-1 min-w-0 text-[12px] text-[var(--ui-secondary)] truncate group-hover:text-emerald-700">{{ $s->board?->name }}</span>
+                                            <span class="text-[11px] tabular-nums font-semibold text-emerald-600 flex-shrink-0">↑{{ $s->delta_health_score }}</span>
+                                        </a>
+                                    </li>
+                                @endforeach
+                            </ul>
+                        </section>
+                    @endif
+
+                    @if($topLosers->isNotEmpty())
+                        <section class="p-3 rounded-lg bg-white border border-[var(--ui-border)]/40 shadow-sm">
+                            <h3 class="text-[10px] font-semibold uppercase tracking-wider text-rose-700 mb-2 inline-flex items-center gap-1.5">
+                                @svg('heroicon-o-arrow-trending-down', 'w-3 h-3')
+                                <span>Größte Verlierer</span>
+                            </h3>
+                            <ul class="space-y-1.5">
+                                @foreach($topLosers as $s)
+                                    @php $t = $tone($s->health_color); @endphp
+                                    <li>
+                                        <a href="{{ route('helpdesk.boards.health', $s->helpdesk_board_id) }}" wire:navigate
+                                           class="flex items-center gap-2 px-2 py-1.5 rounded hover:bg-[var(--ui-muted-5)] transition-colors group">
+                                            <span class="w-2 h-2 rounded-full {{ $t['dot'] }} flex-shrink-0"></span>
+                                            <span class="flex-1 min-w-0 text-[12px] text-[var(--ui-secondary)] truncate group-hover:text-emerald-700">{{ $s->board?->name }}</span>
+                                            <span class="text-[11px] tabular-nums font-semibold text-rose-600 flex-shrink-0">↓{{ abs($s->delta_health_score) }}</span>
+                                        </a>
+                                    </li>
+                                @endforeach
+                            </ul>
+                        </section>
+                    @endif
+                </div>
+            @endif
+
             @if($snapshots->isEmpty())
                 <div class="rounded-xl border border-[var(--ui-border)] bg-white p-12 text-center">
                     <div class="mx-auto w-12 h-12 rounded-full bg-zinc-100 flex items-center justify-center mb-3">

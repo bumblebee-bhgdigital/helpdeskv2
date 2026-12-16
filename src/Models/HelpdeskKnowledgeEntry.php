@@ -14,17 +14,29 @@ class HelpdeskKnowledgeEntry extends Model
     protected $fillable = [
         'uuid',
         'helpdesk_board_id',
+        'helpdesk_category_id',
         'team_id',
         'title',
         'problem',
+        'symptoms',
         'solution',
+        'solution_steps',
+        'content',
         'tags',
+        'is_published',
+        'is_ai_generated',
+        'ai_meta',
         'source_ticket_id',
     ];
 
     protected $casts = [
         'uuid' => 'string',
         'tags' => 'array',
+        'symptoms' => 'array',
+        'solution_steps' => 'array',
+        'ai_meta' => 'array',
+        'is_published' => 'boolean',
+        'is_ai_generated' => 'boolean',
     ];
 
     protected static function booted(): void
@@ -36,8 +48,19 @@ class HelpdeskKnowledgeEntry extends Model
 
             $model->uuid = $uuid;
 
+            // Board + team_id aus der Kategorie ableiten, falls nicht gesetzt
+            if (! $model->helpdesk_board_id && $model->helpdesk_category_id) {
+                $category = HelpdeskCategory::find($model->helpdesk_category_id);
+                if ($category) {
+                    $model->helpdesk_board_id = $category->helpdesk_board_id;
+                    if (! $model->team_id) {
+                        $model->team_id = $category->team_id;
+                    }
+                }
+            }
+
             // team_id vom Board übernehmen
-            if (!$model->team_id && $model->helpdesk_board_id) {
+            if (! $model->team_id && $model->helpdesk_board_id) {
                 $board = HelpdeskBoard::find($model->helpdesk_board_id);
                 if ($board) {
                     $model->team_id = $board->team_id;
@@ -46,9 +69,30 @@ class HelpdeskKnowledgeEntry extends Model
         });
     }
 
+    /**
+     * Veröffentlichte Wissensvorlagen — nur diese gelten als belastbares Wissen (KI-Retrieval/Suche).
+     */
+    public function scopePublished($query)
+    {
+        return $query->where('is_published', true);
+    }
+
+    /**
+     * Entwürfe — ungeprüft, zählen NICHT als Wissen.
+     */
+    public function scopeDrafts($query)
+    {
+        return $query->where('is_published', false);
+    }
+
     public function helpdeskBoard(): BelongsTo
     {
         return $this->belongsTo(HelpdeskBoard::class, 'helpdesk_board_id');
+    }
+
+    public function category(): BelongsTo
+    {
+        return $this->belongsTo(HelpdeskCategory::class, 'helpdesk_category_id');
     }
 
     public function team(): BelongsTo

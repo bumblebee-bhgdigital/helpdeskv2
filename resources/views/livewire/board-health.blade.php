@@ -155,56 +155,6 @@
         </x-ui-page-sidebar>
     </x-slot>
 
-    {{-- ════════ RIGHT SIDEBAR: Bewegung ════════ --}}
-    <x-slot name="activity">
-        <x-ui-page-sidebar title="Bewegung" icon="heroicon-o-bolt" width="w-72" :defaultOpen="true" storeKey="activityOpen" side="right">
-            <div class="p-4 space-y-4">
-                @if($latest)
-                    <section class="space-y-2">
-                        <div class="text-[10px] uppercase tracking-wider text-[var(--ui-muted)] font-semibold">Veränderung zum Vortag</div>
-                        @php
-                            $delta = $latest->delta_health_score;
-                            $deltaArrow = $delta === null || $delta === 0 ? null : ($delta > 0 ? '↑' : '↓');
-                            $deltaColor = $delta === null ? 'text-zinc-400' : ($delta > 0 ? 'text-emerald-600' : 'text-rose-600');
-                        @endphp
-                        <div class="flex items-center justify-between text-xs py-1 border-b border-[var(--ui-border)]/30">
-                            <span class="text-[var(--ui-muted)]">Health-Score</span>
-                            <span class="tabular-nums {{ $deltaColor }} font-medium">
-                                {{ $deltaArrow ? $deltaArrow . ' ' . abs($delta) : '–' }}
-                            </span>
-                        </div>
-                    </section>
-
-                    @if($trend->count() > 1)
-                        <section class="space-y-2">
-                            <div class="text-[10px] uppercase tracking-wider text-[var(--ui-muted)] font-semibold">Letzte Snapshots</div>
-                            <ul class="space-y-1">
-                                @foreach($trend->take(-7)->reverse() as $point)
-                                    @php $pt = $tone($point->health_color); @endphp
-                                    <li class="flex items-center justify-between text-xs py-1">
-                                        <span class="flex items-center gap-2">
-                                            <span class="w-1.5 h-1.5 rounded-full {{ $pt['dot'] }}"></span>
-                                            <span class="text-[var(--ui-muted)] tabular-nums text-[11px]">{{ $point->taken_on?->format('d.m.') }}</span>
-                                        </span>
-                                        <span class="tabular-nums font-medium {{ $pt['fg'] }}">{{ $point->health_score ?? '–' }}</span>
-                                    </li>
-                                @endforeach
-                            </ul>
-                        </section>
-                    @endif
-
-                    @if($latest->last_movement_at)
-                        <section class="rounded-lg bg-[var(--ui-muted-5)] p-3">
-                            <div class="text-[10px] uppercase tracking-wider text-[var(--ui-muted)] font-semibold mb-1">Letzte Aktivität</div>
-                            <div class="text-[12px] text-[var(--ui-secondary)]">{{ $latest->last_movement_at->diffForHumans() }}</div>
-                            <div class="text-[10px] text-[var(--ui-muted)] mt-0.5">{{ $latest->last_movement_at->format('d.m.Y H:i') }}</div>
-                        </section>
-                    @endif
-                @endif
-            </div>
-        </x-ui-page-sidebar>
-    </x-slot>
-
     {{-- ════════ MAIN BODY ════════ --}}
     <div class="flex-1 min-h-0 overflow-y-auto bg-[var(--ui-muted-5)]">
         <div class="max-w-6xl mx-auto p-6 space-y-5">
@@ -258,6 +208,12 @@
                                 @endphp
                                 <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full border text-[10px] tabular-nums font-medium {{ $deltaChip }}">
                                     {{ $isUp ? '↑' : '↓' }} {{ abs($latest->delta_health_score) }} vs Vortag
+                                </span>
+                            @endif
+                            @if($latest->last_movement_at)
+                                <span class="inline-flex items-center gap-1 text-[11px] text-[var(--ui-muted)]" title="{{ $latest->last_movement_at->format('d.m.Y H:i') }}">
+                                    @svg('heroicon-o-bolt', 'w-3.5 h-3.5')
+                                    Letzte Aktivität {{ $latest->last_movement_at->diffForHumans() }}
                                 </span>
                             @endif
                         </div>

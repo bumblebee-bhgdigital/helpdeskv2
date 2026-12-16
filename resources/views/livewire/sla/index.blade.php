@@ -28,14 +28,6 @@
         </x-ui-page-sidebar>
     </x-slot>
 
-    <x-slot name="activity">
-        <x-ui-page-sidebar title="Aktivitäten" width="w-80" defaultOpen="false" storeKey="activityOpen" side="right">
-            <div class="p-4">
-                <p class="text-[13px] text-gray-400">Aktivitäten werden hier angezeigt...</p>
-            </div>
-        </x-ui-page-sidebar>
-    </x-slot>
-
     <x-ui-page-container>
         <div class="mb-6 flex items-center justify-between">
             <div>

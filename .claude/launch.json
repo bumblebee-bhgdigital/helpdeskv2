@@ -1,0 +1,11 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "helpdesk-host",
+      "runtimeExecutable": "composer",
+      "runtimeArgs": ["--working-dir=C:/Coding/Platforms/demo.bhgdigital.de", "dev"],
+      "port": 8000
+    }
+  ]
+}

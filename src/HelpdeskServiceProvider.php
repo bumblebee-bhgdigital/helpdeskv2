@@ -40,20 +40,34 @@ class HelpdeskServiceProvider extends ServiceProvider
         $this->app->singleton('helpdesk.error-tracker', ErrorTrackingService::class);
         $this->app->singleton(ErrorTrackerContract::class, ErrorTrackingService::class);
 
+        // KI-Analyse-Service (Klassifizierung, DoD, Antwort, Wissens-Synthese)
+        $this->app->singleton(
+            \Platform\Helpdesk\Contracts\TicketAiContract::class,
+            \Platform\Helpdesk\Services\TicketAiService::class,
+        );
+
         // Commands registrieren
         if ($this->app->runningInConsole()) {
             $this->commands([
                 \Platform\Helpdesk\Console\Commands\CheckTicketEscalationsCommand::class,
                 \Platform\Helpdesk\Console\Commands\BuildBoardSnapshotsCommand::class,
+                \Platform\Helpdesk\Console\Commands\ImportKnowledgeCommand::class,
+                \Platform\Helpdesk\Console\Commands\AutoCloseTicketsCommand::class,
             ]);
 
-            // Scheduler: nightly Board-Snapshots
+            // Scheduler: nightly Board-Snapshots + Auto-Close alle 2 Stunden
             $this->app->afterResolving(\Illuminate\Console\Scheduling\Schedule::class, function (\Illuminate\Console\Scheduling\Schedule $schedule) {
                 $schedule->command('helpdesk:build-board-snapshots --trigger=cron')
                     ->dailyAt('03:15')
                     ->withoutOverlapping()
                     ->runInBackground()
                     ->appendOutputTo(storage_path('logs/helpdesk-snapshots.log'));
+
+                $schedule->command('helpdesk:auto-close-tickets')
+                    ->everyTwoHours()
+                    ->withoutOverlapping()
+                    ->runInBackground()
+                    ->appendOutputTo(storage_path('logs/helpdesk-auto-close.log'));
             });
         }
     }
@@ -139,6 +153,14 @@ class HelpdeskServiceProvider extends ServiceProvider
             Gate::policy(HelpdeskKnowledgeEntry::class, HelpdeskKnowledgeEntryPolicy::class);
         }
 
+        if (class_exists(\Platform\Helpdesk\Models\HelpdeskCategory::class) && class_exists(\Platform\Helpdesk\Policies\HelpdeskCategoryPolicy::class)) {
+            Gate::policy(\Platform\Helpdesk\Models\HelpdeskCategory::class, \Platform\Helpdesk\Policies\HelpdeskCategoryPolicy::class);
+        }
+
+        if (class_exists(\Platform\Helpdesk\Models\HelpdeskCategoryTemplate::class) && class_exists(\Platform\Helpdesk\Policies\HelpdeskCategoryTemplatePolicy::class)) {
+            Gate::policy(\Platform\Helpdesk\Models\HelpdeskCategoryTemplate::class, \Platform\Helpdesk\Policies\HelpdeskCategoryTemplatePolicy::class);
+        }
+
         // Inbound-Listener registrieren (Ticket-Erstellung bei E-Mail-/WhatsApp-Eingang)
         Event::listen(CommsInboundReceived::class, HandleCommsInbound::class);
         Event::listen(CommsWhatsAppInboundReceived::class, HandleWhatsAppInbound::class);
@@ -151,6 +173,17 @@ class HelpdeskServiceProvider extends ServiceProvider
 
         // Tools registrieren (loose gekoppelt - für AI/Chat)
         $this->registerTools();
+
+        // Gemini-Chat-Provider in die Core-LLM-Registry einhängen (loose; Core kennt Gemini nur für Embeddings)
+        try {
+            $llmRegistry = resolve(\Platform\Core\Services\LLMProviderRegistry::class);
+            $gemini = new \Platform\Helpdesk\Services\GeminiProvider();
+            if ($gemini->isAvailable() && ! $llmRegistry->has('gemini')) {
+                $llmRegistry->register($gemini);
+            }
+        } catch (\Throwable $e) {
+            // Core-LLM-Registry nicht verfügbar
+        }
 
         // Error Reporter Registration
         try {

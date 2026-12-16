@@ -110,20 +110,6 @@
         </x-ui-page-sidebar>
     </x-slot>
 
-    <x-slot name="activity">
-        <x-ui-page-sidebar title="Aktivitäten" width="w-80" :defaultOpen="false" storeKey="activityOpen" side="right">
-            <div class="p-4 space-y-4">
-                <div class="text-[13px] text-gray-400">Letzte Aktivitäten</div>
-                <div class="space-y-3 text-[13px]">
-                    <div class="p-2 rounded-lg border border-gray-200 bg-gray-50">
-                        <div class="font-medium text-gray-900 truncate">Meine Tickets geladen</div>
-                        <div class="text-gray-400">gerade eben</div>
-                    </div>
-                </div>
-            </div>
-        </x-ui-page-sidebar>
-    </x-slot>
-
     <x-ui-kanban-container sortable="updateTicketGroupOrder" sortable-group="updateTicketOrder" wire:key="my-tickets-kanban-container">
 
         {{-- INBOX (nicht sortierbar als Gruppe) --}}
