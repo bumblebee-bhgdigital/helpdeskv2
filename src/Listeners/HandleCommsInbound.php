@@ -99,24 +99,6 @@ class HandleCommsInbound
 
             $this->attachEmailFilesToTicket($event->mail, $thread, $ticket);
 
-            // KI-Follow-up: Kundenrückmeldung registrieren und (falls auf Feedback gewartet wird) bewerten
-            try {
-                $ticket->last_customer_reply_at = now();
-                $ticket->saveQuietly();
-
-                if ($ticket->ai_stage === 'wartet_auf_feedback' && (bool) config('helpdesk.ai.enabled', true)) {
-                    \Platform\Helpdesk\Jobs\FollowUpTicketJob::dispatch(
-                        $ticket->id,
-                        (string) ($event->mail->text_body ?? ''),
-                    );
-                }
-            } catch (\Throwable $e) {
-                Log::warning('[Helpdesk] KI-Follow-up konnte nicht angestoßen werden', [
-                    'ticket_id' => $ticket->id,
-                    'error' => $e->getMessage(),
-                ]);
-            }
-
             // Notify the responsible user about the follow-up
             $notifyUserId = $ticket->user_in_charge_id ?: $ticket->user_id;
             if ($notifyUserId) {

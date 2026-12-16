@@ -163,13 +163,9 @@
         {{-- Mittlere Spalten (scrollable) --}}
         @foreach($groups->filter(fn ($g) => !($g->isDoneGroup ?? false)) as $column)
             @php $isBacklog = $column->isBacklog ?? false; @endphp
-            @php $isSizingApproval = $column->isSizingApproval ?? false; @endphp
-            <x-ui-kanban-column :sortable-id="$isSizingApproval ? null : $column->id" :scrollable="true">
+            <x-ui-kanban-column :sortable-id="$column->id" :scrollable="true">
                 <x-slot name="title">
                     <span class="flex items-center gap-1.5">
-                        @if($isSizingApproval)
-                            @svg('heroicon-o-sparkles', 'w-3.5 h-3.5 text-indigo-500')
-                        @endif
                         {{ $column->label ?? $column->name ?? 'Spalte' }}
                         @if($isBacklog && ($unreadCount ?? 0) > 0)
                             <span class="inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 text-[10px] font-bold leading-none text-white bg-red-500 rounded-full">{{ $unreadCount }}</span>
@@ -178,7 +174,6 @@
                 </x-slot>
                 <x-slot name="headerActions">
                     @can('update', $helpdeskBoard)
-                    @if(!$isSizingApproval)
                         @if(!$isBacklog)
                             <button
                                 wire:click="createTicket('{{ $column->id }}')"
@@ -200,7 +195,6 @@
                                 @svg('heroicon-o-plus-circle', 'w-4 h-4')
                             </button>
                         @endif
-                    @endif
                     @endcan
                 </x-slot>
 

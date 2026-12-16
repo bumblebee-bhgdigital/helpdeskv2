@@ -69,8 +69,7 @@ class Board extends Component
         $this->groups = collect();
         $eagerLoad = ['userInCharge', 'team', 'helpdeskBoard'];
 
-        // Backlog/Inbox (Tickets ohne Slot, nicht erledigt). Offene KI-Sizing-Vorschläge (ab M)
-        // werden ausgeblendet — sie leben in der virtuellen Freigabe-Spalte (docs/adr/0005).
+        // Backlog/Inbox (Tickets ohne Slot, nicht erledigt)
         $backlog = new HelpdeskBoardSlot();
         $backlog->id = 'backlog';
         $backlog->name = 'BACKLOG';
@@ -79,41 +78,20 @@ class Board extends Component
         $backlog->tasks = $this->helpdeskBoard->tickets()
             ->with($eagerLoad)
             ->whereNull('helpdesk_board_slot_id')
-            ->whereNull('ai_story_points')
             ->where('is_done', false)
             ->orderBy('created_at', 'desc')
             ->get();
         $this->groups->push($backlog);
 
-        // Sizing-Freigabe (virtuell, wie Backlog/Erledigt): Tickets mit offenem KI-Vorschlag ab M.
-        // Rein aus ai_story_points abgeleitet — kein persistenter Slot, keine Rückverschiebe-Logik.
-        $sizingApproval = $this->helpdeskBoard->tickets()
-            ->with($eagerLoad)
-            ->whereNotNull('ai_story_points')
-            ->where('is_done', false)
-            ->orderBy('created_at', 'desc')
-            ->get();
-        if ($sizingApproval->isNotEmpty()) {
-            $approvalGroup = new HelpdeskBoardSlot();
-            $approvalGroup->id = 'sizing_approval';
-            $approvalGroup->name = 'FREIGABE (Sizing)';
-            $approvalGroup->label = 'FREIGABE (Sizing)';
-            $approvalGroup->isBacklog = false;
-            $approvalGroup->isSizingApproval = true; // in der Blade: nicht sortierbar
-            $approvalGroup->tasks = $sizingApproval;
-            $this->groups->push($approvalGroup);
-        }
-
         // Lade alle Slots des Boards
         $slots = $this->helpdeskBoard->slots()->orderBy('order')->get();
 
-        // Erstelle Gruppen für jedes Slot (offene Sizing-Vorschläge ausgeblendet, s.o.)
+        // Erstelle Gruppen für jedes Slot
         $slots->each(function ($slot) use ($eagerLoad) {
             $slot->label = $slot->name;
             $slot->isBacklog = false;
             $slot->tasks = $slot->tickets()
                 ->with($eagerLoad)
-                ->whereNull('ai_story_points')
                 ->where('is_done', false)
                 ->orderBy('created_at', 'desc')
                 ->get();
@@ -170,11 +148,6 @@ class Board extends Component
     public function updateTicketOrder($groups)
     {
         foreach ($groups as $group) {
-            // Virtuelle Sizing-Freigabe ist kein Drop-Ziel — Steuerung nur via Übernehmen/Verwerfen.
-            if (($group['value'] ?? null) === 'sizing_approval') {
-                continue;
-            }
-
             $slotId = ($group['value'] === 'null' || (int) $group['value'] === 0)
                 ? null
                 : (int) $group['value'];

@@ -91,16 +91,6 @@ class HelpdeskBoard extends Model implements HasDisplayName, AgendaRenderable, H
         return $this->hasMany(HelpdeskErrorOccurrence::class, 'helpdesk_board_id');
     }
 
-    public function knowledgeEntries(): HasMany
-    {
-        return $this->hasMany(HelpdeskKnowledgeEntry::class, 'helpdesk_board_id');
-    }
-
-    public function categories(): HasMany
-    {
-        return $this->hasMany(HelpdeskCategory::class, 'helpdesk_board_id');
-    }
-
     /**
      * Gibt den anzeigbaren Namen des Boards zurück.
      *

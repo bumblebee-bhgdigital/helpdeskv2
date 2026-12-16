@@ -10,10 +10,6 @@ use Platform\Helpdesk\Livewire\Sla\Show as SlaShow;
 Route::get('/', Dashboard::class)->name('helpdesk.dashboard');
 Route::get('/my-tickets', MyTickets::class)->name('helpdesk.my-tickets');
 
-// Wissensbank (global) + Kategorie-Verwaltung
-Route::get('/knowledge', \Platform\Helpdesk\Livewire\Knowledge\Index::class)->name('helpdesk.knowledge.index');
-Route::get('/boards/{helpdeskBoard}/categories', \Platform\Helpdesk\Livewire\Categories\Manage::class)->name('helpdesk.boards.categories');
-
 // Model-Binding: Parameter == Modelname in camelCase
 Route::get('/boards/{helpdeskBoard}', Board::class)
     ->name('helpdesk.boards.show');

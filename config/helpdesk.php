@@ -12,22 +12,6 @@ return [
 		'icon'  => 'heroicon-o-lifebuoy',
         'order' => 25,
     ],
-
-    // KI-Ticketsystem (Klassifizierung, Auto-DoD, Wissensbank, Automatik-Pipeline)
-    'ai' => [
-        'enabled'             => env('HELPDESK_AI_ENABLED', true),
-        // Provider: openai | anthropic | gemini (nutzt die Core-LLM-Registry).
-        'provider'            => env('HELPDESK_AI_PROVIDER', 'openai'),
-        // Leer lassen → Provider-Standardmodell. Sonst passend zum Provider setzen
-        // (z. B. gpt-5.2 / claude-sonnet-4-6 / gemini-2.0-flash).
-        'model'               => env('HELPDESK_AI_MODEL'),
-        'temperature'         => (float) env('HELPDESK_AI_TEMPERATURE', 0.3),
-        'max_tokens'          => (int) env('HELPDESK_AI_MAX_TOKENS', 2000),
-        'min_message_length'  => (int) env('HELPDESK_AI_MIN_MESSAGE_LENGTH', 20),
-        'auto_close_hours'    => (int) env('HELPDESK_AI_AUTO_CLOSE_HOURS', 48),
-        // Pfad zum Analyse-Verzeichnis (…/03_Ticket Analyse) für den Seed-Import.
-        'knowledge_seed_path' => env('HELPDESK_KNOWLEDGE_SEED_PATH'),
-    ],
     'billables' => [
         [
             // Pflicht: Das zu überwachende Model

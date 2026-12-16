@@ -33,10 +33,6 @@
             @svg('heroicon-o-heart', 'w-4 h-4 text-gray-400')
             <span>Health-Index</span>
         </a>
-        <a href="{{ route('helpdesk.knowledge.index') }}" wire:navigate class="flex items-center gap-2 px-2 py-1.5 rounded-md text-gray-700 hover:bg-emerald-50 hover:text-[#049b5c] transition-colors text-[13px]">
-            @svg('heroicon-o-book-open', 'w-4 h-4 text-gray-400')
-            <span>Wissensbank</span>
-        </a>
     </div>
 
     {{-- Neues Helpdesk Board --}}
@@ -58,9 +54,6 @@
             </a>
             <a href="{{ route('helpdesk.slas.index') }}" wire:navigate class="flex items-center justify-center p-2 rounded-md text-gray-500 hover:bg-emerald-50 hover:text-[#049b5c] transition-colors">
                 @svg('heroicon-o-clock', 'w-5 h-5')
-            </a>
-            <a href="{{ route('helpdesk.knowledge.index') }}" wire:navigate class="flex items-center justify-center p-2 rounded-md text-gray-500 hover:bg-emerald-50 hover:text-[#049b5c] transition-colors">
-                @svg('heroicon-o-book-open', 'w-5 h-5')
             </a>
         </div>
     </div>

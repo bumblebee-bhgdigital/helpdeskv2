@@ -451,92 +451,6 @@
             </div>
         @endif
 
-        {{-- KI-Analyse (Klassifizierung, Automatik-Zustand, Antwort-Entwurf) --}}
-        @if($ticket->ai_analyzed_at || $ticket->helpdesk_category_id || filled($ticket->ai_draft_answer))
-            <div class="bg-white rounded-lg border border-gray-200 p-4">
-                <div class="flex items-center justify-between">
-                    <span class="flex items-center gap-2 text-sm font-semibold text-gray-900">
-                        @svg('heroicon-o-sparkles', 'w-4 h-4 text-indigo-500')
-                        KI-Analyse
-                    </span>
-                    @can('update', $ticket)
-                        @if(!$this->isLockedForCurrentUser())
-                            <button wire:click="runAiAnalysis" class="text-[11px] text-gray-400 hover:text-indigo-600">neu analysieren</button>
-                        @endif
-                    @endcan
-                </div>
-
-                <div class="flex flex-wrap items-center gap-2 mt-3 text-[12px]">
-                    @if($ticket->category)
-                        <span class="px-2 py-0.5 rounded-full bg-gray-100 text-gray-700">{{ $ticket->category->name }}</span>
-                    @endif
-                    @if($ticket->story_points)
-                        <span class="px-2 py-0.5 rounded-full {{ $ticket->story_points->badgeClasses() }}">{{ $ticket->story_points->label() }}</span>
-                    @elseif(empty($ticket->ai_story_points) && is_array($ticket->ai_classification) && is_null($ticket->ai_classification['story_points'] ?? null))
-                        <span class="px-2 py-0.5 rounded-full bg-gray-100 text-gray-500">KI konnte den Aufwand nicht einschätzen</span>
-                    @endif
-                    @if(!is_null($ticket->ki_geeignet))
-                        <span class="px-2 py-0.5 rounded-full {{ $ticket->ki_geeignet ? 'bg-emerald-50 text-[#049b5c]' : 'bg-amber-50 text-amber-700' }}">
-                            {{ $ticket->ki_geeignet ? 'KI-geeignet' : 'Mensch nötig' }}
-                        </span>
-                    @endif
-                    @if($ticket->ai_stage)
-                        <span class="px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700">{{ str_replace('_', ' ', $ticket->ai_stage) }}</span>
-                    @endif
-                    @unless($ticket->ai_analyzed_at)
-                        <span class="text-[11px] text-gray-400">noch nicht analysiert</span>
-                    @endunless
-                </div>
-
-                @if(is_array($ticket->ai_missing_info) && count($ticket->ai_missing_info))
-                    <div class="mt-3 text-[12px] text-amber-800 bg-amber-50 rounded-md p-2.5">
-                        <div class="font-medium mb-1">Offene Rückfragen an den Kunden:</div>
-                        <ul class="list-disc list-inside space-y-0.5">
-                            @foreach($ticket->ai_missing_info as $mi)
-                                <li>{{ $mi }}</li>
-                            @endforeach
-                        </ul>
-                    </div>
-                @endif
-
-                @if($ticket->ai_story_points)
-                    <div class="mt-4">
-                        <div class="text-[11px] font-medium text-gray-400 uppercase tracking-wide mb-1">KI-Vorschlag Story Points — Freigabe erforderlich</div>
-                        <div class="flex items-center gap-2 text-[13px] text-gray-800 bg-gray-50 border border-gray-200 rounded-md p-3">
-                            <span class="px-2 py-0.5 rounded-full text-[12px] font-medium {{ $ticket->ai_story_points->badgeClasses() }}">{{ $ticket->ai_story_points->label() }}</span>
-                            @if(is_array($ticket->ai_classification) && filled($ticket->ai_classification['begruendung'] ?? null))
-                                <span class="text-gray-600">{{ $ticket->ai_classification['begruendung'] }}</span>
-                            @endif
-                        </div>
-                        @can('update', $ticket)
-                            @if(!$this->isLockedForCurrentUser())
-                                <div class="flex items-center gap-2 mt-2">
-                                    <button wire:click="applyAiStoryPoints" class="text-[12px] px-3 py-1.5 rounded-md bg-[#049b5c] text-white hover:bg-[#038a52]">Übernehmen</button>
-                                    <button wire:click="discardAiStoryPoints" wire:confirm="KI-Story-Points-Vorschlag verwerfen?" class="text-[12px] px-3 py-1.5 rounded-md border border-gray-300 text-gray-700 hover:bg-gray-50">Verwerfen</button>
-                                </div>
-                            @endif
-                        @endcan
-                    </div>
-                @endif
-
-                @if(filled($ticket->ai_draft_answer))
-                    <div class="mt-4">
-                        <div class="text-[11px] font-medium text-gray-400 uppercase tracking-wide mb-1">KI-Antwort-Entwurf — Freigabe erforderlich</div>
-                        <div class="text-[13px] text-gray-800 whitespace-pre-wrap bg-gray-50 border border-gray-200 rounded-md p-3">{{ $ticket->ai_draft_answer }}</div>
-                        @can('update', $ticket)
-                            @if(!$this->isLockedForCurrentUser())
-                                <div class="flex items-center gap-2 mt-2">
-                                    <button wire:click="markAiAnswerSent" class="text-[12px] px-3 py-1.5 rounded-md bg-[#049b5c] text-white hover:bg-[#038a52]">Als gesendet markieren</button>
-                                    <button wire:click="discardAiAnswer" wire:confirm="KI-Antwort-Entwurf verwerfen?" class="text-[12px] px-3 py-1.5 rounded-md border border-gray-300 text-gray-700 hover:bg-gray-50">Verwerfen</button>
-                                </div>
-                                <p class="text-[11px] text-gray-400 mt-1.5">Sende die Antwort über das Chatfenster oben und markiere sie anschließend als gesendet (Human-in-the-Loop).</p>
-                            @endif
-                        @endcan
-                    </div>
-                @endif
-            </div>
-        @endif
-
         {{-- Definition of Done (DoD) — collapsible --}}
         @php
             $dodProgress = $ticket->dod_progress;
@@ -551,9 +465,6 @@
                     Definition of Done (DoD)
                     @if(count($dod) > 0)
                         <span class="text-xs font-normal text-gray-400">({{ $dodProgress['completed'] }}/{{ $dodProgress['total'] }})</span>
-                    @endif
-                    @if($ticket->ai_analyzed_at && count($dod) > 0)
-                        <span class="text-[10px] font-medium px-1.5 py-0.5 rounded bg-indigo-50 text-indigo-700" title="Aus KI-Analyse abgeleitet">✨ KI</span>
                     @endif
                 </span>
                 <svg :class="open && 'rotate-180'" class="w-4 h-4 text-gray-400 transition-transform duration-200" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="m19.5 8.25-7.5 7.5-7.5-7.5" /></svg>

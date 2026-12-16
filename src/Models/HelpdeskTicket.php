@@ -39,7 +39,6 @@ class HelpdeskTicket extends Model implements HasDisplayName, SocialMediaAccount
         'due_date',
         'priority',
         'story_points',
-        'ai_story_points',
 
         'is_done',
         'order',
@@ -47,28 +46,17 @@ class HelpdeskTicket extends Model implements HasDisplayName, SocialMediaAccount
         'helpdesk_board_id',
         'helpdesk_board_slot_id',
         'helpdesk_ticket_group_id',
-        'helpdesk_category_id',
         'escalation_level',
         'escalated_at',
         'escalation_count',
         'is_locked',
         'locked_at',
         'locked_by_user_id',
-
-        // KI-Pipeline (ai_stage ist der Automatik-Zustand NEBEN is_done — siehe docs/adr/0001)
-        'ki_geeignet',
-        'ai_stage',
-        'ai_draft_answer',
-        'ai_classification',
-        'ai_missing_info',
-        'ai_analyzed_at',
-        'last_customer_reply_at',
     ];
 
     protected $casts = [
         'priority' => TicketPriority::class,
         'story_points' => TicketStoryPoints::class,
-        'ai_story_points' => TicketStoryPoints::class,
         'escalation_level' => TicketEscalationLevel::class,
         'due_date' => 'date',
         'done_at' => 'datetime',
@@ -76,11 +64,6 @@ class HelpdeskTicket extends Model implements HasDisplayName, SocialMediaAccount
         'is_locked' => 'boolean',
         'locked_at' => 'datetime',
         'dod' => 'array',
-        'ki_geeignet' => 'boolean',
-        'ai_classification' => 'array',
-        'ai_missing_info' => 'array',
-        'ai_analyzed_at' => 'datetime',
-        'last_customer_reply_at' => 'datetime',
     ];
 
     /**
@@ -182,27 +165,6 @@ class HelpdeskTicket extends Model implements HasDisplayName, SocialMediaAccount
     public function helpdeskTicketGroup()
     {
         return $this->belongsTo(HelpdeskTicketGroup::class, 'helpdesk_ticket_group_id');
-    }
-
-    public function category()
-    {
-        return $this->belongsTo(HelpdeskCategory::class, 'helpdesk_category_id');
-    }
-
-    /**
-     * KI ist mit der Bearbeitung durch — wartet auf Kundenrückmeldung.
-     */
-    public function isAwaitingFeedback(): bool
-    {
-        return $this->ai_stage === 'wartet_auf_feedback';
-    }
-
-    /**
-     * Es liegt ein KI-Antwort-Entwurf zur Freigabe vor (Human-in-the-Loop, docs/adr/0002).
-     */
-    public function hasDraftAnswer(): bool
-    {
-        return filled($this->ai_draft_answer) && $this->ai_stage === 'beantwortet';
     }
 
     public function userInCharge()
