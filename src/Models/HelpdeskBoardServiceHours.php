@@ -9,6 +9,8 @@ use Illuminate\Support\Facades\Log;
 
 class HelpdeskBoardServiceHours extends Model
 {
+    protected $table = 'servicepoint_board_service_hours';
+
     protected $fillable = [
         'uuid',
         'servicepoint_board_id',

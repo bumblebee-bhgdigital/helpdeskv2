@@ -15,10 +15,10 @@ return new class extends Migration
         Schema::create('servicepoint_board_snapshot_slots', function (Blueprint $table) {
             $table->id();
             $table->foreignId('snapshot_id')
-                ->constrained('servicepoint_board_snapshots', 'id', 'hbssl_snap_fk')
+                ->constrained('servicepoint_board_snapshots', 'id', 'sp_hbssl_snap_fk')
                 ->cascadeOnDelete();
             $table->foreignId('slot_id')->nullable()
-                ->constrained('servicepoint_board_slots', 'id', 'hbssl_slot_fk')
+                ->constrained('servicepoint_board_slots', 'id', 'sp_hbssl_slot_fk')
                 ->nullOnDelete();
 
             $table->string('slot_name', 255);

@@ -1,6 +1,6 @@
 <?php
 
-namespace Platform\Helpdesk;
+namespace Platform\Servicepoint;
 
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Support\Facades\Schema;
@@ -149,7 +149,7 @@ class HelpdeskServiceProvider extends ServiceProvider
         // Error Reporter Registration
         try {
             resolve(\Platform\Core\Services\ErrorReporterRegistry::class)
-                ->register('servicepoint', 'Platform\\Helpdesk');
+                ->register('servicepoint', 'Platform\\Servicepoint');
         } catch (\Throwable $e) {}
 
         // Error Tracking in Exception Handler integrieren

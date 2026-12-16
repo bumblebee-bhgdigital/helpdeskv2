@@ -8,6 +8,8 @@ use Throwable;
 
 class HelpdeskErrorOccurrence extends Model
 {
+    protected $table = 'servicepoint_error_occurrences';
+
     public const STATUS_OPEN = 'open';
     public const STATUS_ACKNOWLEDGED = 'acknowledged';
     public const STATUS_RESOLVED = 'resolved';

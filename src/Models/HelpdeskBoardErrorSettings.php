@@ -8,6 +8,8 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class HelpdeskBoardErrorSettings extends Model
 {
+    protected $table = 'servicepoint_board_error_settings';
+
     public const DEFAULT_CAPTURE_CODES = [400, 401, 403, 404, 500, 502, 503, 504];
 
     public const DEFAULT_PRIORITY_MAPPING = [
@@ -47,7 +49,7 @@ class HelpdeskBoardErrorSettings extends Model
 
     public function helpdeskBoard(): BelongsTo
     {
-        return $this->belongsTo(HelpdeskBoard::class);
+        return $this->belongsTo(HelpdeskBoard::class, 'servicepoint_board_id');
     }
 
     public function team(): BelongsTo

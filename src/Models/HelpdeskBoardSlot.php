@@ -10,6 +10,8 @@ use Illuminate\Support\Facades\Log;
 
 class HelpdeskBoardSlot extends Model
 {
+    protected $table = 'servicepoint_board_slots';
+
     protected $fillable = [
         'uuid',
         'servicepoint_board_id',

@@ -24,6 +24,8 @@ use Platform\Organization\Traits\HasTimeEntries;
 
 class HelpdeskTicket extends Model implements HasDisplayName, SocialMediaAccountLinkableInterface, InheritsExtraFields, AgendaRenderable
 {
+    protected $table = 'servicepoint_tickets';
+
     use HasFactory, SoftDeletes, LogsActivity, HasExtraFields, HasContextFileReferences, HasTimeEntries, TracksLastViewed;
 
     protected int $stalenessThresholdDays = 120;

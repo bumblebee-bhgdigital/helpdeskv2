@@ -18,7 +18,7 @@ return new class extends Migration
             $table->uuid('uuid')->unique();
 
             $table->foreignId('servicepoint_board_id')
-                ->constrained('servicepoint_boards', 'id', 'hbs_board_fk')
+                ->constrained('servicepoint_boards', 'id', 'sp_hbs_board_fk')
                 ->cascadeOnDelete();
 
             // Standard-Snapshot-Spalten aus core
@@ -64,7 +64,7 @@ return new class extends Migration
 
         // Self-FK fuer prev_snapshot_id separat
         Schema::table('servicepoint_board_snapshots', function (Blueprint $table) {
-            $table->foreign('prev_snapshot_id', 'hbs_prev_fk')
+            $table->foreign('prev_snapshot_id', 'sp_hbs_prev_fk')
                 ->references('id')->on('servicepoint_board_snapshots')
                 ->nullOnDelete();
         });
@@ -73,7 +73,7 @@ return new class extends Migration
     public function down(): void
     {
         Schema::table('servicepoint_board_snapshots', function (Blueprint $table) {
-            $table->dropForeign('hbs_prev_fk');
+            $table->dropForeign('sp_hbs_prev_fk');
         });
         Schema::dropIfExists('servicepoint_board_snapshots');
     }

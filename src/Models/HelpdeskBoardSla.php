@@ -10,6 +10,8 @@ use Illuminate\Support\Facades\Log;
 
 class HelpdeskBoardSla extends Model
 {
+    protected $table = 'servicepoint_board_slas';
+
     protected $fillable = [
         'uuid',
         'name',

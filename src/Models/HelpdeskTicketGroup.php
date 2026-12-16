@@ -10,6 +10,8 @@ use Illuminate\Support\Facades\Log;
 
 class HelpdeskTicketGroup extends Model
 {
+    protected $table = 'servicepoint_ticket_groups';
+
     protected $fillable = [
         'uuid',
         'user_id',
