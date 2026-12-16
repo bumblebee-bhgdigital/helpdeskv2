@@ -5,9 +5,9 @@
 
     <x-slot name="actionbar">
         <x-ui-page-actionbar :breadcrumbs="array_filter([
-            ['label' => 'Helpdesk', 'href' => route('helpdesk.dashboard'), 'icon' => 'lifebuoy'],
-            ['label' => 'Meine Tickets', 'href' => route('helpdesk.my-tickets')],
-            $ticket->helpdeskBoard ? ['label' => $ticket->helpdeskBoard->name, 'href' => route('helpdesk.boards.show', $ticket->helpdeskBoard)] : null,
+            ['label' => 'Helpdesk', 'href' => route('servicepoint.dashboard'), 'icon' => 'lifebuoy'],
+            ['label' => 'Meine Tickets', 'href' => route('servicepoint.my-tickets')],
+            $ticket->helpdeskBoard ? ['label' => $ticket->helpdeskBoard->name, 'href' => route('servicepoint.boards.show', $ticket->helpdeskBoard)] : null,
             ['label' => Str::limit($ticket->title, 40)],
         ])">
             {{-- Kontakt: öffnet das Kontakt-Modal (reine Lese-Info, für alle Betrachter sichtbar) --}}
@@ -212,7 +212,7 @@
                                     class="w-full appearance-none px-3 py-2 pr-10 text-[13px] rounded-md border border-gray-300 bg-white text-gray-900 bg-[url('data:image/svg+xml;charset=utf-8,%3Csvg+xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22+viewBox%3D%220+0+20+20%22+fill%3D%22%236b7280%22%3E%3Cpath+fill-rule%3D%22evenodd%22+d%3D%22M5.23+7.21a.75.75+0+011.06.02L10+11.168l3.71-3.938a.75.75+0+111.08+1.04l-4.25+4.5a.75.75+0+01-1.08+0l-4.25-4.5a.75.75+0+01.02-1.06z%22+clip-rule%3D%22evenodd%22%2F%3E%3C%2Fsvg%3E')] bg-[length:20px_20px] bg-[position:right_8px_center] bg-no-repeat focus:outline-none focus:ring-2 focus:ring-[#049b5c]/20 focus:border-[#049b5c] transition-colors disabled:bg-gray-50 disabled:text-gray-400"
                                 >
                                     <option value="">– Keine Priorität –</option>
-                                    @foreach(\Platform\Helpdesk\Enums\TicketPriority::cases() as $priority)
+                                    @foreach(\Platform\Servicepoint\Enums\TicketPriority::cases() as $priority)
                                         <option value="{{ $priority->value }}">{{ $priority->label() }}</option>
                                     @endforeach
                                 </select>
@@ -243,7 +243,7 @@
                                     class="w-full appearance-none px-3 py-2 pr-10 text-[13px] rounded-md border border-gray-300 bg-white text-gray-900 bg-[url('data:image/svg+xml;charset=utf-8,%3Csvg+xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22+viewBox%3D%220+0+20+20%22+fill%3D%22%236b7280%22%3E%3Cpath+fill-rule%3D%22evenodd%22+d%3D%22M5.23+7.21a.75.75+0+011.06.02L10+11.168l3.71-3.938a.75.75+0+111.08+1.04l-4.25+4.5a.75.75+0+01-1.08+0l-4.25-4.5a.75.75+0+01.02-1.06z%22+clip-rule%3D%22evenodd%22%2F%3E%3C%2Fsvg%3E')] bg-[length:20px_20px] bg-[position:right_8px_center] bg-no-repeat focus:outline-none focus:ring-2 focus:ring-[#049b5c]/20 focus:border-[#049b5c] transition-colors disabled:bg-gray-50 disabled:text-gray-400"
                                 >
                                     <option value="">– Kein Wert –</option>
-                                    @foreach(\Platform\Helpdesk\Enums\TicketStoryPoints::cases() as $sp)
+                                    @foreach(\Platform\Servicepoint\Enums\TicketStoryPoints::cases() as $sp)
                                         <option value="{{ $sp->value }}">{{ $sp->label() }}</option>
                                     @endforeach
                                 </select>
@@ -998,7 +998,7 @@
                             </div>
                         </div>
                         @foreach($this->contactTickets as $contactTicket)
-                            <a href="{{ route('helpdesk.tickets.show', $contactTicket) }}" wire:navigate
+                            <a href="{{ route('servicepoint.tickets.show', $contactTicket) }}" wire:navigate
                                class="block p-2.5 rounded-lg border border-gray-200 bg-white hover:border-[#049b5c]/40 hover:bg-emerald-50/30 transition-colors">
                                 <div class="text-[13px] font-medium text-gray-900 truncate">
                                     {{ $contactTicket->title }} <span class="text-gray-400 font-normal">#{{ $contactTicket->id }}</span>
@@ -1033,7 +1033,7 @@
     @if($ticket->isLocked() && $ticket->locked_by_user_id === auth()->id())
         @script
         <script>
-            const unlockUrl = @js(route('helpdesk.tickets.unlock', $ticket));
+            const unlockUrl = @js(route('servicepoint.tickets.unlock', $ticket));
             const csrfToken = document.querySelector('meta[name="csrf-token"]')?.content;
 
             const sendUnlock = () => {

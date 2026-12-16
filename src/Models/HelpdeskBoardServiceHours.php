@@ -1,6 +1,6 @@
 <?php
 
-namespace Platform\Helpdesk\Models;
+namespace Platform\Servicepoint\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -11,7 +11,7 @@ class HelpdeskBoardServiceHours extends Model
 {
     protected $fillable = [
         'uuid',
-        'helpdesk_board_id',
+        'servicepoint_board_id',
         'name',
         'description',
         'is_active',
@@ -45,7 +45,7 @@ class HelpdeskBoardServiceHours extends Model
 
     public function helpdeskBoard(): BelongsTo
     {
-        return $this->belongsTo(HelpdeskBoard::class, 'helpdesk_board_id');
+        return $this->belongsTo(HelpdeskBoard::class, 'servicepoint_board_id');
     }
 
     /**

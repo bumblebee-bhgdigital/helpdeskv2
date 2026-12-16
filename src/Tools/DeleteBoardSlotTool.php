@@ -1,6 +1,6 @@
 <?php
 
-namespace Platform\Helpdesk\Tools;
+namespace Platform\Servicepoint\Tools;
 
 use Illuminate\Support\Facades\Gate;
 use Platform\Core\Contracts\ToolContract;
@@ -8,8 +8,8 @@ use Platform\Core\Contracts\ToolContext;
 use Platform\Core\Contracts\ToolMetadataContract;
 use Platform\Core\Contracts\ToolResult;
 use Platform\Core\Tools\Concerns\HasStandardizedWriteOperations;
-use Platform\Helpdesk\Models\HelpdeskBoardSlot;
-use Platform\Helpdesk\Tools\Concerns\ResolvesHelpdeskTeam;
+use Platform\Servicepoint\Models\HelpdeskBoardSlot;
+use Platform\Servicepoint\Tools\Concerns\ResolvesHelpdeskTeam;
 
 class DeleteBoardSlotTool implements ToolContract, ToolMetadataContract
 {
@@ -18,12 +18,12 @@ class DeleteBoardSlotTool implements ToolContract, ToolMetadataContract
 
     public function getName(): string
     {
-        return 'helpdesk.board_slots.DELETE';
+        return 'servicepoint.board_slots.DELETE';
     }
 
     public function getDescription(): string
     {
-        return 'DELETE /helpdesk/board_slots/{id} - Löscht einen Slot. Tickets im Slot werden in den Backlog verschoben (slot_id=null). Parameter: slot_id (required), confirm=true (required).';
+        return 'DELETE /servicepoint/board_slots/{id} - Löscht einen Slot. Tickets im Slot werden in den Backlog verschoben (slot_id=null). Parameter: slot_id (required), confirm=true (required).';
     }
 
     public function getSchema(): array
@@ -81,7 +81,7 @@ class DeleteBoardSlotTool implements ToolContract, ToolMetadataContract
             $name = (string)$slot->name;
 
             // Tickets in den Backlog verschieben
-            $movedTickets = $slot->tickets()->update(['helpdesk_board_slot_id' => null]);
+            $movedTickets = $slot->tickets()->update(['servicepoint_board_slot_id' => null]);
 
             $slot->delete();
 
@@ -103,7 +103,7 @@ class DeleteBoardSlotTool implements ToolContract, ToolMetadataContract
         return [
             'read_only' => false,
             'category' => 'action',
-            'tags' => ['helpdesk', 'board_slots', 'delete'],
+            'tags' => ['servicepoint', 'board_slots', 'delete'],
             'risk_level' => 'write',
             'requires_auth' => true,
             'requires_team' => true,

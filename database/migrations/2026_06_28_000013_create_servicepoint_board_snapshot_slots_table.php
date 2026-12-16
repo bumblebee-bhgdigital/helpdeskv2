@@ -8,17 +8,17 @@ return new class extends Migration
 {
     public function up(): void
     {
-        if (Schema::hasTable('helpdesk_board_snapshot_slots')) {
+        if (Schema::hasTable('servicepoint_board_snapshot_slots')) {
             return;
         }
 
-        Schema::create('helpdesk_board_snapshot_slots', function (Blueprint $table) {
+        Schema::create('servicepoint_board_snapshot_slots', function (Blueprint $table) {
             $table->id();
             $table->foreignId('snapshot_id')
-                ->constrained('helpdesk_board_snapshots', 'id', 'hbssl_snap_fk')
+                ->constrained('servicepoint_board_snapshots', 'id', 'hbssl_snap_fk')
                 ->cascadeOnDelete();
             $table->foreignId('slot_id')->nullable()
-                ->constrained('helpdesk_board_slots', 'id', 'hbssl_slot_fk')
+                ->constrained('servicepoint_board_slots', 'id', 'hbssl_slot_fk')
                 ->nullOnDelete();
 
             $table->string('slot_name', 255);
@@ -36,6 +36,6 @@ return new class extends Migration
 
     public function down(): void
     {
-        Schema::dropIfExists('helpdesk_board_snapshot_slots');
+        Schema::dropIfExists('servicepoint_board_snapshot_slots');
     }
 };

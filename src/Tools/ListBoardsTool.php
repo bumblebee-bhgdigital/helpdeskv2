@@ -1,6 +1,6 @@
 <?php
 
-namespace Platform\Helpdesk\Tools;
+namespace Platform\Servicepoint\Tools;
 
 use Illuminate\Support\Facades\Gate;
 use Platform\Core\Contracts\ToolContract;
@@ -8,8 +8,8 @@ use Platform\Core\Contracts\ToolContext;
 use Platform\Core\Contracts\ToolMetadataContract;
 use Platform\Core\Contracts\ToolResult;
 use Platform\Core\Tools\Concerns\HasStandardGetOperations;
-use Platform\Helpdesk\Models\HelpdeskBoard;
-use Platform\Helpdesk\Tools\Concerns\ResolvesHelpdeskTeam;
+use Platform\Servicepoint\Models\HelpdeskBoard;
+use Platform\Servicepoint\Tools\Concerns\ResolvesHelpdeskTeam;
 
 class ListBoardsTool implements ToolContract, ToolMetadataContract
 {
@@ -18,12 +18,12 @@ class ListBoardsTool implements ToolContract, ToolMetadataContract
 
     public function getName(): string
     {
-        return 'helpdesk.boards.GET';
+        return 'servicepoint.boards.GET';
     }
 
     public function getDescription(): string
     {
-        return 'GET /helpdesk/boards - Listet Helpdesk Boards. Parameter: team_id (optional), filters/search/sort/limit/offset (optional).';
+        return 'GET /servicepoint/boards - Listet Helpdesk Boards. Parameter: team_id (optional), filters/search/sort/limit/offset (optional).';
     }
 
     public function getSchema(): array
@@ -101,7 +101,7 @@ class ListBoardsTool implements ToolContract, ToolMetadataContract
         return [
             'read_only' => true,
             'category' => 'read',
-            'tags' => ['helpdesk', 'boards', 'list'],
+            'tags' => ['servicepoint', 'boards', 'list'],
             'risk_level' => 'safe',
             'requires_auth' => true,
             'requires_team' => true,

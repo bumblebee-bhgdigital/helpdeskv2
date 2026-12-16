@@ -1,14 +1,14 @@
 <?php
 
-namespace Platform\Helpdesk\Console\Commands;
+namespace Platform\Servicepoint\Console\Commands;
 
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Log;
-use Platform\Helpdesk\Services\TicketEscalationService;
+use Platform\Servicepoint\Services\TicketEscalationService;
 
 class CheckTicketEscalationsCommand extends Command
 {
-    protected $signature = 'helpdesk:check-escalations 
+    protected $signature = 'servicepoint:check-escalations 
                             {--board= : Nur bestimmtes Board prüfen}
                             {--dry-run : Nur prüfen, keine Aktionen ausführen}
                             {--detailed : Detaillierte Ausgabe}';
@@ -82,7 +82,7 @@ class CheckTicketEscalationsCommand extends Command
 
         // Alle Boards mit aktiven SLAs finden
         // withoutGlobalScopes() verwenden, da in Console-Kontext kein Auth-User vorhanden ist
-        $boards = \Platform\Helpdesk\Models\HelpdeskBoard::withStale()
+        $boards = \Platform\Servicepoint\Models\HelpdeskBoard::withStale()
             ->whereHas('sla', function ($query) {
                 $query->where('is_active', true);
             })
@@ -111,7 +111,7 @@ class CheckTicketEscalationsCommand extends Command
 
     private function checkBoardEscalations(TicketEscalationService $escalationService, $boardId, bool $isDryRun, bool $isDetailed): array
     {
-        $board = \Platform\Helpdesk\Models\HelpdeskBoard::withStale()->find($boardId);
+        $board = \Platform\Servicepoint\Models\HelpdeskBoard::withStale()->find($boardId);
         
         if (!$board) {
             $this->error("❌ Board ID {$boardId} nicht gefunden");

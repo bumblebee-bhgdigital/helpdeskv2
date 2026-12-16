@@ -1,6 +1,6 @@
 <?php
 
-namespace Platform\Helpdesk\Tools;
+namespace Platform\Servicepoint\Tools;
 
 use Illuminate\Support\Facades\Gate;
 use Platform\Core\Contracts\ToolContract;
@@ -8,13 +8,13 @@ use Platform\Core\Contracts\ToolContext;
 use Platform\Core\Contracts\ToolMetadataContract;
 use Platform\Core\Contracts\ToolResult;
 use Platform\Core\Tools\Concerns\HasStandardizedWriteOperations;
-use Platform\Helpdesk\Enums\TicketPriority;
-use Platform\Helpdesk\Enums\TicketStoryPoints;
-use Platform\Helpdesk\Models\HelpdeskBoard;
-use Platform\Helpdesk\Models\HelpdeskBoardSlot;
-use Platform\Helpdesk\Models\HelpdeskTicket;
-use Platform\Helpdesk\Models\HelpdeskTicketGroup;
-use Platform\Helpdesk\Tools\Concerns\ResolvesHelpdeskTeam;
+use Platform\Servicepoint\Enums\TicketPriority;
+use Platform\Servicepoint\Enums\TicketStoryPoints;
+use Platform\Servicepoint\Models\HelpdeskBoard;
+use Platform\Servicepoint\Models\HelpdeskBoardSlot;
+use Platform\Servicepoint\Models\HelpdeskTicket;
+use Platform\Servicepoint\Models\HelpdeskTicketGroup;
+use Platform\Servicepoint\Tools\Concerns\ResolvesHelpdeskTeam;
 
 class CreateTicketTool implements ToolContract, ToolMetadataContract
 {
@@ -23,12 +23,12 @@ class CreateTicketTool implements ToolContract, ToolMetadataContract
 
     public function getName(): string
     {
-        return 'helpdesk.tickets.POST';
+        return 'servicepoint.tickets.POST';
     }
 
     public function getDescription(): string
     {
-        return 'POST /helpdesk/tickets - Erstellt ein Ticket. Parameter: title (required), description (optional), board_id/slot_id/group_id (optional), due_date (optional), priority/story_points (optional), user_in_charge_id (optional). BACKLOG: slot_id ist optional – wenn nicht gesetzt (null), landet das Ticket im Backlog (keinem Slot zugeordnet).';
+        return 'POST /servicepoint/tickets - Erstellt ein Ticket. Parameter: title (required), description (optional), board_id/slot_id/group_id (optional), due_date (optional), priority/story_points (optional), user_in_charge_id (optional). BACKLOG: slot_id ist optional – wenn nicht gesetzt (null), landet das Ticket im Backlog (keinem Slot zugeordnet).';
     }
 
     public function getSchema(): array
@@ -156,7 +156,7 @@ class CreateTicketTool implements ToolContract, ToolMetadataContract
 
             if ($slotId) {
                 $slot = HelpdeskBoardSlot::query()->find($slotId);
-                if (!$slot || ($board && (int)$slot->helpdesk_board_id !== (int)$board->id)) {
+                if (!$slot || ($board && (int)$slot->servicepoint_board_id !== (int)$board->id)) {
                     return ToolResult::error('VALIDATION_ERROR', 'Ungültiger slot_id (nicht gefunden oder nicht im Board).');
                 }
             }
@@ -187,9 +187,9 @@ class CreateTicketTool implements ToolContract, ToolMetadataContract
                 'due_date' => $arguments['due_date'] ?? null,
                 'priority' => $priorityValue,
                 'story_points' => $storyPointsValue,
-                'helpdesk_board_id' => $boardId,
-                'helpdesk_board_slot_id' => $slotId,
-                'helpdesk_ticket_group_id' => $groupId,
+                'servicepoint_board_id' => $boardId,
+                'servicepoint_board_slot_id' => $slotId,
+                'servicepoint_ticket_group_id' => $groupId,
             ]);
 
             return ToolResult::success([
@@ -298,7 +298,7 @@ class CreateTicketTool implements ToolContract, ToolMetadataContract
         return [
             'read_only' => false,
             'category' => 'action',
-            'tags' => ['helpdesk', 'tickets', 'create'],
+            'tags' => ['servicepoint', 'tickets', 'create'],
             'risk_level' => 'write',
             'requires_auth' => true,
             'requires_team' => true,

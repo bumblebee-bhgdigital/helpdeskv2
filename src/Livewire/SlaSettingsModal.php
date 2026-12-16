@@ -1,9 +1,9 @@
 <?php
 
-namespace Platform\Helpdesk\Livewire;
+namespace Platform\Servicepoint\Livewire;
 
 use Livewire\Component;
-use Platform\Helpdesk\Models\HelpdeskBoardSla;
+use Platform\Servicepoint\Models\HelpdeskBoardSla;
 use Illuminate\Support\Facades\Auth;
 use Livewire\Attributes\On;
 
@@ -59,6 +59,6 @@ class SlaSettingsModal extends Component
 
     public function render()
     {
-        return view('helpdesk::livewire.sla-settings-modal');
+        return view('servicepoint::livewire.sla-settings-modal');
     }
 }

@@ -1,5 +1,5 @@
 @php
-    /** @var \Platform\Helpdesk\Models\HelpdeskTicket $printable */
+    /** @var \Platform\Servicepoint\Models\HelpdeskTicket $printable */
     /** @var \Platform\Printing\Models\PrintJob $job */
     
     // Bon-Drucker optimierte Formatierung

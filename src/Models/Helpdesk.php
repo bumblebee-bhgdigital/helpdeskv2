@@ -1,6 +1,6 @@
 <?php
 
-namespace Platform\Helpdesk\Models;
+namespace Platform\Servicepoint\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -39,12 +39,12 @@ class Helpdesk extends Model
 
     public function tickets(): HasMany
     {
-        return $this->hasMany(HelpdeskTicket::class, 'helpdesk_board_id');
+        return $this->hasMany(HelpdeskTicket::class, 'servicepoint_board_id');
     }
 
     public function slots(): HasMany
     {
-        return $this->hasMany(HelpdeskBoardSlot::class, 'helpdesk_board_id');
+        return $this->hasMany(HelpdeskBoardSlot::class, 'servicepoint_board_id');
     }
 
     public function user(): BelongsTo

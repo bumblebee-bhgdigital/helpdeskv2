@@ -1,6 +1,6 @@
 <?php
 
-namespace Platform\Helpdesk\Tools;
+namespace Platform\Servicepoint\Tools;
 
 use Illuminate\Support\Facades\Gate;
 use Platform\Core\Contracts\ToolContract;
@@ -8,8 +8,8 @@ use Platform\Core\Contracts\ToolContext;
 use Platform\Core\Contracts\ToolMetadataContract;
 use Platform\Core\Contracts\ToolResult;
 use Platform\Core\Tools\Concerns\HasStandardizedWriteOperations;
-use Platform\Helpdesk\Models\HelpdeskBoard;
-use Platform\Helpdesk\Tools\Concerns\ResolvesHelpdeskTeam;
+use Platform\Servicepoint\Models\HelpdeskBoard;
+use Platform\Servicepoint\Tools\Concerns\ResolvesHelpdeskTeam;
 
 class DeleteBoardTool implements ToolContract, ToolMetadataContract
 {
@@ -18,12 +18,12 @@ class DeleteBoardTool implements ToolContract, ToolMetadataContract
 
     public function getName(): string
     {
-        return 'helpdesk.boards.DELETE';
+        return 'servicepoint.boards.DELETE';
     }
 
     public function getDescription(): string
     {
-        return 'DELETE /helpdesk/boards/{id} - Löscht ein Board. Parameter: board_id (required), confirm=true (required).';
+        return 'DELETE /servicepoint/boards/{id} - Löscht ein Board. Parameter: board_id (required), confirm=true (required).';
     }
 
     public function getSchema(): array
@@ -98,7 +98,7 @@ class DeleteBoardTool implements ToolContract, ToolMetadataContract
         return [
             'read_only' => false,
             'category' => 'action',
-            'tags' => ['helpdesk', 'boards', 'delete'],
+            'tags' => ['servicepoint', 'boards', 'delete'],
             'risk_level' => 'write',
             'requires_auth' => true,
             'requires_team' => true,

@@ -1,15 +1,15 @@
 <?php
 
-namespace Platform\Helpdesk\Models;
+namespace Platform\Servicepoint\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use Platform\Helpdesk\Enums\TicketEscalationLevel;
+use Platform\Servicepoint\Enums\TicketEscalationLevel;
 
 class HelpdeskTicketEscalation extends Model
 {
     protected $fillable = [
-        'helpdesk_ticket_id',
+        'servicepoint_ticket_id',
         'escalation_level',
         'reason',
         'escalated_by_user_id',
@@ -29,7 +29,7 @@ class HelpdeskTicketEscalation extends Model
 
     public function ticket(): BelongsTo
     {
-        return $this->belongsTo(HelpdeskTicket::class, 'helpdesk_ticket_id');
+        return $this->belongsTo(HelpdeskTicket::class, 'servicepoint_ticket_id');
     }
 
     public function escalatedBy(): BelongsTo

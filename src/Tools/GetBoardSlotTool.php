@@ -1,15 +1,15 @@
 <?php
 
-namespace Platform\Helpdesk\Tools;
+namespace Platform\Servicepoint\Tools;
 
 use Illuminate\Support\Facades\Gate;
 use Platform\Core\Contracts\ToolContract;
 use Platform\Core\Contracts\ToolContext;
 use Platform\Core\Contracts\ToolMetadataContract;
 use Platform\Core\Contracts\ToolResult;
-use Platform\Helpdesk\Models\HelpdeskBoard;
-use Platform\Helpdesk\Models\HelpdeskBoardSlot;
-use Platform\Helpdesk\Tools\Concerns\ResolvesHelpdeskTeam;
+use Platform\Servicepoint\Models\HelpdeskBoard;
+use Platform\Servicepoint\Models\HelpdeskBoardSlot;
+use Platform\Servicepoint\Tools\Concerns\ResolvesHelpdeskTeam;
 
 class GetBoardSlotTool implements ToolContract, ToolMetadataContract
 {
@@ -17,12 +17,12 @@ class GetBoardSlotTool implements ToolContract, ToolMetadataContract
 
     public function getName(): string
     {
-        return 'helpdesk.board_slot.GET';
+        return 'servicepoint.board_slot.GET';
     }
 
     public function getDescription(): string
     {
-        return 'GET /helpdesk/board_slots/{id} - Ruft einen Slot ab. Parameter: slot_id (required), team_id (optional), include_tickets_count (optional, default true).';
+        return 'GET /servicepoint/board_slots/{id} - Ruft einen Slot ab. Parameter: slot_id (required), team_id (optional), include_tickets_count (optional, default true).';
     }
 
     public function getSchema(): array
@@ -32,7 +32,7 @@ class GetBoardSlotTool implements ToolContract, ToolMetadataContract
             'properties' => [
                 'slot_id' => [
                     'type' => 'integer',
-                    'description' => 'ID des Slots (ERFORDERLICH). Nutze "helpdesk.board_slots.GET".',
+                    'description' => 'ID des Slots (ERFORDERLICH). Nutze "servicepoint.board_slots.GET".',
                 ],
                 'team_id' => [
                     'type' => 'integer',
@@ -81,7 +81,7 @@ class GetBoardSlotTool implements ToolContract, ToolMetadataContract
                 'name' => $slot->name,
                 'description' => $slot->description,
                 'order' => (int)$slot->order,
-                'helpdesk_board_id' => $slot->helpdesk_board_id,
+                'servicepoint_board_id' => $slot->servicepoint_board_id,
                 'board_name' => $board->name,
                 'created_at' => $slot->created_at?->toISOString(),
                 'updated_at' => $slot->updated_at?->toISOString(),
@@ -106,7 +106,7 @@ class GetBoardSlotTool implements ToolContract, ToolMetadataContract
         return [
             'read_only' => true,
             'category' => 'read',
-            'tags' => ['helpdesk', 'board_slot', 'get'],
+            'tags' => ['servicepoint', 'board_slot', 'get'],
             'risk_level' => 'safe',
             'requires_auth' => true,
             'requires_team' => true,

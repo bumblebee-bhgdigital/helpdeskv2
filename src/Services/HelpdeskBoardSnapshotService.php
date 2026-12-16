@@ -1,6 +1,6 @@
 <?php
 
-namespace Platform\Helpdesk\Services;
+namespace Platform\Servicepoint\Services;
 
 use Carbon\Carbon;
 use Illuminate\Support\Collection;
@@ -8,10 +8,10 @@ use Illuminate\Support\Facades\DB;
 use Platform\Core\Health\Services\ConfidenceCalculator;
 use Platform\Core\Health\Services\HealthCompositor;
 use Platform\Core\Models\User;
-use Platform\Helpdesk\Enums\TicketEscalationLevel;
-use Platform\Helpdesk\Models\HelpdeskBoard;
-use Platform\Helpdesk\Models\HelpdeskBoardSnapshot;
-use Platform\Helpdesk\Models\HelpdeskTicket;
+use Platform\Servicepoint\Enums\TicketEscalationLevel;
+use Platform\Servicepoint\Models\HelpdeskBoard;
+use Platform\Servicepoint\Models\HelpdeskBoardSnapshot;
+use Platform\Servicepoint\Models\HelpdeskTicket;
 
 /**
  * Erstellt einen Tages-Snapshot fuer ein HelpdeskBoard.
@@ -47,7 +47,7 @@ class HelpdeskBoardSnapshotService
                 'serviceHours',
             ]);
 
-            $existing = HelpdeskBoardSnapshot::where('helpdesk_board_id', $board->id)
+            $existing = HelpdeskBoardSnapshot::where('servicepoint_board_id', $board->id)
                 ->whereDate('taken_on', $today)
                 ->first();
 
@@ -59,7 +59,7 @@ class HelpdeskBoardSnapshotService
 
             $payload = $this->computeScalars($board, $now);
 
-            $prev = HelpdeskBoardSnapshot::where('helpdesk_board_id', $board->id)
+            $prev = HelpdeskBoardSnapshot::where('servicepoint_board_id', $board->id)
                 ->whereDate('taken_on', '<', $today)
                 ->orderByDesc('taken_on')
                 ->first();
@@ -72,7 +72,7 @@ class HelpdeskBoardSnapshotService
             $payload['trigger'] = $trigger;
             $payload['taken_at'] = $now;
             $payload['taken_on'] = $today;
-            $payload['helpdesk_board_id'] = $board->id;
+            $payload['servicepoint_board_id'] = $board->id;
             $payload['team_id'] = $board->team_id;
 
             if ($existing) {
@@ -202,7 +202,7 @@ class HelpdeskBoardSnapshotService
             'frozen_context' => [
                 'name' => $board->name,
                 'description' => $board->description,
-                'sla_id' => $board->helpdesk_board_sla_id,
+                'sla_id' => $board->servicepoint_board_sla_id,
             ],
             // Ticket counts
             'tickets_total' => $tickets->count(),
@@ -287,20 +287,20 @@ class HelpdeskBoardSnapshotService
     {
         $candidates = [];
 
-        $lastTicketUpdate = HelpdeskTicket::where('helpdesk_board_id', $board->id)->max('updated_at');
+        $lastTicketUpdate = HelpdeskTicket::where('servicepoint_board_id', $board->id)->max('updated_at');
         if ($lastTicketUpdate) {
             $candidates[] = Carbon::parse($lastTicketUpdate);
         }
 
-        $lastEscalation = DB::table('helpdesk_ticket_escalations as e')
-            ->join('helpdesk_tickets as t', 't.id', '=', 'e.helpdesk_ticket_id')
-            ->where('t.helpdesk_board_id', $board->id)
+        $lastEscalation = DB::table('servicepoint_ticket_escalations as e')
+            ->join('servicepoint_tickets as t', 't.id', '=', 'e.servicepoint_ticket_id')
+            ->where('t.servicepoint_board_id', $board->id)
             ->max('e.escalated_at');
         if ($lastEscalation) {
             $candidates[] = Carbon::parse($lastEscalation);
         }
 
-        $ticketIds = HelpdeskTicket::where('helpdesk_board_id', $board->id)->pluck('id');
+        $ticketIds = HelpdeskTicket::where('servicepoint_board_id', $board->id)->pluck('id');
         if ($ticketIds->isNotEmpty()) {
             $lastTimeEntry = DB::table('organization_time_entries')
                 ->where('context_type', HelpdeskTicket::class)
@@ -349,7 +349,7 @@ class HelpdeskBoardSnapshotService
                 'due_date' => $t->due_date,
                 'ticket_created_at' => $t->created_at,
                 'is_overdue' => $t->due_date && $t->due_date->isPast(),
-                'postpone_count' => 0, // helpdesk hat keine postpone_count auf tickets
+                'postpone_count' => 0, // servicepoint hat keine postpone_count auf tickets
                 'priority' => $t->priority?->value,
                 'escalation_level' => $t->escalation_level?->value,
                 'escalation_count' => (int) ($t->escalation_count ?? 0),
@@ -398,7 +398,7 @@ class HelpdeskBoardSnapshotService
     private function writeSlots(HelpdeskBoardSnapshot $snapshot, HelpdeskBoard $board): void
     {
         foreach ($board->slots as $slot) {
-            $slotTickets = $board->tickets->where('helpdesk_board_slot_id', $slot->id);
+            $slotTickets = $board->tickets->where('servicepoint_board_slot_id', $slot->id);
             $snapshot->slots()->create([
                 'slot_id' => $slot->id,
                 'slot_name' => mb_substr((string) ($slot->name ?? '—'), 0, 255),

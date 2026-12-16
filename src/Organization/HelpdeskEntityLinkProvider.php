@@ -1,11 +1,11 @@
 <?php
 
-namespace Platform\Helpdesk\Organization;
+namespace Platform\Servicepoint\Organization;
 
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\DB;
-use Platform\Helpdesk\Models\HelpdeskBoard;
-use Platform\Helpdesk\Models\HelpdeskTicket;
+use Platform\Servicepoint\Models\HelpdeskBoard;
+use Platform\Servicepoint\Models\HelpdeskTicket;
 use Platform\Organization\Contracts\EntityLinkProvider;
 use Platform\Organization\Contracts\HasMetricDefinitions;
 use Platform\Organization\Contracts\HasPersonMetrics;
@@ -14,22 +14,22 @@ class HelpdeskEntityLinkProvider implements EntityLinkProvider, HasMetricDefinit
 {
     public function morphAliases(): array
     {
-        return ['helpdesk_ticket', 'helpdesk_board'];
+        return ['servicepoint_ticket', 'servicepoint_board'];
     }
 
     public function linkTypeConfig(): array
     {
         return [
-            'helpdesk_ticket' => ['label' => 'Tickets', 'singular' => 'Ticket', 'icon' => 'ticket', 'route' => null],
-            'helpdesk_board' => ['label' => 'Helpdesk Boards', 'singular' => 'Board', 'icon' => 'view-columns', 'route' => null],
+            'servicepoint_ticket' => ['label' => 'Tickets', 'singular' => 'Ticket', 'icon' => 'ticket', 'route' => null],
+            'servicepoint_board' => ['label' => 'Helpdesk Boards', 'singular' => 'Board', 'icon' => 'view-columns', 'route' => null],
         ];
     }
 
     public function applyEagerLoading(Builder $query, string $morphAlias, string $fqcn): void
     {
         match ($morphAlias) {
-            'helpdesk_ticket' => $query->withCount('escalations'),
-            'helpdesk_board' => $query->withCount('tickets'),
+            'servicepoint_ticket' => $query->withCount('escalations'),
+            'servicepoint_board' => $query->withCount('tickets'),
             default => null,
         };
     }
@@ -37,7 +37,7 @@ class HelpdeskEntityLinkProvider implements EntityLinkProvider, HasMetricDefinit
     public function extractMetadata(string $morphAlias, mixed $model): array
     {
         return match ($morphAlias) {
-            'helpdesk_ticket' => [
+            'servicepoint_ticket' => [
                 'is_done' => $model->is_done ?? false,
                 'priority' => $model->priority?->value ?? null,
                 'escalation_level' => $model->escalation_level?->value ?? null,
@@ -45,7 +45,7 @@ class HelpdeskEntityLinkProvider implements EntityLinkProvider, HasMetricDefinit
                 'due_date' => $model->due_date?->format('d.m.Y') ?? null,
                 'escalation_count' => (int) ($model->escalations_count ?? 0),
             ],
-            'helpdesk_board' => [
+            'servicepoint_board' => [
                 'ticket_count' => (int) ($model->tickets_count ?? 0),
             ],
             default => [],
@@ -55,7 +55,7 @@ class HelpdeskEntityLinkProvider implements EntityLinkProvider, HasMetricDefinit
     public function metadataDisplayRules(): array
     {
         return [
-            'helpdesk_ticket' => [
+            'servicepoint_ticket' => [
                 ['field' => 'priority', 'format' => 'text'],
                 ['field' => 'escalation_level', 'format' => 'text', 'css_class' => 'text-red-600'],
                 ['field' => 'story_points', 'format' => 'text', 'suffix' => 'SP'],
@@ -63,7 +63,7 @@ class HelpdeskEntityLinkProvider implements EntityLinkProvider, HasMetricDefinit
                 ['field' => 'escalation_count', 'format' => 'count', 'suffix' => 'Eskalation', 'suffix_plural' => 'Eskalationen'],
                 ['field' => 'is_done', 'format' => 'boolean_done'],
             ],
-            'helpdesk_board' => [
+            'servicepoint_board' => [
                 ['field' => 'ticket_count', 'format' => 'count', 'suffix' => 'Tickets'],
             ],
         ];
@@ -72,7 +72,7 @@ class HelpdeskEntityLinkProvider implements EntityLinkProvider, HasMetricDefinit
     public function timeTrackableCascades(): array
     {
         return [
-            'helpdesk_ticket' => [HelpdeskTicket::class, []],
+            'servicepoint_ticket' => [HelpdeskTicket::class, []],
         ];
     }
 
@@ -83,7 +83,7 @@ class HelpdeskEntityLinkProvider implements EntityLinkProvider, HasMetricDefinit
 
     public function metrics(string $morphAlias, array $linksByEntity): array
     {
-        if ($morphAlias !== 'helpdesk_ticket') {
+        if ($morphAlias !== 'servicepoint_ticket') {
             return [];
         }
 
@@ -100,16 +100,16 @@ class HelpdeskEntityLinkProvider implements EntityLinkProvider, HasMetricDefinit
         // Wide select: alle Felder, die eine der KPIs auswertet. Ein Query fuer alle.
         $tickets = HelpdeskTicket::whereIn('id', $allIds)
             ->select('id', 'is_done', 'story_points', 'created_at', 'done_at', 'due_date',
-                'escalation_level', 'helpdesk_board_id')
+                'escalation_level', 'servicepoint_board_id')
             ->get()
             ->keyBy('id');
 
         // SLA-Frist pro Board vorladen — vermeidet N+1 im Ticket-Loop.
-        $boardIds = $tickets->pluck('helpdesk_board_id')->filter()->unique()->all();
+        $boardIds = $tickets->pluck('servicepoint_board_id')->filter()->unique()->all();
         $slaByBoard = [];
         if (! empty($boardIds)) {
-            $slaByBoard = DB::table('helpdesk_boards as b')
-                ->leftJoin('helpdesk_board_slas as s', 's.id', '=', 'b.helpdesk_board_sla_id')
+            $slaByBoard = DB::table('servicepoint_boards as b')
+                ->leftJoin('servicepoint_board_slas as s', 's.id', '=', 'b.servicepoint_board_sla_id')
                 ->whereIn('b.id', $boardIds)
                 ->select('b.id as board_id', 's.resolution_time_hours', 's.response_time_hours')
                 ->get()
@@ -154,7 +154,7 @@ class HelpdeskEntityLinkProvider implements EntityLinkProvider, HasMetricDefinit
                     $ageSumDays += (float) $ticket->created_at?->diffInDays($now, false) ?? 0.0;
 
                     // SLA-Bruch: offen + Alter ueber Board-SLA-Frist
-                    $sla = $slaByBoard[$ticket->helpdesk_board_id] ?? null;
+                    $sla = $slaByBoard[$ticket->servicepoint_board_id] ?? null;
                     if ($sla && $sla->resolution_time_hours && $ticket->created_at) {
                         $ageHours = $ticket->created_at->diffInHours($now, false);
                         if ($ageHours > (int) $sla->resolution_time_hours) {
@@ -186,12 +186,12 @@ class HelpdeskEntityLinkProvider implements EntityLinkProvider, HasMetricDefinit
                 'items_done' => $done,
                 'story_points_total' => $spTotal,
                 'story_points_done' => $spDone,
-                'helpdesk_tickets_created_7d' => $created7d,
-                'helpdesk_tickets_resolved_7d' => $resolved7d,
-                'helpdesk_sla_breach_open' => $slaBreach,
-                'helpdesk_escalations_active' => $escalationsActive,
-                'helpdesk_avg_age_open_days' => $avgAgeOpen,
-                'helpdesk_overdue_due_date' => $overdueDueDate,
+                'servicepoint_tickets_created_7d' => $created7d,
+                'servicepoint_tickets_resolved_7d' => $resolved7d,
+                'servicepoint_sla_breach_open' => $slaBreach,
+                'servicepoint_escalations_active' => $escalationsActive,
+                'servicepoint_avg_age_open_days' => $avgAgeOpen,
+                'servicepoint_overdue_due_date' => $overdueDueDate,
             ];
         }
 
@@ -209,12 +209,12 @@ class HelpdeskEntityLinkProvider implements EntityLinkProvider, HasMetricDefinit
             'story_points_done'  => ['label' => 'Story Points (erledigt)', 'group' => 'work', 'direction' => 'up', 'unit' => 'points', 'pair' => 'story_points_total', 'dimension' => 'throughput', 'type' => 'flow', 'aggregation_mode' => 'rolled_up', 'basis' => 'cumulative_since_start'],
 
             // Kunden-Puls (neu): Ticket-Fluss und Backlog-Qualitaet.
-            'helpdesk_tickets_created_7d'  => ['label' => 'Neue Tickets (7 Tage)', 'group' => 'work', 'direction' => 'neutral', 'unit' => 'count', 'dimension' => 'throughput', 'type' => 'flow', 'aggregation_mode' => 'rolled_up', 'basis' => 'window_7d'],
-            'helpdesk_tickets_resolved_7d' => ['label' => 'Erledigte Tickets (7 Tage)', 'group' => 'work', 'direction' => 'up', 'unit' => 'count', 'dimension' => 'throughput', 'type' => 'flow', 'aggregation_mode' => 'rolled_up', 'basis' => 'window_7d'],
-            'helpdesk_sla_breach_open'     => ['label' => 'Offene Tickets ueber SLA-Frist', 'group' => 'work', 'direction' => 'down', 'unit' => 'count', 'dimension' => 'quality', 'type' => 'stock', 'aggregation_mode' => 'rolled_up', 'basis' => 'stichtag'],
-            'helpdesk_escalations_active'  => ['label' => 'Aktive Eskalationen', 'group' => 'work', 'direction' => 'down', 'unit' => 'count', 'dimension' => 'quality', 'type' => 'stock', 'aggregation_mode' => 'rolled_up', 'basis' => 'stichtag'],
-            'helpdesk_avg_age_open_days'   => ['label' => 'Ø-Alter offener Tickets (Tage)', 'group' => 'work', 'direction' => 'down', 'unit' => 'days', 'dimension' => 'energy', 'type' => 'modulator', 'aggregation_mode' => 'rolled_up', 'basis' => 'modulator_factor'],
-            'helpdesk_overdue_due_date'    => ['label' => 'Ueberfaellige Faelligkeit', 'group' => 'work', 'direction' => 'down', 'unit' => 'count', 'dimension' => 'quality', 'type' => 'stock', 'aggregation_mode' => 'rolled_up', 'basis' => 'stichtag'],
+            'servicepoint_tickets_created_7d'  => ['label' => 'Neue Tickets (7 Tage)', 'group' => 'work', 'direction' => 'neutral', 'unit' => 'count', 'dimension' => 'throughput', 'type' => 'flow', 'aggregation_mode' => 'rolled_up', 'basis' => 'window_7d'],
+            'servicepoint_tickets_resolved_7d' => ['label' => 'Erledigte Tickets (7 Tage)', 'group' => 'work', 'direction' => 'up', 'unit' => 'count', 'dimension' => 'throughput', 'type' => 'flow', 'aggregation_mode' => 'rolled_up', 'basis' => 'window_7d'],
+            'servicepoint_sla_breach_open'     => ['label' => 'Offene Tickets ueber SLA-Frist', 'group' => 'work', 'direction' => 'down', 'unit' => 'count', 'dimension' => 'quality', 'type' => 'stock', 'aggregation_mode' => 'rolled_up', 'basis' => 'stichtag'],
+            'servicepoint_escalations_active'  => ['label' => 'Aktive Eskalationen', 'group' => 'work', 'direction' => 'down', 'unit' => 'count', 'dimension' => 'quality', 'type' => 'stock', 'aggregation_mode' => 'rolled_up', 'basis' => 'stichtag'],
+            'servicepoint_avg_age_open_days'   => ['label' => 'Ø-Alter offener Tickets (Tage)', 'group' => 'work', 'direction' => 'down', 'unit' => 'days', 'dimension' => 'energy', 'type' => 'modulator', 'aggregation_mode' => 'rolled_up', 'basis' => 'modulator_factor'],
+            'servicepoint_overdue_due_date'    => ['label' => 'Ueberfaellige Faelligkeit', 'group' => 'work', 'direction' => 'down', 'unit' => 'count', 'dimension' => 'quality', 'type' => 'stock', 'aggregation_mode' => 'rolled_up', 'basis' => 'stichtag'],
         ];
     }
 

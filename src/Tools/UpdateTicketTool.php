@@ -1,6 +1,6 @@
 <?php
 
-namespace Platform\Helpdesk\Tools;
+namespace Platform\Servicepoint\Tools;
 
 use Illuminate\Support\Facades\Gate;
 use Platform\Core\Contracts\ToolContract;
@@ -8,14 +8,14 @@ use Platform\Core\Contracts\ToolContext;
 use Platform\Core\Contracts\ToolMetadataContract;
 use Platform\Core\Contracts\ToolResult;
 use Platform\Core\Tools\Concerns\HasStandardizedWriteOperations;
-use Platform\Helpdesk\Enums\TicketPriority;
-use Platform\Helpdesk\Enums\TicketStoryPoints;
-use Platform\Helpdesk\Models\HelpdeskBoard;
-use Platform\Helpdesk\Models\HelpdeskBoardSlot;
-use Platform\Helpdesk\Models\HelpdeskTicket;
-use Platform\Helpdesk\Models\HelpdeskTicketGroup;
-use Platform\Helpdesk\Tools\CreateTicketTool;
-use Platform\Helpdesk\Tools\Concerns\ResolvesHelpdeskTeam;
+use Platform\Servicepoint\Enums\TicketPriority;
+use Platform\Servicepoint\Enums\TicketStoryPoints;
+use Platform\Servicepoint\Models\HelpdeskBoard;
+use Platform\Servicepoint\Models\HelpdeskBoardSlot;
+use Platform\Servicepoint\Models\HelpdeskTicket;
+use Platform\Servicepoint\Models\HelpdeskTicketGroup;
+use Platform\Servicepoint\Tools\CreateTicketTool;
+use Platform\Servicepoint\Tools\Concerns\ResolvesHelpdeskTeam;
 
 class UpdateTicketTool implements ToolContract, ToolMetadataContract
 {
@@ -24,12 +24,12 @@ class UpdateTicketTool implements ToolContract, ToolMetadataContract
 
     public function getName(): string
     {
-        return 'helpdesk.tickets.PUT';
+        return 'servicepoint.tickets.PUT';
     }
 
     public function getDescription(): string
     {
-        return 'PUT /helpdesk/tickets/{id} - Aktualisiert ein Ticket. Parameter: ticket_id (required). BACKLOG: slot_id auf null setzen = Ticket zurück in den Backlog verschieben (keinem Slot zugeordnet).';
+        return 'PUT /servicepoint/tickets/{id} - Aktualisiert ein Ticket. Parameter: ticket_id (required). BACKLOG: slot_id auf null setzen = Ticket zurück in den Backlog verschieben (keinem Slot zugeordnet).';
     }
 
     public function getSchema(): array
@@ -224,7 +224,7 @@ class UpdateTicketTool implements ToolContract, ToolMetadataContract
                     }
                     Gate::forUser($context->user)->authorize('view', $board);
                 }
-                $update['helpdesk_board_id'] = $boardId;
+                $update['servicepoint_board_id'] = $boardId;
             }
 
             if (array_key_exists('slot_id', $arguments)) {
@@ -235,12 +235,12 @@ class UpdateTicketTool implements ToolContract, ToolMetadataContract
                         return ToolResult::error('VALIDATION_ERROR', 'Ungültiger slot_id (nicht gefunden).');
                     }
                     // Wenn board gesetzt ist (neu oder alt), muss Slot dazu passen
-                    $finalBoardId = $update['helpdesk_board_id'] ?? $ticket->helpdesk_board_id;
-                    if ($finalBoardId && (int)$slot->helpdesk_board_id !== (int)$finalBoardId) {
+                    $finalBoardId = $update['servicepoint_board_id'] ?? $ticket->servicepoint_board_id;
+                    if ($finalBoardId && (int)$slot->servicepoint_board_id !== (int)$finalBoardId) {
                         return ToolResult::error('VALIDATION_ERROR', 'slot_id gehört nicht zum Board.');
                     }
                 }
-                $update['helpdesk_board_slot_id'] = $slotId;
+                $update['servicepoint_board_slot_id'] = $slotId;
             }
 
             if (array_key_exists('group_id', $arguments)) {
@@ -251,7 +251,7 @@ class UpdateTicketTool implements ToolContract, ToolMetadataContract
                         return ToolResult::error('VALIDATION_ERROR', 'Ungültiger group_id (nicht gefunden oder kein Zugriff).');
                     }
                 }
-                $update['helpdesk_ticket_group_id'] = $groupId;
+                $update['servicepoint_ticket_group_id'] = $groupId;
             }
 
             if (array_key_exists('is_done', $update)) {
@@ -284,7 +284,7 @@ class UpdateTicketTool implements ToolContract, ToolMetadataContract
         return [
             'read_only' => false,
             'category' => 'action',
-            'tags' => ['helpdesk', 'tickets', 'update'],
+            'tags' => ['servicepoint', 'tickets', 'update'],
             'risk_level' => 'write',
             'requires_auth' => true,
             'requires_team' => true,

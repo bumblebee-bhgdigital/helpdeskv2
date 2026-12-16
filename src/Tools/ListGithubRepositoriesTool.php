@@ -1,6 +1,6 @@
 <?php
 
-namespace Platform\Helpdesk\Tools;
+namespace Platform\Servicepoint\Tools;
 
 use Platform\Core\Contracts\ToolContract;
 use Platform\Core\Contracts\ToolContext;
@@ -18,12 +18,12 @@ class ListGithubRepositoriesTool implements ToolContract, ToolMetadataContract
 
     public function getName(): string
     {
-        return 'helpdesk.github_repositories.GET';
+        return 'servicepoint.github_repositories.GET';
     }
 
     public function getDescription(): string
     {
-        return 'GET /helpdesk/github_repositories - Listet alle GitHub Repositories des aktuellen Users auf. REST-Parameter: search (optional, string) - Suchbegriff für full_name, name, owner. limit/offset (optional) - Pagination.';
+        return 'GET /servicepoint/github_repositories - Listet alle GitHub Repositories des aktuellen Users auf. REST-Parameter: search (optional, string) - Suchbegriff für full_name, name, owner. limit/offset (optional) - Pagination.';
     }
 
     public function getSchema(): array
@@ -88,7 +88,7 @@ class ListGithubRepositoriesTool implements ToolContract, ToolMetadataContract
     {
         return [
             'category' => 'query',
-            'tags' => ['helpdesk', 'github', 'repositories', 'list'],
+            'tags' => ['servicepoint', 'github', 'repositories', 'list'],
             'read_only' => true,
             'requires_auth' => true,
             'requires_team' => false,

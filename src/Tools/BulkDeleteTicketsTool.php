@@ -1,6 +1,6 @@
 <?php
 
-namespace Platform\Helpdesk\Tools;
+namespace Platform\Servicepoint\Tools;
 
 use Illuminate\Support\Facades\DB;
 use Platform\Core\Contracts\ToolContract;
@@ -12,18 +12,18 @@ use Platform\Core\Contracts\ToolResult;
  * Bulk Delete: mehrere Tickets in einem Call löschen.
  *
  * Sinn: reduziert Toolcalls/Iterationen (LLM kann mehrere Tickets in einem Schritt löschen).
- * REST-Idee: DELETE /helpdesk/tickets/bulk
+ * REST-Idee: DELETE /servicepoint/tickets/bulk
  */
 class BulkDeleteTicketsTool implements ToolContract, ToolMetadataContract
 {
     public function getName(): string
     {
-        return 'helpdesk.tickets.bulk.DELETE';
+        return 'servicepoint.tickets.bulk.DELETE';
     }
 
     public function getDescription(): string
     {
-        return 'DELETE /helpdesk/tickets/bulk - Löscht mehrere Tickets in einem Request. Parameter: ticket_ids (required), confirm=true (required).';
+        return 'DELETE /servicepoint/tickets/bulk - Löscht mehrere Tickets in einem Request. Parameter: ticket_ids (required), confirm=true (required).';
     }
 
     public function getSchema(): array
@@ -147,7 +147,7 @@ class BulkDeleteTicketsTool implements ToolContract, ToolMetadataContract
     {
         return [
             'category' => 'bulk',
-            'tags' => ['helpdesk', 'tickets', 'bulk', 'batch', 'delete'],
+            'tags' => ['servicepoint', 'tickets', 'bulk', 'batch', 'delete'],
             'read_only' => false,
             'requires_auth' => true,
             'requires_team' => true,

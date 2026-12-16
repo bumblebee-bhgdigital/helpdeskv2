@@ -1,6 +1,6 @@
 <?php
 
-namespace Platform\Helpdesk\Tools;
+namespace Platform\Servicepoint\Tools;
 
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Support\Facades\Gate;
@@ -8,9 +8,9 @@ use Platform\Core\Contracts\ToolContext;
 use Platform\Core\Contracts\ToolContract;
 use Platform\Core\Contracts\ToolMetadataContract;
 use Platform\Core\Contracts\ToolResult;
-use Platform\Helpdesk\Models\HelpdeskBoard;
-use Platform\Helpdesk\Models\HelpdeskBoardSnapshot;
-use Platform\Helpdesk\Services\HelpdeskBoardSnapshotService;
+use Platform\Servicepoint\Models\HelpdeskBoard;
+use Platform\Servicepoint\Models\HelpdeskBoardSnapshot;
+use Platform\Servicepoint\Services\HelpdeskBoardSnapshotService;
 
 /**
  * Liefert den juengsten Board-Snapshot (oder historischen via taken_on)
@@ -21,7 +21,7 @@ class GetBoardSnapshotTool implements ToolContract, ToolMetadataContract
 {
     public function getName(): string
     {
-        return 'helpdesk.board_snapshots.GET';
+        return 'servicepoint.board_snapshots.GET';
     }
 
     public function getDescription(): string
@@ -66,7 +66,7 @@ class GetBoardSnapshotTool implements ToolContract, ToolMetadataContract
             if (!empty($arguments['fresh'])) {
                 $snapshot = app(HelpdeskBoardSnapshotService::class)->snapshot($board, 'manual');
             } else {
-                $query = HelpdeskBoardSnapshot::where('helpdesk_board_id', $board->id);
+                $query = HelpdeskBoardSnapshot::where('servicepoint_board_id', $board->id);
                 if (!empty($arguments['taken_on'])) {
                     $query->whereDate('taken_on', $arguments['taken_on']);
                 }
@@ -183,7 +183,7 @@ class GetBoardSnapshotTool implements ToolContract, ToolMetadataContract
     {
         return [
             'category' => 'query',
-            'tags' => ['helpdesk', 'board', 'snapshot', 'health'],
+            'tags' => ['servicepoint', 'board', 'snapshot', 'health'],
             'read_only' => false,
             'requires_auth' => true,
             'requires_team' => false,

@@ -8,7 +8,7 @@ return new class extends Migration
 {
     public function up(): void
     {
-        Schema::table('helpdesk_board_slas', function (Blueprint $table) {
+        Schema::table('servicepoint_board_slas', function (Blueprint $table) {
             $table->foreignId('team_id')->nullable()->after('order')->constrained('teams')->nullOnDelete();
             $table->index(['team_id', 'is_active']);
         });
@@ -16,7 +16,7 @@ return new class extends Migration
 
     public function down(): void
     {
-        Schema::table('helpdesk_board_slas', function (Blueprint $table) {
+        Schema::table('servicepoint_board_slas', function (Blueprint $table) {
             $table->dropForeign(['team_id']);
             $table->dropIndex(['team_id', 'is_active']);
             $table->dropColumn('team_id');

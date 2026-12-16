@@ -1,12 +1,12 @@
 <?php
 
-namespace Platform\Helpdesk\Livewire;
+namespace Platform\Servicepoint\Livewire;
 
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Livewire\Attributes\Layout;
 use Livewire\Component;
-use Platform\Helpdesk\Models\HelpdeskBoardSnapshot;
+use Platform\Servicepoint\Models\HelpdeskBoardSnapshot;
 
 class HealthIndex extends Component
 {
@@ -29,11 +29,11 @@ class HealthIndex extends Component
         $team = $user->currentTeam;
 
         // Juengsten Snapshot pro Board im aktuellen Team
-        $latestIds = DB::table('helpdesk_board_snapshots as a')
+        $latestIds = DB::table('servicepoint_board_snapshots as a')
             ->where('a.team_id', $team->id)
             ->whereRaw('a.taken_on = (
-                SELECT MAX(b.taken_on) FROM helpdesk_board_snapshots b
-                WHERE b.helpdesk_board_id = a.helpdesk_board_id
+                SELECT MAX(b.taken_on) FROM servicepoint_board_snapshots b
+                WHERE b.servicepoint_board_id = a.servicepoint_board_id
             )')
             ->pluck('a.id');
 
@@ -98,7 +98,7 @@ class HealthIndex extends Component
         $topGainers = $withDelta->filter(fn ($s) => $s->delta_health_score > 0)->sortByDesc('delta_health_score')->take(5)->values();
         $topLosers = $withDelta->filter(fn ($s) => $s->delta_health_score < 0)->sortBy('delta_health_score')->take(5)->values();
 
-        return view('helpdesk::livewire.health-index', [
+        return view('servicepoint::livewire.health-index', [
             'team' => $team,
             'totalAll' => $totalAll,
             'byColor' => $byColor,

@@ -55,15 +55,15 @@
 
     <x-slot name="actionbar">
         <x-ui-page-actionbar :breadcrumbs="[
-            ['label' => 'Helpdesk', 'href' => route('helpdesk.dashboard'), 'icon' => 'home'],
-            ['label' => $board->name, 'href' => route('helpdesk.boards.show', $board)],
+            ['label' => 'Helpdesk', 'href' => route('servicepoint.dashboard'), 'icon' => 'home'],
+            ['label' => $board->name, 'href' => route('servicepoint.boards.show', $board)],
             ['label' => 'Health'],
         ]">
             <x-ui-button variant="secondary" size="sm" wire:click="refreshSnapshot" title="Snapshot jetzt neu rechnen">
                 @svg('heroicon-o-arrow-path', 'w-4 h-4')
                 <span>Neu rechnen</span>
             </x-ui-button>
-            <a href="{{ route('helpdesk.boards.show', $board) }}"
+            <a href="{{ route('servicepoint.boards.show', $board) }}"
                wire:navigate
                class="inline-flex items-center gap-1.5 px-3 h-7 rounded-md text-[11px] text-[var(--ui-secondary)] hover:bg-[var(--ui-muted-5)] transition-colors">
                 @svg('heroicon-o-arrow-uturn-left', 'w-3.5 h-3.5')
@@ -145,7 +145,7 @@
 
                 <section class="space-y-2">
                     <div class="text-[10px] uppercase tracking-wider text-[var(--ui-muted)] font-semibold">Direkt zu</div>
-                    <a href="{{ route('helpdesk.boards.show', $board) }}" wire:navigate
+                    <a href="{{ route('servicepoint.boards.show', $board) }}" wire:navigate
                        class="flex items-center gap-2 px-2.5 py-1.5 rounded text-[12px] text-[var(--ui-secondary)] hover:bg-[var(--ui-muted-5)] transition-colors">
                         @svg('heroicon-o-clipboard-document-list', 'w-4 h-4 text-[var(--ui-muted)]')
                         <span>Board</span>

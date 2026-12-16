@@ -1,12 +1,12 @@
 <?php
 
-namespace Platform\Helpdesk\Notifications;
+namespace Platform\Servicepoint\Notifications;
 
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
-use Platform\Helpdesk\Models\{HelpdeskTicket, HelpdeskTicketEscalation};
+use Platform\Servicepoint\Models\{HelpdeskTicket, HelpdeskTicketEscalation};
 
 class TicketEscalatedNotification extends Notification implements ShouldQueue
 {
@@ -51,7 +51,7 @@ class TicketEscalatedNotification extends Notification implements ShouldQueue
                 }
                 return $message;
             })
-            ->action('Ticket anzeigen', route('helpdesk.tickets.show', $this->ticket))
+            ->action('Ticket anzeigen', route('servicepoint.tickets.show', $this->ticket))
             ->line("Bitte überprüfen Sie das Ticket und ergreifen Sie entsprechende Maßnahmen.")
             ->salutation("Mit freundlichen Grüßen,\nIhr Helpdesk-System");
     }

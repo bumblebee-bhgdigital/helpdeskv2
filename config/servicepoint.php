@@ -3,19 +3,19 @@
 return [
     'routing' => [
         'mode' => env('HELPDESK_MODE', 'path'),
-        'prefix' => 'helpdesk',
+        'prefix' => 'servicepoint',
     ],
     'guard' => 'web',
 
     'navigation' => [
-        'route' => 'helpdesk.dashboard',
+        'route' => 'servicepoint.dashboard',
 		'icon'  => 'heroicon-o-lifebuoy',
         'order' => 25,
     ],
     'billables' => [
         [
             // Pflicht: Das zu überwachende Model
-            'model' => \Platform\Helpdesk\Models\HelpdeskTicket::class,
+            'model' => \Platform\Servicepoint\Models\HelpdeskTicket::class,
 
             // Abrechnungsart: Einzelobjekt pro Zeitraum (alternativ: 'flat_fee')
             'type' => 'per_item',
@@ -55,7 +55,7 @@ return [
         ],
         [
             // Pflicht: Das zu überwachende Model
-            'model' => \Platform\Helpdesk\Models\HelpdeskBoard::class,
+            'model' => \Platform\Servicepoint\Models\HelpdeskBoard::class,
 
             // Abrechnungsart: Einzelobjekt pro Zeitraum (alternativ: 'flat_fee')
             'type' => 'per_item',

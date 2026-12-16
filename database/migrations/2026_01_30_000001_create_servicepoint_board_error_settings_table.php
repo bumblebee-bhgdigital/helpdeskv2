@@ -8,15 +8,15 @@ return new class extends Migration
 {
     public function up(): void
     {
-        if (Schema::hasTable('helpdesk_board_error_settings')) {
+        if (Schema::hasTable('servicepoint_board_error_settings')) {
             return;
         }
 
-        Schema::create('helpdesk_board_error_settings', function (Blueprint $table) {
+        Schema::create('servicepoint_board_error_settings', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('helpdesk_board_id')
+            $table->foreignId('servicepoint_board_id')
                 ->unique()
-                ->constrained('helpdesk_boards')
+                ->constrained('servicepoint_boards')
                 ->cascadeOnDelete();
             $table->foreignId('team_id')
                 ->nullable()
@@ -40,6 +40,6 @@ return new class extends Migration
 
     public function down(): void
     {
-        Schema::dropIfExists('helpdesk_board_error_settings');
+        Schema::dropIfExists('servicepoint_board_error_settings');
     }
 };

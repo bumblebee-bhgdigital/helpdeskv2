@@ -1,6 +1,6 @@
 <?php
 
-namespace Platform\Helpdesk\Tools;
+namespace Platform\Servicepoint\Tools;
 
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Support\Facades\Gate;
@@ -9,8 +9,8 @@ use Platform\Core\Contracts\ToolContext;
 use Platform\Core\Contracts\ToolResult;
 use Platform\Core\Contracts\ToolMetadataContract;
 use Platform\Core\Tools\Concerns\HasStandardizedWriteOperations;
-use Platform\Helpdesk\Models\HelpdeskTicket;
-use Platform\Helpdesk\Tools\Concerns\ResolvesHelpdeskTeam;
+use Platform\Servicepoint\Models\HelpdeskTicket;
+use Platform\Servicepoint\Tools\Concerns\ResolvesHelpdeskTeam;
 use Platform\Integrations\Models\IntegrationsGithubRepository;
 use Platform\Integrations\Services\IntegrationAccountLinkService;
 
@@ -24,12 +24,12 @@ class UnlinkTicketGithubRepositoryTool implements ToolContract, ToolMetadataCont
 
     public function getName(): string
     {
-        return 'helpdesk.ticket_github_repositories.DELETE';
+        return 'servicepoint.ticket_github_repositories.DELETE';
     }
 
     public function getDescription(): string
     {
-        return 'DELETE /helpdesk/tickets/{ticket_id}/github_repositories/{github_repository_id} - Entfernt die Verknüpfung eines GitHub Repositories mit einem Ticket. Parameter: ticket_id (required, integer) - Ticket-ID. github_repository_id (required, integer) - GitHub Repository-ID.';
+        return 'DELETE /servicepoint/tickets/{ticket_id}/github_repositories/{github_repository_id} - Entfernt die Verknüpfung eines GitHub Repositories mit einem Ticket. Parameter: ticket_id (required, integer) - Ticket-ID. github_repository_id (required, integer) - GitHub Repository-ID.';
     }
 
     public function getSchema(): array
@@ -118,7 +118,7 @@ class UnlinkTicketGithubRepositoryTool implements ToolContract, ToolMetadataCont
         return [
             'read_only' => false,
             'category' => 'action',
-            'tags' => ['helpdesk', 'tickets', 'github', 'repository', 'unlink', 'delete'],
+            'tags' => ['servicepoint', 'tickets', 'github', 'repository', 'unlink', 'delete'],
             'risk_level' => 'write',
             'requires_auth' => true,
             'requires_team' => true,

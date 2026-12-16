@@ -1,6 +1,6 @@
 <?php
 
-namespace Platform\Helpdesk\Tools;
+namespace Platform\Servicepoint\Tools;
 
 use Illuminate\Support\Facades\Gate;
 use Platform\Core\Contracts\ToolContract;
@@ -8,8 +8,8 @@ use Platform\Core\Contracts\ToolContext;
 use Platform\Core\Contracts\ToolMetadataContract;
 use Platform\Core\Contracts\ToolResult;
 use Platform\Core\Tools\Concerns\HasStandardizedWriteOperations;
-use Platform\Helpdesk\Models\HelpdeskBoard;
-use Platform\Helpdesk\Tools\Concerns\ResolvesHelpdeskTeam;
+use Platform\Servicepoint\Models\HelpdeskBoard;
+use Platform\Servicepoint\Tools\Concerns\ResolvesHelpdeskTeam;
 
 class UpdateBoardTool implements ToolContract, ToolMetadataContract
 {
@@ -18,12 +18,12 @@ class UpdateBoardTool implements ToolContract, ToolMetadataContract
 
     public function getName(): string
     {
-        return 'helpdesk.boards.PUT';
+        return 'servicepoint.boards.PUT';
     }
 
     public function getDescription(): string
     {
-        return 'PUT /helpdesk/boards/{id} - Aktualisiert ein Board. Parameter: board_id (required), name/description/order (optional).';
+        return 'PUT /servicepoint/boards/{id} - Aktualisiert ein Board. Parameter: board_id (required), name/description/order (optional).';
     }
 
     public function getSchema(): array
@@ -36,7 +36,7 @@ class UpdateBoardTool implements ToolContract, ToolMetadataContract
                 ],
                 'board_id' => [
                     'type' => 'integer',
-                    'description' => 'ID des Boards (ERFORDERLICH). Nutze "helpdesk.boards.GET".',
+                    'description' => 'ID des Boards (ERFORDERLICH). Nutze "servicepoint.boards.GET".',
                 ],
                 'name' => [
                     'type' => 'string',
@@ -112,7 +112,7 @@ class UpdateBoardTool implements ToolContract, ToolMetadataContract
         return [
             'read_only' => false,
             'category' => 'action',
-            'tags' => ['helpdesk', 'boards', 'update'],
+            'tags' => ['servicepoint', 'boards', 'update'],
             'risk_level' => 'write',
             'requires_auth' => true,
             'requires_team' => true,

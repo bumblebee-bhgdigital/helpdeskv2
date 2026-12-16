@@ -8,17 +8,17 @@ return new class extends Migration
 {
     public function up(): void
     {
-        if (Schema::hasTable('helpdesk_board_snapshot_top_tickets')) {
+        if (Schema::hasTable('servicepoint_board_snapshot_top_tickets')) {
             return;
         }
 
-        Schema::create('helpdesk_board_snapshot_top_tickets', function (Blueprint $table) {
+        Schema::create('servicepoint_board_snapshot_top_tickets', function (Blueprint $table) {
             $table->id();
             $table->foreignId('snapshot_id')
-                ->constrained('helpdesk_board_snapshots', 'id', 'hbstt_snap_fk')
+                ->constrained('servicepoint_board_snapshots', 'id', 'hbstt_snap_fk')
                 ->cascadeOnDelete();
             $table->foreignId('ticket_id')->nullable()
-                ->constrained('helpdesk_tickets', 'id', 'hbstt_ticket_fk')
+                ->constrained('servicepoint_tickets', 'id', 'hbstt_ticket_fk')
                 ->nullOnDelete();
 
             // Denorm — bleibt erhalten auch wenn Ticket spaeter geloescht
@@ -51,6 +51,6 @@ return new class extends Migration
 
     public function down(): void
     {
-        Schema::dropIfExists('helpdesk_board_snapshot_top_tickets');
+        Schema::dropIfExists('servicepoint_board_snapshot_top_tickets');
     }
 };

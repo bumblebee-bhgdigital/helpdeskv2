@@ -1,14 +1,14 @@
 <?php
 
-namespace Platform\Helpdesk\Tools;
+namespace Platform\Servicepoint\Tools;
 
 use Illuminate\Support\Facades\Gate;
 use Platform\Core\Contracts\ToolContract;
 use Platform\Core\Contracts\ToolContext;
 use Platform\Core\Contracts\ToolMetadataContract;
 use Platform\Core\Contracts\ToolResult;
-use Platform\Helpdesk\Models\HelpdeskBoard;
-use Platform\Helpdesk\Tools\Concerns\ResolvesHelpdeskTeam;
+use Platform\Servicepoint\Models\HelpdeskBoard;
+use Platform\Servicepoint\Tools\Concerns\ResolvesHelpdeskTeam;
 
 class ListBoardSlotsTool implements ToolContract, ToolMetadataContract
 {
@@ -16,12 +16,12 @@ class ListBoardSlotsTool implements ToolContract, ToolMetadataContract
 
     public function getName(): string
     {
-        return 'helpdesk.board_slots.GET';
+        return 'servicepoint.board_slots.GET';
     }
 
     public function getDescription(): string
     {
-        return 'GET /helpdesk/board_slots - Listet alle Slots eines Boards. Parameter: board_id (required), team_id (optional).';
+        return 'GET /servicepoint/board_slots - Listet alle Slots eines Boards. Parameter: board_id (required), team_id (optional).';
     }
 
     public function getSchema(): array
@@ -31,7 +31,7 @@ class ListBoardSlotsTool implements ToolContract, ToolMetadataContract
             'properties' => [
                 'board_id' => [
                     'type' => 'integer',
-                    'description' => 'ID des Boards (ERFORDERLICH). Nutze "helpdesk.boards.GET".',
+                    'description' => 'ID des Boards (ERFORDERLICH). Nutze "servicepoint.boards.GET".',
                 ],
                 'team_id' => [
                     'type' => 'integer',
@@ -75,7 +75,7 @@ class ListBoardSlotsTool implements ToolContract, ToolMetadataContract
                     'name' => $s->name,
                     'description' => $s->description,
                     'order' => (int)$s->order,
-                    'helpdesk_board_id' => $s->helpdesk_board_id,
+                    'servicepoint_board_id' => $s->servicepoint_board_id,
                     'tickets_count' => $s->tickets()->count(),
                     'created_at' => $s->created_at?->toISOString(),
                     'updated_at' => $s->updated_at?->toISOString(),
@@ -99,7 +99,7 @@ class ListBoardSlotsTool implements ToolContract, ToolMetadataContract
         return [
             'read_only' => true,
             'category' => 'read',
-            'tags' => ['helpdesk', 'board_slots', 'list'],
+            'tags' => ['servicepoint', 'board_slots', 'list'],
             'risk_level' => 'safe',
             'requires_auth' => true,
             'requires_team' => true,

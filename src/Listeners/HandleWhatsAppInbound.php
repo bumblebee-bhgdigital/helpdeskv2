@@ -1,15 +1,15 @@
 <?php
 
-namespace Platform\Helpdesk\Listeners;
+namespace Platform\Servicepoint\Listeners;
 
 use Illuminate\Support\Facades\Log;
 use Platform\Crm\Events\CommsWhatsAppInboundReceived;
 use Platform\Crm\Models\CommsChannelContext;
 use Platform\Crm\Models\CommsWhatsAppMessage;
 use Platform\Crm\Models\CommsWhatsAppThread;
-use Platform\Helpdesk\Models\HelpdeskBoard;
-use Platform\Helpdesk\Models\HelpdeskTicket;
-use Platform\Helpdesk\Enums\TicketPriority;
+use Platform\Servicepoint\Models\HelpdeskBoard;
+use Platform\Servicepoint\Models\HelpdeskTicket;
+use Platform\Servicepoint\Enums\TicketPriority;
 
 class HandleWhatsAppInbound
 {
@@ -43,13 +43,13 @@ class HandleWhatsAppInbound
             $ticket = HelpdeskTicket::create([
                 'title' => $title,
                 'notes' => $message->body ? mb_substr($message->body, 0, 5000) : null,
-                'helpdesk_board_id' => $board->id,
+                'servicepoint_board_id' => $board->id,
                 'team_id' => $board->team_id,
                 'user_id' => $board->user_id,
                 'priority' => TicketPriority::Normal,
             ]);
 
-            $thread->addContext($ticket->getMorphClass(), $ticket->id, 'helpdesk_inbound');
+            $thread->addContext($ticket->getMorphClass(), $ticket->id, 'servicepoint_inbound');
 
             $this->attachWhatsAppFilesToTicket($message, $thread, $ticket);
         }
@@ -99,7 +99,7 @@ class HandleWhatsAppInbound
 
                 $ticket->addFileReference($contextFileId, [
                     'title' => $fileRef['title'] ?? 'Anhang',
-                    'source' => 'helpdesk_inbound_whatsapp',
+                    'source' => 'servicepoint_inbound_whatsapp',
                     'whatsapp_message_id' => $message->id,
                     'thread_id' => $thread->id,
                 ]);

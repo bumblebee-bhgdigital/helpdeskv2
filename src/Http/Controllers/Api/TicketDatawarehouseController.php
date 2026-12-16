@@ -1,9 +1,9 @@
 <?php
 
-namespace Platform\Helpdesk\Http\Controllers\Api;
+namespace Platform\Servicepoint\Http\Controllers\Api;
 
 use Platform\Core\Http\Controllers\ApiController;
-use Platform\Helpdesk\Models\HelpdeskTicket;
+use Platform\Servicepoint\Models\HelpdeskTicket;
 use Platform\Core\Models\Team;
 use Illuminate\Http\Request;
 use Carbon\Carbon;
@@ -68,10 +68,10 @@ class TicketDatawarehouseController extends ApiController
                 'user_id' => $ticket->user_id,
                 'user_in_charge_id' => $ticket->user_in_charge_id,
                 'user_in_charge_name' => $ticket->userInCharge?->name, // User in Charge Name
-                'helpdesk_board_id' => $ticket->helpdesk_board_id,
-                'helpdesk_board_name' => $ticket->helpdeskBoard?->name, // Board-Name mitliefern
-                'helpdesk_board_slot_id' => $ticket->helpdesk_board_slot_id,
-                'helpdesk_ticket_group_id' => $ticket->helpdesk_ticket_group_id,
+                'servicepoint_board_id' => $ticket->servicepoint_board_id,
+                'servicepoint_board_name' => $ticket->helpdeskBoard?->name, // Board-Name mitliefern
+                'servicepoint_board_slot_id' => $ticket->servicepoint_board_slot_id,
+                'servicepoint_ticket_group_id' => $ticket->servicepoint_ticket_group_id,
                 'is_done' => $ticket->is_done,
                 'done_at' => $ticket->done_at?->toIso8601String(),
                 'created_at' => $ticket->created_at->toIso8601String(),
@@ -176,18 +176,18 @@ class TicketDatawarehouseController extends ApiController
         }
 
         // Board-Filter
-        if ($request->has('helpdesk_board_id')) {
-            $query->where('helpdesk_board_id', $request->helpdesk_board_id);
+        if ($request->has('servicepoint_board_id')) {
+            $query->where('servicepoint_board_id', $request->servicepoint_board_id);
         }
 
         // Board Slot Filter
-        if ($request->has('helpdesk_board_slot_id')) {
-            $query->where('helpdesk_board_slot_id', $request->helpdesk_board_slot_id);
+        if ($request->has('servicepoint_board_slot_id')) {
+            $query->where('servicepoint_board_slot_id', $request->servicepoint_board_slot_id);
         }
 
         // Ticket Group Filter
-        if ($request->has('helpdesk_ticket_group_id')) {
-            $query->where('helpdesk_ticket_group_id', $request->helpdesk_ticket_group_id);
+        if ($request->has('servicepoint_ticket_group_id')) {
+            $query->where('servicepoint_ticket_group_id', $request->servicepoint_ticket_group_id);
         }
 
         // Story Points Filter
@@ -447,8 +447,8 @@ class TicketDatawarehouseController extends ApiController
                 'user_id' => $example->user_id,
                 'user_in_charge_id' => $example->user_in_charge_id,
                 'user_in_charge_name' => $example->userInCharge?->name,
-                'helpdesk_board_id' => $example->helpdesk_board_id,
-                'helpdesk_board_name' => $example->helpdeskBoard?->name,
+                'servicepoint_board_id' => $example->servicepoint_board_id,
+                'servicepoint_board_name' => $example->helpdeskBoard?->name,
                 'is_done' => $example->is_done,
                 'done_at' => $example->done_at?->toIso8601String(),
                 'due_date' => $example->due_date?->format('Y-m-d'),

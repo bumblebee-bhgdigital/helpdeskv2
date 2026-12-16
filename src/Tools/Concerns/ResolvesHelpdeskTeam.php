@@ -1,6 +1,6 @@
 <?php
 
-namespace Platform\Helpdesk\Tools\Concerns;
+namespace Platform\Servicepoint\Tools\Concerns;
 
 use Platform\Core\Contracts\ToolContext;
 use Platform\Core\Contracts\ToolResult;

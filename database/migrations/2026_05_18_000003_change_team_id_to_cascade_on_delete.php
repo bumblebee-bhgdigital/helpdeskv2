@@ -11,15 +11,12 @@ use Illuminate\Support\Facades\Schema;
 return new class extends Migration
 {
     private array $tables = [
-        'helpdesk_boards',
-        'helpdesk_ticket_groups',
-        'helpdesk_tickets',
-        'helpdesk_board_ai_settings',
-        'helpdesk_knowledge_base',
-        'helpdesk_board_error_settings',
-        'helpdesk_error_occurrences',
-        'helpdesk_knowledge_entries',
-        'helpdesk_board_slas',
+        'servicepoint_boards',
+        'servicepoint_ticket_groups',
+        'servicepoint_tickets',
+        'servicepoint_board_error_settings',
+        'servicepoint_error_occurrences',
+        'servicepoint_board_slas',
     ];
 
     public function up(): void

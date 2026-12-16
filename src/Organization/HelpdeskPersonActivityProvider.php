@@ -1,16 +1,16 @@
 <?php
 
-namespace Platform\Helpdesk\Organization;
+namespace Platform\Servicepoint\Organization;
 
 use Platform\Organization\Contracts\PersonActivityProvider;
-use Platform\Helpdesk\Models\HelpdeskTicket;
-use Platform\Helpdesk\Enums\TicketEscalationLevel;
+use Platform\Servicepoint\Models\HelpdeskTicket;
+use Platform\Servicepoint\Enums\TicketEscalationLevel;
 
 class HelpdeskPersonActivityProvider implements PersonActivityProvider
 {
     public function sectionKey(): string
     {
-        return 'helpdesk';
+        return 'servicepoint';
     }
 
     public function sectionConfig(): array

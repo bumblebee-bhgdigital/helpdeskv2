@@ -8,14 +8,14 @@ return new class extends Migration
 {
     public function up(): void
     {
-        Schema::table('helpdesk_boards', function (Blueprint $table) {
-            if (Schema::hasColumn('helpdesk_boards', 'comms_channel_id')) {
+        Schema::table('servicepoint_boards', function (Blueprint $table) {
+            if (Schema::hasColumn('servicepoint_boards', 'comms_channel_id')) {
                 $table->dropColumn('comms_channel_id');
             }
         });
 
-        Schema::table('helpdesk_tickets', function (Blueprint $table) {
-            if (Schema::hasColumn('helpdesk_tickets', 'comms_channel_id')) {
+        Schema::table('servicepoint_tickets', function (Blueprint $table) {
+            if (Schema::hasColumn('servicepoint_tickets', 'comms_channel_id')) {
                 $table->dropColumn('comms_channel_id');
             }
         });
@@ -23,11 +23,11 @@ return new class extends Migration
 
     public function down(): void
     {
-        Schema::table('helpdesk_boards', function (Blueprint $table) {
+        Schema::table('servicepoint_boards', function (Blueprint $table) {
             $table->string('comms_channel_id')->nullable();
         });
 
-        Schema::table('helpdesk_tickets', function (Blueprint $table) {
+        Schema::table('servicepoint_tickets', function (Blueprint $table) {
             $table->string('comms_channel_id')->nullable();
         });
     }

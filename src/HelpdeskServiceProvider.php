@@ -13,19 +13,19 @@ use Platform\Core\PlatformCore;
 use Platform\Core\Routing\ModuleRouter;
 use Platform\Crm\Events\CommsInboundReceived;
 use Platform\Crm\Events\CommsWhatsAppInboundReceived;
-use Platform\Helpdesk\Listeners\HandleCommsInbound;
-use Platform\Helpdesk\Listeners\HandleWhatsAppInbound;
+use Platform\Servicepoint\Listeners\HandleCommsInbound;
+use Platform\Servicepoint\Listeners\HandleWhatsAppInbound;
 
 // Optional: Models und Policies absichern
-use Platform\Helpdesk\Models\HelpdeskTicket;
-use Platform\Helpdesk\Models\HelpdeskBoard;
-use Platform\Helpdesk\Policies\HelpdeskTicketPolicy;
-use Platform\Helpdesk\Policies\HelpdeskBoardPolicy;
+use Platform\Servicepoint\Models\HelpdeskTicket;
+use Platform\Servicepoint\Models\HelpdeskBoard;
+use Platform\Servicepoint\Policies\HelpdeskTicketPolicy;
+use Platform\Servicepoint\Policies\HelpdeskBoardPolicy;
 
 use RecursiveDirectoryIterator;
 use RecursiveIteratorIterator;
-use Platform\Helpdesk\Contracts\ErrorTrackerContract;
-use Platform\Helpdesk\Services\ErrorTrackingService;
+use Platform\Servicepoint\Contracts\ErrorTrackerContract;
+use Platform\Servicepoint\Services\ErrorTrackingService;
 use Platform\Notifications\NotificationTypeRegistry;
 use Illuminate\Contracts\Debug\ExceptionHandler;
 use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
@@ -35,23 +35,23 @@ class HelpdeskServiceProvider extends ServiceProvider
     public function register(): void
     {
         // Error Tracking Service registrieren
-        $this->app->singleton('helpdesk.error-tracker', ErrorTrackingService::class);
+        $this->app->singleton('servicepoint.error-tracker', ErrorTrackingService::class);
         $this->app->singleton(ErrorTrackerContract::class, ErrorTrackingService::class);
 
         // Commands registrieren
         if ($this->app->runningInConsole()) {
             $this->commands([
-                \Platform\Helpdesk\Console\Commands\CheckTicketEscalationsCommand::class,
-                \Platform\Helpdesk\Console\Commands\BuildBoardSnapshotsCommand::class,
+                \Platform\Servicepoint\Console\Commands\CheckTicketEscalationsCommand::class,
+                \Platform\Servicepoint\Console\Commands\BuildBoardSnapshotsCommand::class,
             ]);
 
             // Scheduler: nightly Board-Snapshots
             $this->app->afterResolving(\Illuminate\Console\Scheduling\Schedule::class, function (\Illuminate\Console\Scheduling\Schedule $schedule) {
-                $schedule->command('helpdesk:build-board-snapshots --trigger=cron')
+                $schedule->command('servicepoint:build-board-snapshots --trigger=cron')
                     ->dailyAt('03:15')
                     ->withoutOverlapping()
                     ->runInBackground()
-                    ->appendOutputTo(storage_path('logs/helpdesk-snapshots.log'));
+                    ->appendOutputTo(storage_path('logs/servicepoint-snapshots.log'));
             });
         }
     }
@@ -60,14 +60,14 @@ class HelpdeskServiceProvider extends ServiceProvider
     {
         // Morph-Map für Extra-Fields (damit core.extra_fields.PUT die Entity findet)
         Relation::morphMap([
-            'helpdesk_ticket' => \Platform\Helpdesk\Models\HelpdeskTicket::class,
-            'helpdesk_board' => \Platform\Helpdesk\Models\HelpdeskBoard::class,
+            'servicepoint_ticket' => \Platform\Servicepoint\Models\HelpdeskTicket::class,
+            'servicepoint_board' => \Platform\Servicepoint\Models\HelpdeskBoard::class,
         ]);
 
         // EntityLinkProvider registrieren (loose Kopplung mit Organization-Modul)
         try {
             resolve(\Platform\Organization\Services\EntityLinkRegistry::class)
-                ->register(new \Platform\Helpdesk\Organization\HelpdeskEntityLinkProvider());
+                ->register(new \Platform\Servicepoint\Organization\HelpdeskEntityLinkProvider());
         } catch (\Throwable $e) {
             // Organization-Modul nicht geladen
         }
@@ -75,7 +75,7 @@ class HelpdeskServiceProvider extends ServiceProvider
         // PersonActivityProvider registrieren (Dashboard Person-Metriken)
         try {
             resolve(\Platform\Organization\Services\PersonActivityRegistry::class)
-                ->register(new \Platform\Helpdesk\Organization\HelpdeskPersonActivityProvider());
+                ->register(new \Platform\Servicepoint\Organization\HelpdeskPersonActivityProvider());
         } catch (\Throwable $e) {
             // Organization-Modul nicht geladen
         }
@@ -85,43 +85,43 @@ class HelpdeskServiceProvider extends ServiceProvider
             Schema::hasTable('modules')
         ) {
             PlatformCore::registerModule([
-                'key'        => 'helpdesk',
+                'key'        => 'servicepoint',
                 'title'      => 'Helpdesk',
                 'group'      => 'tools',
-                'routing'    => config('helpdesk.routing'),
-                'guard'      => config('helpdesk.guard'),
-                'navigation' => config('helpdesk.navigation'),
-                'sidebar'    => config('helpdesk.sidebar'),
-                'billables'  => config('helpdesk.billables'),
+                'routing'    => config('servicepoint.routing'),
+                'guard'      => config('servicepoint.guard'),
+                'navigation' => config('servicepoint.navigation'),
+                'sidebar'    => config('servicepoint.sidebar'),
+                'billables'  => config('servicepoint.billables'),
             ]);
         }
 
         // Routen nur laden, wenn das Modul registriert wurde
-        if (PlatformCore::getModule('helpdesk')) {
-            ModuleRouter::group('helpdesk', function () {
+        if (PlatformCore::getModule('servicepoint')) {
+            ModuleRouter::group('servicepoint', function () {
                 $this->loadRoutesFrom(__DIR__.'/../routes/guest.php');
             }, requireAuth: false);
 
-            ModuleRouter::group('helpdesk', function () {
+            ModuleRouter::group('servicepoint', function () {
                 $this->loadRoutesFrom(__DIR__.'/../routes/web.php');
             });
 
             // API-Routen registrieren
-            ModuleRouter::apiGroup('helpdesk', function () {
+            ModuleRouter::apiGroup('servicepoint', function () {
                 $this->loadRoutesFrom(__DIR__.'/../routes/api.php');
             });
         }
 
         // Config veröffentlichen & zusammenführen
         $this->publishes([
-            __DIR__.'/../config/helpdesk.php' => config_path('helpdesk.php'),
+            __DIR__.'/../config/servicepoint.php' => config_path('servicepoint.php'),
         ], 'config');
 
-        $this->mergeConfigFrom(__DIR__.'/../config/helpdesk.php', 'helpdesk');
+        $this->mergeConfigFrom(__DIR__.'/../config/servicepoint.php', 'servicepoint');
 
         // Migrations, Views, Livewire-Komponenten
         $this->loadMigrationsFrom(__DIR__.'/../database/migrations');
-        $this->loadViewsFrom(__DIR__ . '/../resources/views', 'helpdesk');
+        $this->loadViewsFrom(__DIR__ . '/../resources/views', 'servicepoint');
         $this->registerLivewireComponents();
 
         // Policies nur registrieren, wenn Klassen vorhanden sind
@@ -138,7 +138,7 @@ class HelpdeskServiceProvider extends ServiceProvider
         Event::listen(CommsWhatsAppInboundReceived::class, HandleWhatsAppInbound::class);
 
         // Observer registrieren
-        HelpdeskTicket::observe(\Platform\Helpdesk\Observers\HelpdeskTicketObserver::class);
+        HelpdeskTicket::observe(\Platform\Servicepoint\Observers\HelpdeskTicketObserver::class);
 
         // Notification-Typen registrieren (loose - für User-Preferences)
         $this->registerNotificationTypes();
@@ -149,7 +149,7 @@ class HelpdeskServiceProvider extends ServiceProvider
         // Error Reporter Registration
         try {
             resolve(\Platform\Core\Services\ErrorReporterRegistry::class)
-                ->register('helpdesk', 'Platform\\Helpdesk');
+                ->register('servicepoint', 'Platform\\Helpdesk');
         } catch (\Throwable $e) {}
 
         // Error Tracking in Exception Handler integrieren
@@ -158,24 +158,24 @@ class HelpdeskServiceProvider extends ServiceProvider
     
     protected function registerNotificationTypes(): void
     {
-        NotificationTypeRegistry::register('helpdesk.ticket.created', [
+        NotificationTypeRegistry::register('servicepoint.ticket.created', [
             'label'            => 'Neues Ticket',
             'description'      => 'Wenn ein neues Ticket erstellt wird',
-            'group'            => 'helpdesk',
+            'group'            => 'servicepoint',
             'default_channels' => ['database', 'pushover'],
         ]);
 
-        NotificationTypeRegistry::register('helpdesk.ticket.assigned', [
+        NotificationTypeRegistry::register('servicepoint.ticket.assigned', [
             'label'            => 'Ticket zugewiesen',
             'description'      => 'Wenn dir ein Ticket zugewiesen wird',
-            'group'            => 'helpdesk',
+            'group'            => 'servicepoint',
             'default_channels' => ['database', 'pushover'],
         ]);
 
-        NotificationTypeRegistry::register('helpdesk.ticket.escalated', [
+        NotificationTypeRegistry::register('servicepoint.ticket.escalated', [
             'label'            => 'Ticket eskaliert',
             'description'      => 'Wenn ein Ticket eskaliert wird',
-            'group'            => 'helpdesk',
+            'group'            => 'servicepoint',
             'default_channels' => ['database', 'pushover'],
         ]);
     }
@@ -192,48 +192,48 @@ class HelpdeskServiceProvider extends ServiceProvider
             $registry = resolve(\Platform\Core\Tools\ToolRegistry::class);
             
             // Overview-Tool
-            $registry->register(new \Platform\Helpdesk\Tools\HelpdeskOverviewTool());
+            $registry->register(new \Platform\Servicepoint\Tools\HelpdeskOverviewTool());
             
             // Board-Tools
-            $registry->register(new \Platform\Helpdesk\Tools\CreateBoardTool());
-            $registry->register(new \Platform\Helpdesk\Tools\ListBoardsTool());
-            $registry->register(new \Platform\Helpdesk\Tools\GetBoardTool());
-            $registry->register(new \Platform\Helpdesk\Tools\UpdateBoardTool());
-            $registry->register(new \Platform\Helpdesk\Tools\DeleteBoardTool());
+            $registry->register(new \Platform\Servicepoint\Tools\CreateBoardTool());
+            $registry->register(new \Platform\Servicepoint\Tools\ListBoardsTool());
+            $registry->register(new \Platform\Servicepoint\Tools\GetBoardTool());
+            $registry->register(new \Platform\Servicepoint\Tools\UpdateBoardTool());
+            $registry->register(new \Platform\Servicepoint\Tools\DeleteBoardTool());
             
             // Board-Slot-Tools
-            $registry->register(new \Platform\Helpdesk\Tools\ListBoardSlotsTool());
-            $registry->register(new \Platform\Helpdesk\Tools\GetBoardSlotTool());
-            $registry->register(new \Platform\Helpdesk\Tools\CreateBoardSlotTool());
-            $registry->register(new \Platform\Helpdesk\Tools\UpdateBoardSlotTool());
-            $registry->register(new \Platform\Helpdesk\Tools\DeleteBoardSlotTool());
+            $registry->register(new \Platform\Servicepoint\Tools\ListBoardSlotsTool());
+            $registry->register(new \Platform\Servicepoint\Tools\GetBoardSlotTool());
+            $registry->register(new \Platform\Servicepoint\Tools\CreateBoardSlotTool());
+            $registry->register(new \Platform\Servicepoint\Tools\UpdateBoardSlotTool());
+            $registry->register(new \Platform\Servicepoint\Tools\DeleteBoardSlotTool());
 
             // Ticket-Tools
-            $registry->register(new \Platform\Helpdesk\Tools\CreateTicketTool());
-            $registry->register(new \Platform\Helpdesk\Tools\ListTicketsTool());
-            $registry->register(new \Platform\Helpdesk\Tools\GetTicketTool());
-            $registry->register(new \Platform\Helpdesk\Tools\UpdateTicketTool());
-            $registry->register(new \Platform\Helpdesk\Tools\DeleteTicketTool());
-            $registry->register(new \Platform\Helpdesk\Tools\TicketDodTool());
+            $registry->register(new \Platform\Servicepoint\Tools\CreateTicketTool());
+            $registry->register(new \Platform\Servicepoint\Tools\ListTicketsTool());
+            $registry->register(new \Platform\Servicepoint\Tools\GetTicketTool());
+            $registry->register(new \Platform\Servicepoint\Tools\UpdateTicketTool());
+            $registry->register(new \Platform\Servicepoint\Tools\DeleteTicketTool());
+            $registry->register(new \Platform\Servicepoint\Tools\TicketDodTool());
 
             // Ticket Bulk-Tools
-            $registry->register(new \Platform\Helpdesk\Tools\BulkCreateTicketsTool());
-            $registry->register(new \Platform\Helpdesk\Tools\BulkUpdateTicketsTool());
-            $registry->register(new \Platform\Helpdesk\Tools\BulkDeleteTicketsTool());
+            $registry->register(new \Platform\Servicepoint\Tools\BulkCreateTicketsTool());
+            $registry->register(new \Platform\Servicepoint\Tools\BulkUpdateTicketsTool());
+            $registry->register(new \Platform\Servicepoint\Tools\BulkDeleteTicketsTool());
 
             // GitHub-Tools
-            $registry->register(new \Platform\Helpdesk\Tools\ListGithubRepositoriesTool());
-            $registry->register(new \Platform\Helpdesk\Tools\LinkTicketGithubRepositoryTool());
-            $registry->register(new \Platform\Helpdesk\Tools\UnlinkTicketGithubRepositoryTool());
-            $registry->register(new \Platform\Helpdesk\Tools\BulkLinkTicketGithubRepositoriesTool());
+            $registry->register(new \Platform\Servicepoint\Tools\ListGithubRepositoriesTool());
+            $registry->register(new \Platform\Servicepoint\Tools\LinkTicketGithubRepositoryTool());
+            $registry->register(new \Platform\Servicepoint\Tools\UnlinkTicketGithubRepositoryTool());
+            $registry->register(new \Platform\Servicepoint\Tools\BulkLinkTicketGithubRepositoriesTool());
 
             // Kombi-Tool (Ticket + DODs + Repos in einem Call)
-            $registry->register(new \Platform\Helpdesk\Tools\CreateTicketWithRelationsTool());
+            $registry->register(new \Platform\Servicepoint\Tools\CreateTicketWithRelationsTool());
 
             // Board-Snapshots (Health-Pipeline)
-            $registry->register(new \Platform\Helpdesk\Tools\GetBoardSnapshotTool());
-            $registry->register(new \Platform\Helpdesk\Tools\GetBoardSnapshotTrendTool());
-            $registry->register(new \Platform\Helpdesk\Tools\ListBoardSnapshotsSummaryTool());
+            $registry->register(new \Platform\Servicepoint\Tools\GetBoardSnapshotTool());
+            $registry->register(new \Platform\Servicepoint\Tools\GetBoardSnapshotTrendTool());
+            $registry->register(new \Platform\Servicepoint\Tools\ListBoardSnapshotsSummaryTool());
         } catch (\Throwable $e) {
             // Silent fail - ToolRegistry möglicherweise nicht verfügbar
             \Log::warning('Helpdesk: Tool-Registrierung fehlgeschlagen', ['error' => $e->getMessage()]);
@@ -272,11 +272,11 @@ class HelpdeskServiceProvider extends ServiceProvider
     {
         try {
             // Error Tracker Service holen
-            if (!$this->app->bound('helpdesk.error-tracker')) {
+            if (!$this->app->bound('servicepoint.error-tracker')) {
                 return;
             }
 
-            $tracker = $this->app->make('helpdesk.error-tracker');
+            $tracker = $this->app->make('servicepoint.error-tracker');
 
             // HTTP Status Code ermitteln
             $httpCode = null;
@@ -305,8 +305,8 @@ class HelpdeskServiceProvider extends ServiceProvider
     protected function registerLivewireComponents(): void
     {
         $basePath = __DIR__ . '/Livewire';
-        $baseNamespace = 'Platform\\Helpdesk\\Livewire';
-        $prefix = 'helpdesk';
+        $baseNamespace = 'Platform\\Servicepoint\\Livewire';
+        $prefix = 'servicepoint';
 
         if (!is_dir($basePath)) {
             return;
@@ -340,7 +340,7 @@ class HelpdeskServiceProvider extends ServiceProvider
                 continue;
             }
 
-            // helpdesk.ticket.index aus helpdesk + ticket/index.php
+            // servicepoint.ticket.index aus servicepoint + ticket/index.php
             $aliasPath = str_replace(['\\', '/'], '.', Str::kebab(str_replace('.php', '', $relativePath)));
             $alias = $prefix . '.' . $aliasPath;
 

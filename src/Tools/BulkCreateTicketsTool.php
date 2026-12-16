@@ -1,6 +1,6 @@
 <?php
 
-namespace Platform\Helpdesk\Tools;
+namespace Platform\Servicepoint\Tools;
 
 use Illuminate\Support\Facades\DB;
 use Platform\Core\Contracts\ToolContract;
@@ -12,18 +12,18 @@ use Platform\Core\Contracts\ToolResult;
  * Bulk Create: mehrere Tickets in einem Call anlegen.
  *
  * Sinn: reduziert Toolcalls/Iterationen (LLM kann 10-50 Tickets in einem Schritt erstellen).
- * REST-Idee: POST /helpdesk/tickets/bulk
+ * REST-Idee: POST /servicepoint/tickets/bulk
  */
 class BulkCreateTicketsTool implements ToolContract, ToolMetadataContract
 {
     public function getName(): string
     {
-        return 'helpdesk.tickets.bulk.POST';
+        return 'servicepoint.tickets.bulk.POST';
     }
 
     public function getDescription(): string
     {
-        return 'POST /helpdesk/tickets/bulk - Body MUSS {tickets:[{title,...}], defaults?} enthalten. Erstellt viele Tickets in einem Call.';
+        return 'POST /servicepoint/tickets/bulk - Body MUSS {tickets:[{title,...}], defaults?} enthalten. Erstellt viele Tickets in einem Call.';
     }
 
     public function getSchema(): array
@@ -58,7 +58,7 @@ class BulkCreateTicketsTool implements ToolContract, ToolMetadataContract
                 ],
                 'tickets' => [
                     'type' => 'array',
-                    'description' => 'Liste von Tickets. Jedes Element entspricht den Parametern von helpdesk.tickets.POST (mindestens title).',
+                    'description' => 'Liste von Tickets. Jedes Element entspricht den Parametern von servicepoint.tickets.POST (mindestens title).',
                     'items' => [
                         'type' => 'object',
                         'properties' => [
@@ -222,7 +222,7 @@ class BulkCreateTicketsTool implements ToolContract, ToolMetadataContract
     {
         return [
             'category' => 'bulk',
-            'tags' => ['helpdesk', 'tickets', 'bulk', 'batch', 'create'],
+            'tags' => ['servicepoint', 'tickets', 'bulk', 'batch', 'create'],
             'read_only' => false,
             'requires_auth' => true,
             'requires_team' => true,

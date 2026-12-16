@@ -1,16 +1,16 @@
 <?php
 
-namespace Platform\Helpdesk\Services;
+namespace Platform\Servicepoint\Services;
 
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Notification;
-use Platform\Helpdesk\Models\{
+use Platform\Servicepoint\Models\{
     HelpdeskTicket,
     HelpdeskBoardEscalationRule,
     HelpdeskTicketEscalation
 };
-use Platform\Helpdesk\Enums\TicketEscalationLevel;
-use Platform\Helpdesk\Notifications\TicketEscalatedNotification;
+use Platform\Servicepoint\Enums\TicketEscalationLevel;
+use Platform\Servicepoint\Notifications\TicketEscalatedNotification;
 
 class TicketEscalationService
 {

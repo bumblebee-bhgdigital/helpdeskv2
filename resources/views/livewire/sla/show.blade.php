@@ -5,8 +5,8 @@
 
     <x-slot name="actionbar">
         <x-ui-page-actionbar :breadcrumbs="[
-            ['label' => 'Helpdesk', 'href' => route('helpdesk.dashboard'), 'icon' => 'lifebuoy'],
-            ['label' => 'SLA-Verwaltung', 'href' => route('helpdesk.slas.index')],
+            ['label' => 'Helpdesk', 'href' => route('servicepoint.dashboard'), 'icon' => 'lifebuoy'],
+            ['label' => 'SLA-Verwaltung', 'href' => route('servicepoint.slas.index')],
             ['label' => $sla->name],
         ]">
             @if($this->isDirty)
@@ -161,7 +161,7 @@
                                             <div class="text-xs text-gray-400">{{ $board->team->name }}</div>
                                         </div>
                                     </div>
-                                    <a href="{{ route('helpdesk.boards.show', $board->id) }}"
+                                    <a href="{{ route('servicepoint.boards.show', $board->id) }}"
                                        class="text-[#049b5c] hover:underline text-[13px]"
                                        wire:navigate>
                                         Board öffnen
@@ -205,7 +205,7 @@
                                         @else
                                             <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-medium bg-amber-100 text-amber-800">Offen</span>
                                         @endif
-                                        <a href="{{ route('helpdesk.tickets.show', $ticket->id) }}"
+                                        <a href="{{ route('servicepoint.tickets.show', $ticket->id) }}"
                                            class="text-[#049b5c] hover:underline text-[13px]"
                                            wire:navigate>
                                             Ticket öffnen

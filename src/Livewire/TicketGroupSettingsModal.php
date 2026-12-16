@@ -1,9 +1,9 @@
 <?php
 
-namespace Platform\Helpdesk\Livewire;
+namespace Platform\Servicepoint\Livewire;
 
 use Livewire\Component;
-use Platform\Helpdesk\Models\HelpdeskTicketGroup;
+use Platform\Servicepoint\Models\HelpdeskTicketGroup;
 use Livewire\Attributes\On; 
 
 class TicketGroupSettingsModal extends Component
@@ -53,6 +53,6 @@ class TicketGroupSettingsModal extends Component
 
     public function render()
     {
-        return view('helpdesk::livewire.ticket-group-settings-modal')->layout('platform::layouts.app');
+        return view('servicepoint::livewire.ticket-group-settings-modal')->layout('platform::layouts.app');
     }
 }

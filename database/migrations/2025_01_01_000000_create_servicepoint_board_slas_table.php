@@ -8,7 +8,7 @@ return new class extends Migration
 {
     public function up(): void
     {
-        Schema::create('helpdesk_board_slas', function (Blueprint $table) {
+        Schema::create('servicepoint_board_slas', function (Blueprint $table) {
             $table->id();
             $table->uuid('uuid')->unique();
             $table->string('name'); // z.B. "Standard", "Kritisch", "Express"
@@ -24,6 +24,6 @@ return new class extends Migration
 
     public function down(): void
     {
-        Schema::dropIfExists('helpdesk_board_slas');
+        Schema::dropIfExists('servicepoint_board_slas');
     }
 };

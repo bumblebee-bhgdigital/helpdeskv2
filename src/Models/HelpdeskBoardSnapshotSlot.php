@@ -1,13 +1,13 @@
 <?php
 
-namespace Platform\Helpdesk\Models;
+namespace Platform\Servicepoint\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class HelpdeskBoardSnapshotSlot extends Model
 {
-    protected $table = 'helpdesk_board_snapshot_slots';
+    protected $table = 'servicepoint_board_snapshot_slots';
 
     protected $fillable = [
         'snapshot_id',

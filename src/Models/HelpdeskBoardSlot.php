@@ -1,6 +1,6 @@
 <?php
 
-namespace Platform\Helpdesk\Models;
+namespace Platform\Servicepoint\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -12,7 +12,7 @@ class HelpdeskBoardSlot extends Model
 {
     protected $fillable = [
         'uuid',
-        'helpdesk_board_id',
+        'servicepoint_board_id',
         'name',
         'description',
         'order',
@@ -38,11 +38,11 @@ class HelpdeskBoardSlot extends Model
 
     public function tickets(): HasMany
     {
-        return $this->hasMany(HelpdeskTicket::class, 'helpdesk_board_slot_id');
+        return $this->hasMany(HelpdeskTicket::class, 'servicepoint_board_slot_id');
     }
 
     public function helpdeskBoard(): BelongsTo
     {
-        return $this->belongsTo(HelpdeskBoard::class, 'helpdesk_board_id');
+        return $this->belongsTo(HelpdeskBoard::class, 'servicepoint_board_id');
     }
 }

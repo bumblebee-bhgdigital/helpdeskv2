@@ -1,9 +1,9 @@
 <?php
 
-namespace Platform\Helpdesk\Livewire;
+namespace Platform\Servicepoint\Livewire;
 
 use Livewire\Component;
-use Platform\Helpdesk\Models\HelpdeskBoardSlot;
+use Platform\Servicepoint\Models\HelpdeskBoardSlot;
 use Illuminate\Support\Facades\Auth;
 use Livewire\Attributes\On;
 
@@ -55,6 +55,6 @@ class BoardSlotSettingsModal extends Component
 
     public function render()
     {
-        return view('helpdesk::livewire.board-slot-settings-modal');
+        return view('servicepoint::livewire.board-slot-settings-modal');
     }
 }

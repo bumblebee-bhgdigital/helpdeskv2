@@ -1,13 +1,13 @@
 <?php
 
-namespace Platform\Helpdesk\Livewire;
+namespace Platform\Servicepoint\Livewire;
 
 use Livewire\Component;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Log;
 use Livewire\Attributes\Computed;
 use Platform\Core\Livewire\Concerns\WithExtraFields;
-use Platform\Helpdesk\Models\HelpdeskTicket;
+use Platform\Servicepoint\Models\HelpdeskTicket;
 use Platform\Notifications\Models\NotificationsNotice;
 
 class Ticket extends Component
@@ -35,7 +35,7 @@ class Ticket extends Component
         'ticket.user_in_charge_id' => 'nullable|integer',
         'ticket.priority' => 'nullable|in:low,normal,high',
         'ticket.story_points' => 'nullable|in:xs,s,m,l,xl,xxl',
-        'ticket.helpdesk_board_id' => 'nullable|integer',
+        'ticket.servicepoint_board_id' => 'nullable|integer',
     ];
 
     public function mount(HelpdeskTicket $helpdeskTicket)
@@ -236,8 +236,8 @@ class Ticket extends Component
             'modelId' => $this->ticket->id,
             'subject' => $this->ticket->title,
             'description' => $this->ticket->notes ?? '',
-            'url' => route('helpdesk.tickets.show', $this->ticket),
-            'source' => 'helpdesk.ticket.view',
+            'url' => route('servicepoint.tickets.show', $this->ticket),
+            'source' => 'servicepoint.ticket.view',
             'recipients' => [],
             'capabilities' => [
                 'manage_channels' => false,
@@ -260,8 +260,8 @@ class Ticket extends Component
             'modelId' => $this->ticket->id,
             'title' => $this->ticket->title,
             'description' => $this->ticket->notes ?? '',
-            'url' => route('helpdesk.tickets.show', $this->ticket),
-            'source' => 'helpdesk.ticket.view',
+            'url' => route('servicepoint.tickets.show', $this->ticket),
+            'source' => 'servicepoint.ticket.view',
             'meta' => [
                 'priority' => $this->ticket->priority,
                 'due_date' => $this->ticket->due_date?->toIso8601String(),
@@ -286,7 +286,7 @@ class Ticket extends Component
             $this->ticket->unlock();
         }
         $this->ticket->delete();
-        return $this->redirect(route('helpdesk.my-tickets'), navigate: true);
+        return $this->redirect(route('servicepoint.my-tickets'), navigate: true);
     }
 
     /**
@@ -300,10 +300,10 @@ class Ticket extends Component
         }
 
         if ($this->ticket->helpdeskBoard) {
-            return $this->redirect(route('helpdesk.boards.show', $this->ticket->helpdeskBoard), navigate: true);
+            return $this->redirect(route('servicepoint.boards.show', $this->ticket->helpdeskBoard), navigate: true);
         }
 
-        return $this->redirect(route('helpdesk.my-tickets'), navigate: true);
+        return $this->redirect(route('servicepoint.my-tickets'), navigate: true);
     }
 
     /**
@@ -316,7 +316,7 @@ class Ticket extends Component
             $this->ticket->unlock();
         }
 
-        return $this->redirect(route('helpdesk.my-tickets'), navigate: true);
+        return $this->redirect(route('servicepoint.my-tickets'), navigate: true);
     }
 
     public function toggleDone()
@@ -744,7 +744,7 @@ class Ticket extends Component
             });
         }
 
-        return view('helpdesk::livewire.ticket', [
+        return view('servicepoint::livewire.ticket', [
             'teamUsers' => $teamUsers,
             'linkedGithubRepositories' => $linkedGithubRepositories,
             'availableGithubRepositories' => $availableGithubRepositories,

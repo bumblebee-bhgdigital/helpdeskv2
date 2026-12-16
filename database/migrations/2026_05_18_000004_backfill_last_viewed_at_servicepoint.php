@@ -13,18 +13,18 @@ return new class extends Migration
     {
         $now = now();
 
-        DB::table('helpdesk_boards')
+        DB::table('servicepoint_boards')
             ->whereNull('last_viewed_at')
             ->update(['last_viewed_at' => $now]);
 
-        DB::table('helpdesk_tickets')
+        DB::table('servicepoint_tickets')
             ->whereNull('last_viewed_at')
             ->update(['last_viewed_at' => $now]);
     }
 
     public function down(): void
     {
-        DB::table('helpdesk_boards')->update(['last_viewed_at' => null]);
-        DB::table('helpdesk_tickets')->update(['last_viewed_at' => null]);
+        DB::table('servicepoint_boards')->update(['last_viewed_at' => null]);
+        DB::table('servicepoint_tickets')->update(['last_viewed_at' => null]);
     }
 };

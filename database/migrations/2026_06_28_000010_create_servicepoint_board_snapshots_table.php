@@ -9,16 +9,16 @@ return new class extends Migration
 {
     public function up(): void
     {
-        if (Schema::hasTable('helpdesk_board_snapshots')) {
+        if (Schema::hasTable('servicepoint_board_snapshots')) {
             return;
         }
 
-        Schema::create('helpdesk_board_snapshots', function (Blueprint $table) {
+        Schema::create('servicepoint_board_snapshots', function (Blueprint $table) {
             $table->id();
             $table->uuid('uuid')->unique();
 
-            $table->foreignId('helpdesk_board_id')
-                ->constrained('helpdesk_boards', 'id', 'hbs_board_fk')
+            $table->foreignId('servicepoint_board_id')
+                ->constrained('servicepoint_boards', 'id', 'hbs_board_fk')
                 ->cascadeOnDelete();
 
             // Standard-Snapshot-Spalten aus core
@@ -54,27 +54,27 @@ return new class extends Migration
             $table->timestamps();
 
             // Unique: max 1 Snapshot pro Board pro Tag
-            $table->unique(['helpdesk_board_id', 'taken_on'], 'hbs_board_day_uniq');
+            $table->unique(['servicepoint_board_id', 'taken_on'], 'hbs_board_day_uniq');
 
             // Indizes fuer Trend-Queries
-            $table->index(['helpdesk_board_id', 'taken_at'], 'hbs_board_taken_idx');
+            $table->index(['servicepoint_board_id', 'taken_at'], 'hbs_board_taken_idx');
             $table->index(['team_id', 'taken_at'], 'hbs_team_taken_idx');
             $table->index('taken_at', 'hbs_taken_idx');
         });
 
         // Self-FK fuer prev_snapshot_id separat
-        Schema::table('helpdesk_board_snapshots', function (Blueprint $table) {
+        Schema::table('servicepoint_board_snapshots', function (Blueprint $table) {
             $table->foreign('prev_snapshot_id', 'hbs_prev_fk')
-                ->references('id')->on('helpdesk_board_snapshots')
+                ->references('id')->on('servicepoint_board_snapshots')
                 ->nullOnDelete();
         });
     }
 
     public function down(): void
     {
-        Schema::table('helpdesk_board_snapshots', function (Blueprint $table) {
+        Schema::table('servicepoint_board_snapshots', function (Blueprint $table) {
             $table->dropForeign('hbs_prev_fk');
         });
-        Schema::dropIfExists('helpdesk_board_snapshots');
+        Schema::dropIfExists('servicepoint_board_snapshots');
     }
 };

@@ -1,8 +1,8 @@
 <?php
 
-namespace Platform\Helpdesk\Contracts;
+namespace Platform\Servicepoint\Contracts;
 
-use Platform\Helpdesk\Models\HelpdeskErrorOccurrence;
+use Platform\Servicepoint\Models\HelpdeskErrorOccurrence;
 use Throwable;
 
 interface ErrorTrackerContract

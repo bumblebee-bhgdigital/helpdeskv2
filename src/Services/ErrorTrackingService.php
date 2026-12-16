@@ -1,13 +1,13 @@
 <?php
 
-namespace Platform\Helpdesk\Services;
+namespace Platform\Servicepoint\Services;
 
-use Platform\Helpdesk\Contracts\ErrorTrackerContract;
-use Platform\Helpdesk\Enums\TicketPriority;
-use Platform\Helpdesk\Models\HelpdeskBoard;
-use Platform\Helpdesk\Models\HelpdeskBoardErrorSettings;
-use Platform\Helpdesk\Models\HelpdeskErrorOccurrence;
-use Platform\Helpdesk\Models\HelpdeskTicket;
+use Platform\Servicepoint\Contracts\ErrorTrackerContract;
+use Platform\Servicepoint\Enums\TicketPriority;
+use Platform\Servicepoint\Models\HelpdeskBoard;
+use Platform\Servicepoint\Models\HelpdeskBoardErrorSettings;
+use Platform\Servicepoint\Models\HelpdeskErrorOccurrence;
+use Platform\Servicepoint\Models\HelpdeskTicket;
 use Platform\Integrations\Models\IntegrationsGithubRepository;
 use Platform\Integrations\Services\IntegrationAccountLinkService;
 use Illuminate\Support\Facades\Auth;
@@ -67,7 +67,7 @@ class ErrorTrackingService implements ErrorTrackerContract
         $hash = HelpdeskErrorOccurrence::generateHash($e, $httpCode);
 
         $existing = HelpdeskErrorOccurrence::findExistingInDedupeWindow(
-            $settings->helpdesk_board_id,
+            $settings->servicepoint_board_id,
             $hash,
             $settings->dedupe_window_hours
         );
@@ -106,7 +106,7 @@ class ErrorTrackingService implements ErrorTrackerContract
         $sampleData = $this->buildSampleData($e, $settings, $context);
 
         $occurrence = HelpdeskErrorOccurrence::create([
-            'helpdesk_board_id' => $settings->helpdesk_board_id,
+            'servicepoint_board_id' => $settings->servicepoint_board_id,
             'team_id' => $settings->team_id,
             'error_hash' => $hash,
             'exception_class' => get_class($e),
@@ -124,7 +124,7 @@ class ErrorTrackingService implements ErrorTrackerContract
         if ($settings->auto_create_ticket) {
             $ticket = $this->createTicket($occurrence, $settings, $httpCode);
             if ($ticket) {
-                $occurrence->update(['helpdesk_ticket_id' => $ticket->id]);
+                $occurrence->update(['servicepoint_ticket_id' => $ticket->id]);
             }
         }
 
@@ -181,7 +181,7 @@ class ErrorTrackingService implements ErrorTrackerContract
         ?int $httpCode
     ): ?HelpdeskTicket {
         try {
-            $board = HelpdeskBoard::find($settings->helpdesk_board_id);
+            $board = HelpdeskBoard::find($settings->servicepoint_board_id);
             if (!$board) {
                 return null;
             }
@@ -193,7 +193,7 @@ class ErrorTrackingService implements ErrorTrackerContract
             $userId = Auth::id() ?? self::DEFAULT_ERROR_USER_ID;
 
             $ticket = HelpdeskTicket::create([
-                'helpdesk_board_id' => $board->id,
+                'servicepoint_board_id' => $board->id,
                 'team_id' => $settings->team_id,
                 'user_id' => $userId,
                 'title' => $title,
@@ -347,7 +347,7 @@ class ErrorTrackingService implements ErrorTrackerContract
      */
     public function getOpenOccurrences(int $boardId): \Illuminate\Database\Eloquent\Collection
     {
-        return HelpdeskErrorOccurrence::where('helpdesk_board_id', $boardId)
+        return HelpdeskErrorOccurrence::where('servicepoint_board_id', $boardId)
             ->where('status', HelpdeskErrorOccurrence::STATUS_OPEN)
             ->orderBy('last_seen_at', 'desc')
             ->get();
@@ -361,7 +361,7 @@ class ErrorTrackingService implements ErrorTrackerContract
         ?string $status = null,
         int $limit = 50
     ): \Illuminate\Database\Eloquent\Collection {
-        $query = HelpdeskErrorOccurrence::where('helpdesk_board_id', $boardId);
+        $query = HelpdeskErrorOccurrence::where('servicepoint_board_id', $boardId);
 
         if ($status !== null) {
             $query->where('status', $status);

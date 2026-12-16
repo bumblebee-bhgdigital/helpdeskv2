@@ -1,6 +1,6 @@
 <?php
 
-namespace Platform\Helpdesk\Tools;
+namespace Platform\Servicepoint\Tools;
 
 use Illuminate\Support\Facades\Gate;
 use Platform\Core\Contracts\ToolContract;
@@ -8,9 +8,9 @@ use Platform\Core\Contracts\ToolContext;
 use Platform\Core\Contracts\ToolMetadataContract;
 use Platform\Core\Contracts\ToolResult;
 use Platform\Core\Tools\Concerns\HasStandardGetOperations;
-use Platform\Helpdesk\Enums\TicketPriority;
-use Platform\Helpdesk\Models\HelpdeskTicket;
-use Platform\Helpdesk\Tools\Concerns\ResolvesHelpdeskTeam;
+use Platform\Servicepoint\Enums\TicketPriority;
+use Platform\Servicepoint\Models\HelpdeskTicket;
+use Platform\Servicepoint\Tools\Concerns\ResolvesHelpdeskTeam;
 
 class ListTicketsTool implements ToolContract, ToolMetadataContract
 {
@@ -19,12 +19,12 @@ class ListTicketsTool implements ToolContract, ToolMetadataContract
 
     public function getName(): string
     {
-        return 'helpdesk.tickets.GET';
+        return 'servicepoint.tickets.GET';
     }
 
     public function getDescription(): string
     {
-        return 'GET /helpdesk/tickets - Listet Tickets. Parameter: team_id (optional), board_id (optional), slot_id (optional), group_id (optional), is_done (optional), priority (optional), user_in_charge_id (optional), filters/search/sort/limit/offset (optional). BACKLOG: Tickets ohne slot_id (null) sind im Backlog. Um Backlog-Tickets zu filtern, nutze filters mit {field: "slot_id", op: "is_null"}.';
+        return 'GET /servicepoint/tickets - Listet Tickets. Parameter: team_id (optional), board_id (optional), slot_id (optional), group_id (optional), is_done (optional), priority (optional), user_in_charge_id (optional), filters/search/sort/limit/offset (optional). BACKLOG: Tickets ohne slot_id (null) sind im Backlog. Um Backlog-Tickets zu filtern, nutze filters mit {field: "slot_id", op: "is_null"}.';
     }
 
     public function getSchema(): array
@@ -67,13 +67,13 @@ class ListTicketsTool implements ToolContract, ToolMetadataContract
             }
 
             if (isset($arguments['board_id'])) {
-                $query->where('helpdesk_board_id', (int)$arguments['board_id']);
+                $query->where('servicepoint_board_id', (int)$arguments['board_id']);
             }
             if (isset($arguments['slot_id'])) {
-                $query->where('helpdesk_board_slot_id', (int)$arguments['slot_id']);
+                $query->where('servicepoint_board_slot_id', (int)$arguments['slot_id']);
             }
             if (isset($arguments['group_id'])) {
-                $query->where('helpdesk_ticket_group_id', (int)$arguments['group_id']);
+                $query->where('servicepoint_ticket_group_id', (int)$arguments['group_id']);
             }
             if (isset($arguments['is_done'])) {
                 $query->where('is_done', (bool)$arguments['is_done']);
@@ -91,9 +91,9 @@ class ListTicketsTool implements ToolContract, ToolMetadataContract
             // so LLMs can use slot_id/board_id/group_id in filters
             if (!empty($arguments['filters']) && is_array($arguments['filters'])) {
                 $fieldMap = [
-                    'slot_id' => 'helpdesk_board_slot_id',
-                    'board_id' => 'helpdesk_board_id',
-                    'group_id' => 'helpdesk_ticket_group_id',
+                    'slot_id' => 'servicepoint_board_slot_id',
+                    'board_id' => 'servicepoint_board_id',
+                    'group_id' => 'servicepoint_ticket_group_id',
                 ];
                 foreach ($arguments['filters'] as &$filter) {
                     if (isset($filter['field'], $fieldMap[$filter['field']])) {
@@ -105,7 +105,7 @@ class ListTicketsTool implements ToolContract, ToolMetadataContract
 
             $this->applyStandardFilters($query, $arguments, [
                 'title', 'priority', 'is_done', 'due_date', 'created_at',
-                'helpdesk_board_slot_id', 'helpdesk_board_id', 'helpdesk_ticket_group_id',
+                'servicepoint_board_slot_id', 'servicepoint_board_id', 'servicepoint_ticket_group_id',
             ]);
             $this->applyStandardSearch($query, $arguments, ['title', 'notes']);
             $this->applyStandardSort($query, $arguments, [
@@ -125,11 +125,11 @@ class ListTicketsTool implements ToolContract, ToolMetadataContract
                     'description' => $t->notes, // Abwärtskompatibilität
                     'dod_progress' => $t->dod_progress,
                     'team_id' => $t->team_id,
-                    'board_id' => $t->helpdesk_board_id,
+                    'board_id' => $t->servicepoint_board_id,
                     'board_name' => $t->helpdeskBoard?->name,
-                    'slot_id' => $t->helpdesk_board_slot_id,
+                    'slot_id' => $t->servicepoint_board_slot_id,
                     'slot_name' => $t->helpdeskBoardSlot?->name,
-                    'group_id' => $t->helpdesk_ticket_group_id,
+                    'group_id' => $t->servicepoint_ticket_group_id,
                     'group_name' => $t->helpdeskTicketGroup?->name,
                     'user_id' => $t->user_id,
                     'user_in_charge_id' => $t->user_in_charge_id,
@@ -160,7 +160,7 @@ class ListTicketsTool implements ToolContract, ToolMetadataContract
         return [
             'read_only' => true,
             'category' => 'read',
-            'tags' => ['helpdesk', 'tickets', 'list'],
+            'tags' => ['servicepoint', 'tickets', 'list'],
             'risk_level' => 'safe',
             'requires_auth' => true,
             'requires_team' => true,

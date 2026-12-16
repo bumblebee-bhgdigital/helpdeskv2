@@ -2,11 +2,11 @@
 @props(['node', 'typeIcon' => null, 'depth' => 0])
 
 <div wire:key="entity-{{ $node['entity_id'] }}"
-     x-data="{ open: localStorage.getItem('helpdesk.entity.' + {{ $node['entity_id'] }}) === 'true' }"
+     x-data="{ open: localStorage.getItem('servicepoint.entity.' + {{ $node['entity_id'] }}) === 'true' }"
      class="flex flex-col">
     {{-- Entity-Zeile --}}
     <button type="button"
-            @click="open = !open; localStorage.setItem('helpdesk.entity.' + {{ $node['entity_id'] }}, open)"
+            @click="open = !open; localStorage.setItem('servicepoint.entity.' + {{ $node['entity_id'] }}, open)"
             class="flex items-center gap-1 py-1 px-2 rounded-md text-gray-700 hover:bg-emerald-50 transition w-full text-left group">
         <span class="w-3 h-3 flex-shrink-0 flex items-center justify-center transition-transform text-gray-400"
               :class="open ? 'rotate-90' : ''">
@@ -21,7 +21,7 @@
         {{-- 1. Eigene Boards --}}
         @foreach($node['boards'] as $board)
             <a wire:key="entity-{{ $node['entity_id'] }}-board-{{ $board->id }}"
-               href="{{ route('helpdesk.boards.show', ['helpdeskBoard' => $board]) }}"
+               href="{{ route('servicepoint.boards.show', ['helpdeskBoard' => $board]) }}"
                wire:navigate
                title="{{ $board->name }}"
                class="flex items-center gap-1.5 py-0.5 pl-3 pr-2 text-gray-600 hover:text-[#049b5c] transition truncate">
@@ -33,12 +33,12 @@
         {{-- 2. Kind-Entities nach Typ gruppiert --}}
         @foreach($node['children_by_type'] as $typeGroup)
             <div wire:key="entity-{{ $node['entity_id'] }}-type-{{ $typeGroup['type_id'] }}"
-                 x-data="{ groupOpen: localStorage.getItem('helpdesk.entity.' + {{ $node['entity_id'] }} + '.type.' + {{ $typeGroup['type_id'] }}) !== 'false' }"
+                 x-data="{ groupOpen: localStorage.getItem('servicepoint.entity.' + {{ $node['entity_id'] }} + '.type.' + {{ $typeGroup['type_id'] }}) !== 'false' }"
                  class="flex flex-col">
                 {{-- Typ-Label (nur wenn mehrere Gruppen oder eigene Boards) --}}
                 @if($node['children_by_type']->count() > 1 || $node['boards']->isNotEmpty())
                     <button type="button"
-                            @click="groupOpen = !groupOpen; localStorage.setItem('helpdesk.entity.' + {{ $node['entity_id'] }} + '.type.' + {{ $typeGroup['type_id'] }}, groupOpen)"
+                            @click="groupOpen = !groupOpen; localStorage.setItem('servicepoint.entity.' + {{ $node['entity_id'] }} + '.type.' + {{ $typeGroup['type_id'] }}, groupOpen)"
                             class="flex items-center gap-1 mt-1 mb-0.5 pl-2.5 pr-2 w-full text-left group cursor-pointer">
                         <span class="w-2.5 h-2.5 flex-shrink-0 flex items-center justify-center transition-transform text-gray-400 opacity-50"
                               :class="groupOpen ? 'rotate-90' : ''">
@@ -51,7 +51,7 @@
                 @endif
                 <div x-show="groupOpen" x-collapse class="flex flex-col">
                     @foreach($typeGroup['children'] as $child)
-                        @include('helpdesk::livewire.partials.sidebar-entity-node', [
+                        @include('servicepoint::livewire.partials.sidebar-entity-node', [
                             'node' => $child,
                             'typeIcon' => $typeGroup['type_icon'] ?? $typeIcon,
                             'depth' => $depth + 1,

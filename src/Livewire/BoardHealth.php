@@ -1,13 +1,13 @@
 <?php
 
-namespace Platform\Helpdesk\Livewire;
+namespace Platform\Servicepoint\Livewire;
 
 use Carbon\Carbon;
 use Livewire\Attributes\Layout;
 use Livewire\Component;
-use Platform\Helpdesk\Models\HelpdeskBoard;
-use Platform\Helpdesk\Models\HelpdeskBoardSnapshot;
-use Platform\Helpdesk\Services\HelpdeskBoardSnapshotService;
+use Platform\Servicepoint\Models\HelpdeskBoard;
+use Platform\Servicepoint\Models\HelpdeskBoardSnapshot;
+use Platform\Servicepoint\Services\HelpdeskBoardSnapshotService;
 
 class BoardHealth extends Component
 {
@@ -44,14 +44,14 @@ class BoardHealth extends Component
     public function render()
     {
         $latest = HelpdeskBoardSnapshot::with(['topTickets', 'people', 'slots'])
-            ->where('helpdesk_board_id', $this->board->id)
+            ->where('servicepoint_board_id', $this->board->id)
             ->orderByDesc('taken_on')
             ->first();
 
         $from = Carbon::now()->subDays($this->trendDays - 1)->toDateString();
         $to = Carbon::now()->toDateString();
 
-        $trend = HelpdeskBoardSnapshot::where('helpdesk_board_id', $this->board->id)
+        $trend = HelpdeskBoardSnapshot::where('servicepoint_board_id', $this->board->id)
             ->whereBetween('taken_on', [$from, $to])
             ->orderBy('taken_on')
             ->get([
@@ -64,7 +64,7 @@ class BoardHealth extends Component
                 'story_points_open', 'story_points_done',
             ]);
 
-        return view('helpdesk::livewire.board-health', [
+        return view('servicepoint::livewire.board-health', [
             'board' => $this->board,
             'latest' => $latest,
             'trend' => $trend,
