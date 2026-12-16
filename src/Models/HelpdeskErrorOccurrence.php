@@ -1,6 +1,6 @@
 <?php
 
-namespace Platform\Helpdesk\Models;
+namespace Platform\Servicepoint\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -14,8 +14,8 @@ class HelpdeskErrorOccurrence extends Model
     public const STATUS_IGNORED = 'ignored';
 
     protected $fillable = [
-        'helpdesk_board_id',
-        'helpdesk_ticket_id',
+        'servicepoint_board_id',
+        'servicepoint_ticket_id',
         'team_id',
         'error_hash',
         'exception_class',
@@ -44,12 +44,12 @@ class HelpdeskErrorOccurrence extends Model
 
     public function board(): BelongsTo
     {
-        return $this->belongsTo(HelpdeskBoard::class, 'helpdesk_board_id');
+        return $this->belongsTo(HelpdeskBoard::class, 'servicepoint_board_id');
     }
 
     public function ticket(): BelongsTo
     {
-        return $this->belongsTo(HelpdeskTicket::class, 'helpdesk_ticket_id');
+        return $this->belongsTo(HelpdeskTicket::class, 'servicepoint_ticket_id');
     }
 
     public function team(): BelongsTo
@@ -156,7 +156,7 @@ class HelpdeskErrorOccurrence extends Model
         string $hash,
         int $dedupeWindowHours
     ): ?self {
-        return static::where('helpdesk_board_id', $boardId)
+        return static::where('servicepoint_board_id', $boardId)
             ->where('error_hash', $hash)
             ->whereIn('status', [self::STATUS_OPEN, self::STATUS_ACKNOWLEDGED])
             ->where('last_seen_at', '>=', now()->subHours($dedupeWindowHours))

@@ -1,14 +1,14 @@
 {
-  "name": "martin3r/platform-helpdesk",
+  "name": "martin3r/platform-servicepoint",
   "autoload": {
     "psr-4": {
-      "Platform\\Helpdesk\\": "src/"
+      "Platform\\Servicepoint\\": "src/"
     }
   },
   "extra": {
     "laravel": {
       "providers": [
-        "Platform\\Helpdesk\\HelpdeskServiceProvider"
+        "Platform\\Servicepoint\\HelpdeskServiceProvider"
       ]
     }
   }

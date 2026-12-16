@@ -1,9 +1,9 @@
 <?php
 
-namespace Platform\Helpdesk\Http\Controllers\Api;
+namespace Platform\Servicepoint\Http\Controllers\Api;
 
 use Platform\Core\Http\Controllers\ApiController;
-use Platform\Helpdesk\Models\HelpdeskTicket;
+use Platform\Servicepoint\Models\HelpdeskTicket;
 use Platform\Integrations\Models\IntegrationsGithubRepository;
 use Platform\Integrations\Models\IntegrationAccountLink;
 use Platform\Core\Services\OpenAiService;
@@ -63,11 +63,11 @@ class GithubRepositoryTicketController extends ApiController
 
         // Nächstes offenes Ticket finden
         // Offen = nicht erledigt (is_done = false), nicht gesperrt (is_locked = false)
-        // WICHTIG: Nur Tickets aus Slots holen, NICHT aus Backlog/Inbox (helpdesk_board_slot_id IS NOT NULL)
+        // WICHTIG: Nur Tickets aus Slots holen, NICHT aus Backlog/Inbox (servicepoint_board_slot_id IS NOT NULL)
         $ticket = HelpdeskTicket::whereIn('id', $ticketIds)
             ->where('is_done', false)
             ->where('is_locked', false) // Nur nicht gesperrte Tickets
-            ->whereNotNull('helpdesk_board_slot_id') // Nur Tickets aus Slots, nicht aus Backlog/Inbox
+            ->whereNotNull('servicepoint_board_slot_id') // Nur Tickets aus Slots, nicht aus Backlog/Inbox
             ->orderBy('created_at', 'asc') // Ältestes zuerst
             ->with(['helpdeskBoard:id,name', 'helpdeskBoardSlot:id,name,order', 'team:id,name', 'user:id,name,email', 'userInCharge:id,name,email'])
             ->first();
@@ -109,11 +109,11 @@ class GithubRepositoryTicketController extends ApiController
             'user_in_charge_id' => $ticket->user_in_charge_id,
             'user_in_charge_name' => $ticket->userInCharge?->name,
             'user_in_charge_email' => $ticket->userInCharge?->email,
-            'helpdesk_board_id' => $ticket->helpdesk_board_id,
-            'helpdesk_board_name' => $ticket->helpdeskBoard?->name,
-            'helpdesk_board_slot_id' => $ticket->helpdesk_board_slot_id,
-            'helpdesk_board_slot_name' => $ticket->helpdeskBoardSlot?->name,
-            'helpdesk_board_slot_order' => $ticket->helpdeskBoardSlot?->order,
+            'servicepoint_board_id' => $ticket->servicepoint_board_id,
+            'servicepoint_board_name' => $ticket->helpdeskBoard?->name,
+            'servicepoint_board_slot_id' => $ticket->servicepoint_board_slot_id,
+            'servicepoint_board_slot_name' => $ticket->helpdeskBoardSlot?->name,
+            'servicepoint_board_slot_order' => $ticket->helpdeskBoardSlot?->order,
             'is_done' => $ticket->is_done,
             'done_at' => $ticket->done_at?->toIso8601String(),
             'is_locked' => $ticket->is_locked,
@@ -129,7 +129,7 @@ class GithubRepositoryTicketController extends ApiController
             'is_critical' => $ticket->isCritical(),
             'created_at' => $ticket->created_at->toIso8601String(),
             'updated_at' => $ticket->updated_at->toIso8601String(),
-            'url' => route('helpdesk.tickets.show', $ticket),
+            'url' => route('servicepoint.tickets.show', $ticket),
             'github_repositories' => $linkedRepositories->map(function ($repo) {
                 return [
                     'id' => $repo->id,
@@ -241,7 +241,7 @@ class GithubRepositoryTicketController extends ApiController
             'priority' => $ticket->priority?->value,
             'created_at' => $ticket->created_at->toIso8601String(),
             'updated_at' => $ticket->updated_at->toIso8601String(),
-            'url' => route('helpdesk.tickets.show', $ticket),
+            'url' => route('servicepoint.tickets.show', $ticket),
         ];
 
         $response = [
@@ -342,7 +342,7 @@ class GithubRepositoryTicketController extends ApiController
     /**
      * Entsperrt ein Ticket (ohne es als erledigt zu markieren)
      * 
-     * POST /api/helpdesk/tickets/unlock
+     * POST /api/servicepoint/tickets/unlock
      * Body: { "ticket_id": 123 } oder { "ticket_uuid": "..." }
      */
     public function unlockTicket(Request $request)
@@ -440,11 +440,11 @@ class GithubRepositoryTicketController extends ApiController
             // Ticket mit der niedrigsten Slot-Order finden (nur aus Slots, nicht aus Backlog/Inbox)
             $ticket = HelpdeskTicket::withTrashed()
                 ->whereIn('id', $ticketIds)
-                ->whereNotNull('helpdesk_board_slot_id') // Nur Tickets aus Slots
+                ->whereNotNull('servicepoint_board_slot_id') // Nur Tickets aus Slots
                 ->with(['helpdeskBoard:id,name', 'helpdeskBoardSlot:id,name,order', 'team:id,name', 'userInCharge:id,name,email', 'user:id,name,email'])
-                ->join('helpdesk_board_slots', 'helpdesk_tickets.helpdesk_board_slot_id', '=', 'helpdesk_board_slots.id')
-                ->orderBy('helpdesk_board_slots.order', 'asc')
-                ->select('helpdesk_tickets.*')
+                ->join('servicepoint_board_slots', 'servicepoint_tickets.servicepoint_board_slot_id', '=', 'servicepoint_board_slots.id')
+                ->orderBy('servicepoint_board_slots.order', 'asc')
+                ->select('servicepoint_tickets.*')
                 ->first();
 
             // Fallback: Wenn kein Ticket in Slots, dann erstes Ticket aus der Liste nehmen
@@ -507,12 +507,12 @@ class GithubRepositoryTicketController extends ApiController
             'user_in_charge_id' => $ticket->user_in_charge_id,
             'user_in_charge_name' => $ticket->userInCharge?->name,
             'user_in_charge_email' => $ticket->userInCharge?->email,
-            'helpdesk_board_id' => $ticket->helpdesk_board_id,
-            'helpdesk_board_name' => $ticket->helpdeskBoard?->name,
-            'helpdesk_board_slot_id' => $ticket->helpdesk_board_slot_id,
-            'helpdesk_board_slot_name' => $ticket->helpdeskBoardSlot?->name,
-            'helpdesk_board_slot_order' => $ticket->helpdeskBoardSlot?->order,
-            'helpdesk_ticket_group_id' => $ticket->helpdesk_ticket_group_id,
+            'servicepoint_board_id' => $ticket->servicepoint_board_id,
+            'servicepoint_board_name' => $ticket->helpdeskBoard?->name,
+            'servicepoint_board_slot_id' => $ticket->servicepoint_board_slot_id,
+            'servicepoint_board_slot_name' => $ticket->helpdeskBoardSlot?->name,
+            'servicepoint_board_slot_order' => $ticket->helpdeskBoardSlot?->order,
+            'servicepoint_ticket_group_id' => $ticket->servicepoint_ticket_group_id,
             'is_done' => $ticket->is_done,
             'done_at' => $ticket->done_at?->toIso8601String(),
             'due_date' => $ticket->due_date?->format('Y-m-d'),
@@ -526,7 +526,7 @@ class GithubRepositoryTicketController extends ApiController
             'is_critical' => $ticket->isCritical(),
             'created_at' => $ticket->created_at->toIso8601String(),
             'updated_at' => $ticket->updated_at->toIso8601String(),
-            'url' => route('helpdesk.tickets.show', $ticket),
+            'url' => route('servicepoint.tickets.show', $ticket),
             'github_repositories' => $linkedRepositories->map(function ($repo) {
                 return [
                     'id' => $repo->id,

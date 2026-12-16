@@ -2,7 +2,7 @@
 <div
     x-data="{
         init() {
-            const savedState = localStorage.getItem('helpdesk.showAllBoards');
+            const savedState = localStorage.getItem('servicepoint.showAllBoards');
             if (savedState !== null) {
                 @this.set('showAllBoards', savedState === 'true');
             }
@@ -17,19 +17,19 @@
     {{-- Abschnitt: Allgemein --}}
     <div x-show="!collapsed" class="px-2 py-1">
         <div class="text-[10px] font-medium text-gray-400 uppercase tracking-wide px-2 mb-1">Allgemein</div>
-        <a href="{{ route('helpdesk.dashboard') }}" wire:navigate class="flex items-center gap-2 px-2 py-1.5 rounded-md text-gray-700 hover:bg-emerald-50 hover:text-[#049b5c] transition-colors text-[13px]">
+        <a href="{{ route('servicepoint.dashboard') }}" wire:navigate class="flex items-center gap-2 px-2 py-1.5 rounded-md text-gray-700 hover:bg-emerald-50 hover:text-[#049b5c] transition-colors text-[13px]">
             @svg('heroicon-o-chart-bar', 'w-4 h-4 text-gray-400')
             <span>Dashboard</span>
         </a>
-        <a href="{{ route('helpdesk.my-tickets') }}" wire:navigate class="flex items-center gap-2 px-2 py-1.5 rounded-md text-gray-700 hover:bg-emerald-50 hover:text-[#049b5c] transition-colors text-[13px]">
+        <a href="{{ route('servicepoint.my-tickets') }}" wire:navigate class="flex items-center gap-2 px-2 py-1.5 rounded-md text-gray-700 hover:bg-emerald-50 hover:text-[#049b5c] transition-colors text-[13px]">
             @svg('heroicon-o-home', 'w-4 h-4 text-gray-400')
             <span>Meine Tickets</span>
         </a>
-        <a href="{{ route('helpdesk.slas.index') }}" wire:navigate class="flex items-center gap-2 px-2 py-1.5 rounded-md text-gray-700 hover:bg-emerald-50 hover:text-[#049b5c] transition-colors text-[13px]">
+        <a href="{{ route('servicepoint.slas.index') }}" wire:navigate class="flex items-center gap-2 px-2 py-1.5 rounded-md text-gray-700 hover:bg-emerald-50 hover:text-[#049b5c] transition-colors text-[13px]">
             @svg('heroicon-o-clock', 'w-4 h-4 text-gray-400')
             <span>SLA-Verwaltung</span>
         </a>
-        <a href="{{ route('helpdesk.health-index') }}" wire:navigate class="flex items-center gap-2 px-2 py-1.5 rounded-md text-gray-700 hover:bg-emerald-50 hover:text-[#049b5c] transition-colors text-[13px]">
+        <a href="{{ route('servicepoint.health-index') }}" wire:navigate class="flex items-center gap-2 px-2 py-1.5 rounded-md text-gray-700 hover:bg-emerald-50 hover:text-[#049b5c] transition-colors text-[13px]">
             @svg('heroicon-o-heart', 'w-4 h-4 text-gray-400')
             <span>Health-Index</span>
         </a>
@@ -46,13 +46,13 @@
     {{-- Collapsed: Icons-only für Allgemein --}}
     <div x-show="collapsed" class="px-2 py-2 border-b border-gray-200">
         <div class="flex flex-col gap-2">
-            <a href="{{ route('helpdesk.dashboard') }}" wire:navigate class="flex items-center justify-center p-2 rounded-md text-gray-500 hover:bg-emerald-50 hover:text-[#049b5c] transition-colors">
+            <a href="{{ route('servicepoint.dashboard') }}" wire:navigate class="flex items-center justify-center p-2 rounded-md text-gray-500 hover:bg-emerald-50 hover:text-[#049b5c] transition-colors">
                 @svg('heroicon-o-chart-bar', 'w-5 h-5')
             </a>
-            <a href="{{ route('helpdesk.my-tickets') }}" wire:navigate class="flex items-center justify-center p-2 rounded-md text-gray-500 hover:bg-emerald-50 hover:text-[#049b5c] transition-colors">
+            <a href="{{ route('servicepoint.my-tickets') }}" wire:navigate class="flex items-center justify-center p-2 rounded-md text-gray-500 hover:bg-emerald-50 hover:text-[#049b5c] transition-colors">
                 @svg('heroicon-o-home', 'w-5 h-5')
             </a>
-            <a href="{{ route('helpdesk.slas.index') }}" wire:navigate class="flex items-center justify-center p-2 rounded-md text-gray-500 hover:bg-emerald-50 hover:text-[#049b5c] transition-colors">
+            <a href="{{ route('servicepoint.slas.index') }}" wire:navigate class="flex items-center justify-center p-2 rounded-md text-gray-500 hover:bg-emerald-50 hover:text-[#049b5c] transition-colors">
                 @svg('heroicon-o-clock', 'w-5 h-5')
             </a>
         </div>
@@ -71,7 +71,7 @@
                 <div wire:key="type-group-{{ $typeGroup['type_id'] }}" class="px-2 py-1">
                     <div class="text-[10px] font-medium text-gray-400 uppercase tracking-wide px-2 mb-1">{{ $typeGroup['type_name'] }}</div>
                     @foreach($typeGroup['entities'] as $entityNode)
-                        @include('helpdesk::livewire.partials.sidebar-entity-node', [
+                        @include('servicepoint::livewire.partials.sidebar-entity-node', [
                             'node' => $entityNode,
                             'typeIcon' => $typeGroup['type_icon'] ?? null,
                         ])
@@ -85,7 +85,7 @@
                     <div class="text-[10px] font-medium text-gray-400 uppercase tracking-wide px-2 mb-1">Unverknüpft</div>
                     @foreach($unlinkedBoards as $board)
                         <a wire:key="unlinked-board-{{ $board->id }}"
-                           href="{{ route('helpdesk.boards.show', ['helpdeskBoard' => $board]) }}"
+                           href="{{ route('servicepoint.boards.show', ['helpdeskBoard' => $board]) }}"
                            wire:navigate
                            title="{{ $board->name }}"
                            class="flex items-center gap-1.5 py-0.5 pl-3 pr-2 text-gray-600 hover:text-[#049b5c] transition truncate">
@@ -102,7 +102,7 @@
                     <button
                         type="button"
                         wire:click="toggleShowAllBoards"
-                        x-on:click="localStorage.setItem('helpdesk.showAllBoards', (!$wire.showAllBoards).toString())"
+                        x-on:click="localStorage.setItem('servicepoint.showAllBoards', (!$wire.showAllBoards).toString())"
                         class="flex items-center gap-2 text-xs text-gray-400 hover:text-gray-700 transition-colors"
                     >
                         @if($showAllBoards)

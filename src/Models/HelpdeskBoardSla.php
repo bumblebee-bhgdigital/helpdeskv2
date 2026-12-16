@@ -1,6 +1,6 @@
 <?php
 
-namespace Platform\Helpdesk\Models;
+namespace Platform\Servicepoint\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -54,7 +54,7 @@ class HelpdeskBoardSla extends Model
 
     public function helpdeskBoards(): HasMany
     {
-        return $this->hasMany(HelpdeskBoard::class, 'helpdesk_board_sla_id');
+        return $this->hasMany(HelpdeskBoard::class, 'servicepoint_board_sla_id');
     }
 
     public function team(): BelongsTo
@@ -91,27 +91,27 @@ class HelpdeskBoardSla extends Model
     /**
      * Bestimmt das Eskalations-Level basierend auf SLA-Zeit
      */
-    public function getEscalationLevel($ticket): \Platform\Helpdesk\Enums\TicketEscalationLevel
+    public function getEscalationLevel($ticket): \Platform\Servicepoint\Enums\TicketEscalationLevel
     {
         if (!$this->is_active) {
-            return \Platform\Helpdesk\Enums\TicketEscalationLevel::NONE;
+            return \Platform\Servicepoint\Enums\TicketEscalationLevel::NONE;
         }
 
         $totalTime = $this->response_time_hours ?? $this->resolution_time_hours;
         
         if ($totalTime === null) {
-            return \Platform\Helpdesk\Enums\TicketEscalationLevel::NONE;
+            return \Platform\Servicepoint\Enums\TicketEscalationLevel::NONE;
         }
         
         $elapsedTime = $ticket->created_at->diffInHours(now());
         $elapsedPercentage = ($elapsedTime / $totalTime) * 100;
         
         return match(true) {
-            $elapsedPercentage >= 300 => \Platform\Helpdesk\Enums\TicketEscalationLevel::URGENT,
-            $elapsedPercentage >= 200 => \Platform\Helpdesk\Enums\TicketEscalationLevel::CRITICAL,
-            $elapsedPercentage >= 100 => \Platform\Helpdesk\Enums\TicketEscalationLevel::ESCALATED,
-            $elapsedPercentage >= 80  => \Platform\Helpdesk\Enums\TicketEscalationLevel::WARNING,
-            default => \Platform\Helpdesk\Enums\TicketEscalationLevel::NONE,
+            $elapsedPercentage >= 300 => \Platform\Servicepoint\Enums\TicketEscalationLevel::URGENT,
+            $elapsedPercentage >= 200 => \Platform\Servicepoint\Enums\TicketEscalationLevel::CRITICAL,
+            $elapsedPercentage >= 100 => \Platform\Servicepoint\Enums\TicketEscalationLevel::ESCALATED,
+            $elapsedPercentage >= 80  => \Platform\Servicepoint\Enums\TicketEscalationLevel::WARNING,
+            default => \Platform\Servicepoint\Enums\TicketEscalationLevel::NONE,
         };
     }
 

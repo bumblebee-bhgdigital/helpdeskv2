@@ -1,14 +1,14 @@
 <?php
 
-namespace Platform\Helpdesk\Tools;
+namespace Platform\Servicepoint\Tools;
 
 use Illuminate\Support\Facades\Gate;
 use Platform\Core\Contracts\ToolContract;
 use Platform\Core\Contracts\ToolContext;
 use Platform\Core\Contracts\ToolMetadataContract;
 use Platform\Core\Contracts\ToolResult;
-use Platform\Helpdesk\Models\HelpdeskTicket;
-use Platform\Helpdesk\Tools\Concerns\ResolvesHelpdeskTeam;
+use Platform\Servicepoint\Models\HelpdeskTicket;
+use Platform\Servicepoint\Tools\Concerns\ResolvesHelpdeskTeam;
 
 class GetTicketTool implements ToolContract, ToolMetadataContract
 {
@@ -16,12 +16,12 @@ class GetTicketTool implements ToolContract, ToolMetadataContract
 
     public function getName(): string
     {
-        return 'helpdesk.ticket.GET';
+        return 'servicepoint.ticket.GET';
     }
 
     public function getDescription(): string
     {
-        return 'GET /helpdesk/tickets/{id} - Ruft ein Ticket ab. Parameter: ticket_id (required), team_id (optional).';
+        return 'GET /servicepoint/tickets/{id} - Ruft ein Ticket ab. Parameter: ticket_id (required), team_id (optional).';
     }
 
     public function getSchema(): array
@@ -31,7 +31,7 @@ class GetTicketTool implements ToolContract, ToolMetadataContract
             'properties' => [
                 'ticket_id' => [
                     'type' => 'integer',
-                    'description' => 'ID des Tickets (ERFORDERLICH). Nutze "helpdesk.tickets.GET".',
+                    'description' => 'ID des Tickets (ERFORDERLICH). Nutze "servicepoint.tickets.GET".',
                 ],
                 'team_id' => [
                     'type' => 'integer',
@@ -132,7 +132,7 @@ class GetTicketTool implements ToolContract, ToolMetadataContract
         return [
             'read_only' => true,
             'category' => 'read',
-            'tags' => ['helpdesk', 'ticket', 'get'],
+            'tags' => ['servicepoint', 'ticket', 'get'],
             'risk_level' => 'safe',
             'requires_auth' => true,
             'requires_team' => true,

@@ -1,6 +1,6 @@
 <?php
 
-namespace Platform\Helpdesk\Tools;
+namespace Platform\Servicepoint\Tools;
 
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Support\Facades\Gate;
@@ -9,8 +9,8 @@ use Platform\Core\Contracts\ToolContext;
 use Platform\Core\Contracts\ToolResult;
 use Platform\Core\Contracts\ToolMetadataContract;
 use Platform\Core\Tools\Concerns\HasStandardizedWriteOperations;
-use Platform\Helpdesk\Models\HelpdeskTicket;
-use Platform\Helpdesk\Tools\Concerns\ResolvesHelpdeskTeam;
+use Platform\Servicepoint\Models\HelpdeskTicket;
+use Platform\Servicepoint\Tools\Concerns\ResolvesHelpdeskTeam;
 use Platform\Integrations\Models\IntegrationsGithubRepository;
 use Platform\Integrations\Services\IntegrationAccountLinkService;
 
@@ -24,12 +24,12 @@ class BulkLinkTicketGithubRepositoriesTool implements ToolContract, ToolMetadata
 
     public function getName(): string
     {
-        return 'helpdesk.ticket_github_repositories.bulk.POST';
+        return 'servicepoint.ticket_github_repositories.bulk.POST';
     }
 
     public function getDescription(): string
     {
-        return 'POST /helpdesk/tickets/{ticket_id}/github_repositories/bulk - Verknüpft mehrere GitHub Repositories mit einem Ticket in einem Call. Reduziert Toolcalls bei vielen Repos.';
+        return 'POST /servicepoint/tickets/{ticket_id}/github_repositories/bulk - Verknüpft mehrere GitHub Repositories mit einem Ticket in einem Call. Reduziert Toolcalls bei vielen Repos.';
     }
 
     public function getSchema(): array
@@ -42,7 +42,7 @@ class BulkLinkTicketGithubRepositoriesTool implements ToolContract, ToolMetadata
                 ],
                 'github_repository_ids' => [
                     'type' => 'array',
-                    'description' => 'ERFORDERLICH: Array von GitHub Repository-IDs. Nutze "helpdesk.github_repositories.GET" um Repositories zu finden.',
+                    'description' => 'ERFORDERLICH: Array von GitHub Repository-IDs. Nutze "servicepoint.github_repositories.GET" um Repositories zu finden.',
                     'items' => [
                         'type' => 'integer',
                     ],
@@ -166,7 +166,7 @@ class BulkLinkTicketGithubRepositoriesTool implements ToolContract, ToolMetadata
         return [
             'read_only' => false,
             'category' => 'bulk',
-            'tags' => ['helpdesk', 'tickets', 'github', 'repository', 'link', 'bulk'],
+            'tags' => ['servicepoint', 'tickets', 'github', 'repository', 'link', 'bulk'],
             'risk_level' => 'write',
             'requires_auth' => true,
             'requires_team' => true,

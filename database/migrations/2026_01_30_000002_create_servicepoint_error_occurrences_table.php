@@ -8,18 +8,18 @@ return new class extends Migration
 {
     public function up(): void
     {
-        if (Schema::hasTable('helpdesk_error_occurrences')) {
+        if (Schema::hasTable('servicepoint_error_occurrences')) {
             return;
         }
 
-        Schema::create('helpdesk_error_occurrences', function (Blueprint $table) {
+        Schema::create('servicepoint_error_occurrences', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('helpdesk_board_id')
-                ->constrained('helpdesk_boards')
+            $table->foreignId('servicepoint_board_id')
+                ->constrained('servicepoint_boards')
                 ->cascadeOnDelete();
-            $table->foreignId('helpdesk_ticket_id')
+            $table->foreignId('servicepoint_ticket_id')
                 ->nullable()
-                ->constrained('helpdesk_tickets')
+                ->constrained('servicepoint_tickets')
                 ->nullOnDelete();
             $table->foreignId('team_id')
                 ->nullable()
@@ -53,12 +53,12 @@ return new class extends Migration
             $table->index('http_code');
             $table->index('first_seen_at');
             $table->index('last_seen_at');
-            $table->index(['helpdesk_board_id', 'error_hash', 'status'], 'hd_err_occ_board_hash_status_idx');
+            $table->index(['servicepoint_board_id', 'error_hash', 'status'], 'hd_err_occ_board_hash_status_idx');
         });
     }
 
     public function down(): void
     {
-        Schema::dropIfExists('helpdesk_error_occurrences');
+        Schema::dropIfExists('servicepoint_error_occurrences');
     }
 };

@@ -1,10 +1,10 @@
 <?php
 
-namespace Platform\Helpdesk\Livewire;
+namespace Platform\Servicepoint\Livewire;
 
 use Livewire\Component;
 use Illuminate\Support\Facades\Auth;
-use Platform\Helpdesk\Models\HelpdeskTicket;
+use Platform\Servicepoint\Models\HelpdeskTicket;
 
 class TicketPreviewCard extends Component
 {
@@ -12,6 +12,6 @@ class TicketPreviewCard extends Component
 
     public function render()
     {   
-        return view('helpdesk::livewire.ticket-preview-card');
+        return view('servicepoint::livewire.ticket-preview-card');
     }
 }

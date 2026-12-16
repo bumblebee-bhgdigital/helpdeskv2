@@ -1,9 +1,9 @@
 <?php
 
-namespace Platform\Helpdesk\Http\Controllers\Api;
+namespace Platform\Servicepoint\Http\Controllers\Api;
 
 use Platform\Core\Http\Controllers\ApiController;
-use Platform\Helpdesk\Models\HelpdeskBoard;
+use Platform\Servicepoint\Models\HelpdeskBoard;
 use Platform\Core\Models\Team;
 use Illuminate\Http\Request;
 use Carbon\Carbon;

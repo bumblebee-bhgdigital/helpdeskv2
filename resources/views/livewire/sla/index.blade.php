@@ -5,7 +5,7 @@
 
     <x-slot name="actionbar">
         <x-ui-page-actionbar :breadcrumbs="[
-            ['label' => 'Helpdesk', 'href' => route('helpdesk.dashboard'), 'icon' => 'lifebuoy'],
+            ['label' => 'Helpdesk', 'href' => route('servicepoint.dashboard'), 'icon' => 'lifebuoy'],
             ['label' => 'SLA-Verwaltung'],
         ]">
             <button type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-[#049b5c] text-white text-[13px] font-medium hover:bg-[#038a52] transition-colors" wire:click="openCreateModal">
@@ -67,9 +67,9 @@
                 </thead>
                 <tbody class="divide-y divide-gray-200">
                     @foreach($slas as $sla)
-                        <tr class="hover:bg-emerald-50/50 transition-colors cursor-pointer" onclick="window.location='{{ route('helpdesk.slas.show', $sla->id) }}'">
+                        <tr class="hover:bg-emerald-50/50 transition-colors cursor-pointer" onclick="window.location='{{ route('servicepoint.slas.show', $sla->id) }}'">
                             <td class="px-4 py-3">
-                                <a href="{{ route('helpdesk.slas.show', $sla->id) }}" wire:navigate class="text-[13px] font-medium text-gray-900 hover:text-[#049b5c]">{{ $sla->name }}</a>
+                                <a href="{{ route('servicepoint.slas.show', $sla->id) }}" wire:navigate class="text-[13px] font-medium text-gray-900 hover:text-[#049b5c]">{{ $sla->name }}</a>
                             </td>
                             <td class="px-4 py-3">
                                 <div class="text-[13px] text-gray-400">

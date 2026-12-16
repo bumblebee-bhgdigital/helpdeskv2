@@ -1,11 +1,11 @@
 <?php
 
-namespace Platform\Helpdesk\Livewire;
+namespace Platform\Servicepoint\Livewire;
 
 use Livewire\Component;
 use Illuminate\Support\Facades\Auth;
-use Platform\Helpdesk\Models\HelpdeskTicket;
-use Platform\Helpdesk\Models\HelpdeskBoard;
+use Platform\Servicepoint\Models\HelpdeskTicket;
+use Platform\Servicepoint\Models\HelpdeskBoard;
 use Carbon\Carbon;
 
 class Dashboard extends Component
@@ -79,16 +79,16 @@ class Dashboard extends Component
 
             $escalationLevels = [
                 'warning' => $myTickets->where('is_done', false)
-                    ->filter(fn($ticket) => $ticket->escalation_level === \Platform\Helpdesk\Enums\TicketEscalationLevel::WARNING)
+                    ->filter(fn($ticket) => $ticket->escalation_level === \Platform\Servicepoint\Enums\TicketEscalationLevel::WARNING)
                     ->count(),
                 'escalated' => $myTickets->where('is_done', false)
-                    ->filter(fn($ticket) => $ticket->escalation_level === \Platform\Helpdesk\Enums\TicketEscalationLevel::ESCALATED)
+                    ->filter(fn($ticket) => $ticket->escalation_level === \Platform\Servicepoint\Enums\TicketEscalationLevel::ESCALATED)
                     ->count(),
                 'critical' => $myTickets->where('is_done', false)
-                    ->filter(fn($ticket) => $ticket->escalation_level === \Platform\Helpdesk\Enums\TicketEscalationLevel::CRITICAL)
+                    ->filter(fn($ticket) => $ticket->escalation_level === \Platform\Servicepoint\Enums\TicketEscalationLevel::CRITICAL)
                     ->count(),
                 'urgent' => $myTickets->where('is_done', false)
-                    ->filter(fn($ticket) => $ticket->escalation_level === \Platform\Helpdesk\Enums\TicketEscalationLevel::URGENT)
+                    ->filter(fn($ticket) => $ticket->escalation_level === \Platform\Servicepoint\Enums\TicketEscalationLevel::URGENT)
                     ->count(),
             ];
 
@@ -144,16 +144,16 @@ class Dashboard extends Component
 
             $escalationLevels = [
                 'warning' => $teamTickets->where('is_done', false)
-                    ->filter(fn($ticket) => $ticket->escalation_level === \Platform\Helpdesk\Enums\TicketEscalationLevel::WARNING)
+                    ->filter(fn($ticket) => $ticket->escalation_level === \Platform\Servicepoint\Enums\TicketEscalationLevel::WARNING)
                     ->count(),
                 'escalated' => $teamTickets->where('is_done', false)
-                    ->filter(fn($ticket) => $ticket->escalation_level === \Platform\Helpdesk\Enums\TicketEscalationLevel::ESCALATED)
+                    ->filter(fn($ticket) => $ticket->escalation_level === \Platform\Servicepoint\Enums\TicketEscalationLevel::ESCALATED)
                     ->count(),
                 'critical' => $teamTickets->where('is_done', false)
-                    ->filter(fn($ticket) => $ticket->escalation_level === \Platform\Helpdesk\Enums\TicketEscalationLevel::CRITICAL)
+                    ->filter(fn($ticket) => $ticket->escalation_level === \Platform\Servicepoint\Enums\TicketEscalationLevel::CRITICAL)
                     ->count(),
                 'urgent' => $teamTickets->where('is_done', false)
-                    ->filter(fn($ticket) => $ticket->escalation_level === \Platform\Helpdesk\Enums\TicketEscalationLevel::URGENT)
+                    ->filter(fn($ticket) => $ticket->escalation_level === \Platform\Servicepoint\Enums\TicketEscalationLevel::URGENT)
                     ->count(),
             ];
         }
@@ -162,11 +162,11 @@ class Dashboard extends Component
         $perspective = $this->perspective;
         $activeBoardsList = $boards->map(function ($board) use ($user, $perspective) {
             if ($perspective === 'personal') {
-                $boardTickets = HelpdeskTicket::where('helpdesk_board_id', $board->id)
+                $boardTickets = HelpdeskTicket::where('servicepoint_board_id', $board->id)
                     ->where('user_in_charge_id', $user->id)
                     ->get();
             } else {
-                $boardTickets = HelpdeskTicket::where('helpdesk_board_id', $board->id)->get();
+                $boardTickets = HelpdeskTicket::where('servicepoint_board_id', $board->id)->get();
             }
             
             return [
@@ -180,7 +180,7 @@ class Dashboard extends Component
         ->sortByDesc('open_tickets')
         ->take(5);
 
-        return view('helpdesk::livewire.dashboard', [
+        return view('servicepoint::livewire.dashboard', [
             'currentDate' => now()->format('d.m.Y'),
             'currentDay' => now()->format('l'),
             'perspective' => $this->perspective,

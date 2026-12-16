@@ -1,14 +1,14 @@
 <?php
 
-namespace Platform\Helpdesk\Tools;
+namespace Platform\Servicepoint\Tools;
 
 use Illuminate\Support\Facades\Gate;
 use Platform\Core\Contracts\ToolContract;
 use Platform\Core\Contracts\ToolContext;
 use Platform\Core\Contracts\ToolMetadataContract;
 use Platform\Core\Contracts\ToolResult;
-use Platform\Helpdesk\Models\HelpdeskBoard;
-use Platform\Helpdesk\Tools\Concerns\ResolvesHelpdeskTeam;
+use Platform\Servicepoint\Models\HelpdeskBoard;
+use Platform\Servicepoint\Tools\Concerns\ResolvesHelpdeskTeam;
 
 class GetBoardTool implements ToolContract, ToolMetadataContract
 {
@@ -16,12 +16,12 @@ class GetBoardTool implements ToolContract, ToolMetadataContract
 
     public function getName(): string
     {
-        return 'helpdesk.board.GET';
+        return 'servicepoint.board.GET';
     }
 
     public function getDescription(): string
     {
-        return 'GET /helpdesk/boards/{id} - Ruft ein Board ab. Parameter: board_id (required), team_id (optional), include_slots (optional), include_stats (optional). BACKLOG: Tickets mit slot_id = null gehören zum Backlog (keinem Slot zugeordnet). Bei include_stats=true wird tickets_backlog (Anzahl Backlog-Tickets) mit ausgegeben.';
+        return 'GET /servicepoint/boards/{id} - Ruft ein Board ab. Parameter: board_id (required), team_id (optional), include_slots (optional), include_stats (optional). BACKLOG: Tickets mit slot_id = null gehören zum Backlog (keinem Slot zugeordnet). Bei include_stats=true wird tickets_backlog (Anzahl Backlog-Tickets) mit ausgegeben.';
     }
 
     public function getSchema(): array
@@ -31,7 +31,7 @@ class GetBoardTool implements ToolContract, ToolMetadataContract
             'properties' => [
                 'board_id' => [
                     'type' => 'integer',
-                    'description' => 'ID des Boards (ERFORDERLICH). Nutze "helpdesk.boards.GET".',
+                    'description' => 'ID des Boards (ERFORDERLICH). Nutze "servicepoint.boards.GET".',
                 ],
                 'team_id' => [
                     'type' => 'integer',
@@ -92,7 +92,7 @@ class GetBoardTool implements ToolContract, ToolMetadataContract
                     'tickets_total' => $board->tickets()->count(),
                     'tickets_open' => $board->tickets()->where('is_done', false)->count(),
                     'tickets_done' => $board->tickets()->where('is_done', true)->count(),
-                    'tickets_backlog' => $board->tickets()->whereNull('helpdesk_board_slot_id')->count(),
+                    'tickets_backlog' => $board->tickets()->whereNull('servicepoint_board_slot_id')->count(),
                 ];
             }
 
@@ -127,7 +127,7 @@ class GetBoardTool implements ToolContract, ToolMetadataContract
         return [
             'read_only' => true,
             'category' => 'read',
-            'tags' => ['helpdesk', 'board', 'get'],
+            'tags' => ['servicepoint', 'board', 'get'],
             'risk_level' => 'safe',
             'requires_auth' => true,
             'requires_team' => true,

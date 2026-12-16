@@ -1,12 +1,12 @@
 <?php
 
-namespace Platform\Helpdesk\Livewire;
+namespace Platform\Servicepoint\Livewire;
 
 use Livewire\Component;
-use Platform\Helpdesk\Models\HelpdeskBoard;
-use Platform\Helpdesk\Models\HelpdeskTicket;
-use Platform\Helpdesk\Models\HelpdeskBoardSlot;
-use Platform\Helpdesk\Models\HelpdeskTicketGroup;
+use Platform\Servicepoint\Models\HelpdeskBoard;
+use Platform\Servicepoint\Models\HelpdeskTicket;
+use Platform\Servicepoint\Models\HelpdeskBoardSlot;
+use Platform\Servicepoint\Models\HelpdeskTicketGroup;
 use Platform\Notifications\Models\NotificationsNotice;
 use Illuminate\Support\Facades\Auth;
 
@@ -40,8 +40,8 @@ class Board extends Component
             'modelId' => $this->helpdeskBoard->id,
             'subject' => $this->helpdeskBoard->name,
             'description' => $this->helpdeskBoard->description ?? '',
-            'url' => route('helpdesk.boards.show', $this->helpdeskBoard),
-            'source' => 'helpdesk.board.view',
+            'url' => route('servicepoint.boards.show', $this->helpdeskBoard),
+            'source' => 'servicepoint.board.view',
             'recipients' => [],
             'capabilities' => [
                 'manage_channels' => true,
@@ -77,7 +77,7 @@ class Board extends Component
         $backlog->isBacklog = true;
         $backlog->tasks = $this->helpdeskBoard->tickets()
             ->with($eagerLoad)
-            ->whereNull('helpdesk_board_slot_id')
+            ->whereNull('servicepoint_board_slot_id')
             ->where('is_done', false)
             ->orderBy('created_at', 'desc')
             ->get();
@@ -116,8 +116,8 @@ class Board extends Component
     public function createTicket($slotId = null)
     {
         $ticket = new HelpdeskTicket();
-        $ticket->helpdesk_board_id = $this->helpdeskBoard->id;
-        $ticket->helpdesk_board_slot_id = $slotId;
+        $ticket->servicepoint_board_id = $this->helpdeskBoard->id;
+        $ticket->servicepoint_board_slot_id = $slotId;
         $ticket->user_id = Auth::id();
         $ticket->team_id = $this->helpdeskBoard->team_id;
         $ticket->title = 'Neues Ticket';
@@ -136,7 +136,7 @@ class Board extends Component
     public function createBoardSlot()
     {
         $slot = new HelpdeskBoardSlot();
-        $slot->helpdesk_board_id = $this->helpdeskBoard->id;
+        $slot->servicepoint_board_id = $this->helpdeskBoard->id;
         $slot->name = 'Neue Spalte';
         $slot->order = $this->helpdeskBoard->slots()->count();
         $slot->save();
@@ -171,7 +171,7 @@ class Board extends Component
                 // Update Ticket - nur Position ändern, NICHT den Erledigt-Status
                 // is_done und done_at werden bewusst nicht geändert, da Sortierung
                 // nur slot und order beeinflussen soll (siehe Ticket #119)
-                $ticket->helpdesk_board_slot_id = $newSlotId;
+                $ticket->servicepoint_board_slot_id = $newSlotId;
                 $ticket->slot_order = $item['order'];
                 $ticket->order = $item['order'];
                 $ticket->save();
@@ -218,15 +218,15 @@ class Board extends Component
         if (class_exists(NotificationsNotice::class)) {
             $unreadCount = NotificationsNotice::unread()
                 ->where('user_id', Auth::id())
-                ->where('notice_type', 'helpdesk_ticket')
+                ->where('notice_type', 'servicepoint_ticket')
                 ->where('noticable_type', (new HelpdeskTicket)->getMorphClass())
                 ->whereIn('noticable_id', $this->helpdeskBoard->tickets()->pluck('id'))
                 ->count();
         }
 
-        return view('helpdesk::livewire.board', [
+        return view('servicepoint::livewire.board', [
             'unreadCount' => $unreadCount,
-            'latestSnapshot' => \Platform\Helpdesk\Models\HelpdeskBoardSnapshot::where('helpdesk_board_id', $this->helpdeskBoard->id)
+            'latestSnapshot' => \Platform\Servicepoint\Models\HelpdeskBoardSnapshot::where('servicepoint_board_id', $this->helpdeskBoard->id)
                 ->orderByDesc('taken_on')
                 ->first(),
         ])->layout('platform::layouts.app');

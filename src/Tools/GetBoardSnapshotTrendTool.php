@@ -1,6 +1,6 @@
 <?php
 
-namespace Platform\Helpdesk\Tools;
+namespace Platform\Servicepoint\Tools;
 
 use Carbon\Carbon;
 use Illuminate\Auth\Access\AuthorizationException;
@@ -9,14 +9,14 @@ use Platform\Core\Contracts\ToolContext;
 use Platform\Core\Contracts\ToolContract;
 use Platform\Core\Contracts\ToolMetadataContract;
 use Platform\Core\Contracts\ToolResult;
-use Platform\Helpdesk\Models\HelpdeskBoard;
-use Platform\Helpdesk\Models\HelpdeskBoardSnapshot;
+use Platform\Servicepoint\Models\HelpdeskBoard;
+use Platform\Servicepoint\Models\HelpdeskBoardSnapshot;
 
 class GetBoardSnapshotTrendTool implements ToolContract, ToolMetadataContract
 {
     public function getName(): string
     {
-        return 'helpdesk.board_snapshots.trend';
+        return 'servicepoint.board_snapshots.trend';
     }
 
     public function getDescription(): string
@@ -67,7 +67,7 @@ class GetBoardSnapshotTrendTool implements ToolContract, ToolMetadataContract
                 $from = $to->copy()->subDays($days - 1);
             }
 
-            $snapshots = HelpdeskBoardSnapshot::where('helpdesk_board_id', $board->id)
+            $snapshots = HelpdeskBoardSnapshot::where('servicepoint_board_id', $board->id)
                 ->whereBetween('taken_on', [$from->toDateString(), $to->toDateString()])
                 ->orderBy('taken_on')
                 ->get();
@@ -106,7 +106,7 @@ class GetBoardSnapshotTrendTool implements ToolContract, ToolMetadataContract
     {
         return [
             'category' => 'query',
-            'tags' => ['helpdesk', 'board', 'snapshot', 'trend', 'timeseries'],
+            'tags' => ['servicepoint', 'board', 'snapshot', 'trend', 'timeseries'],
             'read_only' => true,
             'requires_auth' => true,
             'requires_team' => false,

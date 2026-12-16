@@ -1,10 +1,10 @@
 <?php
 
-namespace Platform\Helpdesk\Observers;
+namespace Platform\Servicepoint\Observers;
 
 use Illuminate\Support\Facades\Auth;
 use Platform\Core\Models\User;
-use Platform\Helpdesk\Models\HelpdeskTicket;
+use Platform\Servicepoint\Models\HelpdeskTicket;
 use Platform\Notifications\NotificationDispatcher;
 
 class HelpdeskTicketObserver
@@ -31,7 +31,7 @@ class HelpdeskTicketObserver
         }
 
         app(NotificationDispatcher::class)->dispatch(
-            'helpdesk.ticket.created',
+            'servicepoint.ticket.created',
             [
                 'title'          => 'Neues Ticket',
                 'message'        => "Neues Ticket: \"{$ticket->title}\"",
@@ -56,7 +56,7 @@ class HelpdeskTicketObserver
 
                 if ($recipient) {
                     app(NotificationDispatcher::class)->dispatch(
-                        'helpdesk.ticket.assigned',
+                        'servicepoint.ticket.assigned',
                         [
                             'title'          => 'Ticket zugewiesen',
                             'message'        => "Dir wurde das Ticket \"{$ticket->title}\" zugewiesen.",
@@ -78,9 +78,9 @@ class HelpdeskTicketObserver
     private function ticketUrl(HelpdeskTicket $ticket): string
     {
         try {
-            return route('helpdesk.tickets.show', $ticket->id);
+            return route('servicepoint.tickets.show', $ticket->id);
         } catch (\Throwable) {
-            return rtrim(config('app.url'), '/') . '/helpdesk/tickets/' . $ticket->id;
+            return rtrim(config('app.url'), '/') . '/servicepoint/tickets/' . $ticket->id;
         }
     }
 }

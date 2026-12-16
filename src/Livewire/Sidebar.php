@@ -1,11 +1,11 @@
 <?php
 
-namespace Platform\Helpdesk\Livewire;
+namespace Platform\Servicepoint\Livewire;
 
 use Livewire\Component;
 use Illuminate\Support\Facades\Auth;
-use Platform\Helpdesk\Models\HelpdeskBoard;
-use Platform\Helpdesk\Models\HelpdeskBoardSlot;
+use Platform\Servicepoint\Models\HelpdeskBoard;
+use Platform\Servicepoint\Models\HelpdeskBoardSlot;
 use Platform\Organization\Services\EntityDimensionBridge;
 use Platform\Organization\Models\OrganizationEntity;
 use Livewire\Attributes\On;
@@ -29,7 +29,7 @@ class Sidebar extends Component
         $this->showAllBoards = !$this->showAllBoards;
     }
 
-    #[On('create-helpdesk-board')]
+    #[On('create-servicepoint-board')]
     public function createHelpdeskBoard()
     {
         $user = Auth::user();
@@ -47,13 +47,13 @@ class Sidebar extends Component
         $defaultSlots = ['Offen', 'In Bearbeitung', 'Wartend', 'Gelöst'];
         foreach ($defaultSlots as $index => $name) {
             HelpdeskBoardSlot::create([
-                'helpdesk_board_id' => $board->id,
+                'servicepoint_board_id' => $board->id,
                 'name' => $name,
                 'order' => $index + 1,
             ]);
         }
 
-        return redirect()->route('helpdesk.boards.show', ['helpdeskBoard' => $board->id]);
+        return redirect()->route('servicepoint.boards.show', ['helpdeskBoard' => $board->id]);
     }
 
     public function render()
@@ -62,7 +62,7 @@ class Sidebar extends Component
         $teamId = $user?->currentTeam->id ?? null;
 
         if (!$user || !$teamId) {
-            return view('helpdesk::livewire.sidebar', [
+            return view('servicepoint::livewire.sidebar', [
                 'entityTypeGroups' => collect(),
                 'unlinkedBoards' => collect(),
                 'hasMoreBoards' => false,
@@ -98,7 +98,7 @@ class Sidebar extends Component
         $entityBoardMap = [];
         $linkedBoardIds = [];
 
-        $contextMorphTypes = ['helpdesk_board', HelpdeskBoard::class];
+        $contextMorphTypes = ['servicepoint_board', HelpdeskBoard::class];
         $entityLinks = EntityDimensionBridge::linksForLinkables($contextMorphTypes, $boardIds);
 
         foreach ($entityLinks as $link) {
@@ -255,7 +255,7 @@ class Sidebar extends Component
             return !in_array($board->id, $linkedBoardIds);
         })->values();
 
-        return view('helpdesk::livewire.sidebar', [
+        return view('servicepoint::livewire.sidebar', [
             'entityTypeGroups' => $entityTypeGroups,
             'unlinkedBoards' => $unlinkedBoards,
             'hasMoreBoards' => $hasMoreBoards,

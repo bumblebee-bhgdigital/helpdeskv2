@@ -5,7 +5,7 @@
 
     <x-slot name="actionbar">
         <x-ui-page-actionbar :breadcrumbs="[
-            ['label' => 'Helpdesk', 'href' => route('helpdesk.dashboard'), 'icon' => 'lifebuoy'],
+            ['label' => 'Helpdesk', 'href' => route('servicepoint.dashboard'), 'icon' => 'lifebuoy'],
             ['label' => 'Meine Tickets'],
         ]">
             <button type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-[#049b5c] text-white text-[13px] font-medium hover:bg-[#038a52] transition-colors" wire:click="createTicket(null)">
@@ -91,7 +91,7 @@
                         <div class="text-[11px] font-medium text-gray-400 uppercase tracking-wide mb-3">Erledigte Tickets ({{ $completedTickets->count() }})</div>
                         <div class="space-y-1 max-h-60 overflow-y-auto">
                             @foreach($completedTickets->take(10) as $ticket)
-                                <a href="{{ route('helpdesk.tickets.show', $ticket) }}" class="block p-2 rounded-lg text-[13px] border border-gray-200 bg-gray-50 hover:bg-emerald-50/50 transition" wire:navigate>
+                                <a href="{{ route('servicepoint.tickets.show', $ticket) }}" class="block p-2 rounded-lg text-[13px] border border-gray-200 bg-gray-50 hover:bg-emerald-50/50 transition" wire:navigate>
                                     <div class="flex items-center gap-2">
                                         <x-heroicon-o-check-circle class="w-4 h-4 text-green-500"/>
                                         <span class="truncate">{{ $ticket->title }}</span>
@@ -133,7 +133,7 @@
                     </button>
                 </x-slot>
                 @foreach(($inbox->tasks ?? []) as $ticket)
-                    @include('helpdesk::livewire.ticket-preview-card', ['ticket' => $ticket])
+                    @include('servicepoint::livewire.ticket-preview-card', ['ticket' => $ticket])
                 @endforeach
             </x-ui-kanban-column>
         @endif
@@ -157,7 +157,7 @@
                     </button>
                 </x-slot>
                 @foreach(($column->tasks ?? []) as $ticket)
-                    @include('helpdesk::livewire.ticket-preview-card', ['ticket' => $ticket])
+                    @include('servicepoint::livewire.ticket-preview-card', ['ticket' => $ticket])
                 @endforeach
             </x-ui-kanban-column>
         @endforeach
@@ -167,13 +167,13 @@
         @if($done)
             <x-ui-kanban-column :title="($done->label ?? 'Erledigt')" :sortable-id="null" :scrollable="true" :muted="true">
                 @foreach(($done->tasks ?? []) as $ticket)
-                    @include('helpdesk::livewire.ticket-preview-card', ['ticket' => $ticket])
+                    @include('servicepoint::livewire.ticket-preview-card', ['ticket' => $ticket])
                 @endforeach
             </x-ui-kanban-column>
         @endif
 
     </x-ui-kanban-container>
 
-    <livewire:helpdesk.ticket-group-settings-modal/>
+    <livewire:servicepoint.ticket-group-settings-modal/>
 
 </x-ui-page>

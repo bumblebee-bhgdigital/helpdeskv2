@@ -1,6 +1,6 @@
 <?php
 
-namespace Platform\Helpdesk\Tools;
+namespace Platform\Servicepoint\Tools;
 
 use Illuminate\Support\Facades\DB;
 use Platform\Core\Contracts\ToolContract;
@@ -12,18 +12,18 @@ use Platform\Core\Contracts\ToolResult;
  * Bulk Update: mehrere Tickets in einem Call aktualisieren.
  *
  * Sinn: reduziert Toolcalls/Iterationen (LLM kann 10+ Updates in einem Schritt erledigen).
- * REST-Idee: PUT /helpdesk/tickets/bulk
+ * REST-Idee: PUT /servicepoint/tickets/bulk
  */
 class BulkUpdateTicketsTool implements ToolContract, ToolMetadataContract
 {
     public function getName(): string
     {
-        return 'helpdesk.tickets.bulk.PUT';
+        return 'servicepoint.tickets.bulk.PUT';
     }
 
     public function getDescription(): string
     {
-        return 'PUT /helpdesk/tickets/bulk - Aktualisiert mehrere Tickets in einem Request. Nützlich für Batch-Operationen (z.B. mehrere Tickets abschließen/verschieben/Priorität setzen) ohne viele Toolcalls. team_id ist pro Item optional – wenn nicht gesetzt, wird das aktuelle Team aus dem Kontext verwendet. BACKLOG: slot_id auf null setzen = Ticket in den Backlog verschieben.';
+        return 'PUT /servicepoint/tickets/bulk - Aktualisiert mehrere Tickets in einem Request. Nützlich für Batch-Operationen (z.B. mehrere Tickets abschließen/verschieben/Priorität setzen) ohne viele Toolcalls. team_id ist pro Item optional – wenn nicht gesetzt, wird das aktuelle Team aus dem Kontext verwendet. BACKLOG: slot_id auf null setzen = Ticket in den Backlog verschieben.';
     }
 
     public function getSchema(): array
@@ -37,7 +37,7 @@ class BulkUpdateTicketsTool implements ToolContract, ToolMetadataContract
                 ],
                 'updates' => [
                     'type' => 'array',
-                    'description' => 'Liste von Updates. Jedes Element entspricht den Parametern von helpdesk.tickets.PUT.',
+                    'description' => 'Liste von Updates. Jedes Element entspricht den Parametern von servicepoint.tickets.PUT.',
                     'items' => [
                         'type' => 'object',
                         'properties' => [
@@ -197,7 +197,7 @@ class BulkUpdateTicketsTool implements ToolContract, ToolMetadataContract
     {
         return [
             'category' => 'bulk',
-            'tags' => ['helpdesk', 'tickets', 'bulk', 'batch', 'update'],
+            'tags' => ['servicepoint', 'tickets', 'bulk', 'batch', 'update'],
             'read_only' => false,
             'requires_auth' => true,
             'requires_team' => true,

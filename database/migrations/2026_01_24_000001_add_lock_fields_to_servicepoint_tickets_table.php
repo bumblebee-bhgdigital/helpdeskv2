@@ -11,12 +11,12 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::table('helpdesk_tickets', function (Blueprint $table) {
+        Schema::table('servicepoint_tickets', function (Blueprint $table) {
             $table->boolean('is_locked')->default(false);
             $table->timestamp('locked_at')->nullable();
             $table->foreignId('locked_by_user_id')->nullable()->constrained('users')->nullOnDelete();
 
-            $table->index(['is_locked'], 'helpdesk_tickets_is_locked_idx');
+            $table->index(['is_locked'], 'servicepoint_tickets_is_locked_idx');
         });
     }
 
@@ -25,8 +25,8 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::table('helpdesk_tickets', function (Blueprint $table) {
-            $table->dropIndex('helpdesk_tickets_is_locked_idx');
+        Schema::table('servicepoint_tickets', function (Blueprint $table) {
+            $table->dropIndex('servicepoint_tickets_is_locked_idx');
             $table->dropForeign(['locked_by_user_id']);
             $table->dropColumn(['is_locked', 'locked_at', 'locked_by_user_id']);
         });

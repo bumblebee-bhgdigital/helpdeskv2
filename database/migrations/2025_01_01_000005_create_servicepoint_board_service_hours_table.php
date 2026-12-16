@@ -8,10 +8,10 @@ return new class extends Migration
 {
     public function up(): void
     {
-        Schema::create('helpdesk_board_service_hours', function (Blueprint $table) {
+        Schema::create('servicepoint_board_service_hours', function (Blueprint $table) {
             $table->id();
             $table->uuid('uuid')->unique();
-            $table->foreignId('helpdesk_board_id')->constrained('helpdesk_boards')->cascadeOnDelete();
+            $table->foreignId('servicepoint_board_id')->constrained('servicepoint_boards')->cascadeOnDelete();
             $table->string('name'); // z.B. "Mo-Fr 9-17 Uhr", "24/7 Support"
             $table->text('description')->nullable();
             $table->boolean('is_active')->default(true);
@@ -27,6 +27,6 @@ return new class extends Migration
 
     public function down(): void
     {
-        Schema::dropIfExists('helpdesk_board_service_hours');
+        Schema::dropIfExists('servicepoint_board_service_hours');
     }
 };

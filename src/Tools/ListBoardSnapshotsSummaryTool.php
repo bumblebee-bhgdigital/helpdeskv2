@@ -1,13 +1,13 @@
 <?php
 
-namespace Platform\Helpdesk\Tools;
+namespace Platform\Servicepoint\Tools;
 
 use Illuminate\Support\Facades\DB;
 use Platform\Core\Contracts\ToolContext;
 use Platform\Core\Contracts\ToolContract;
 use Platform\Core\Contracts\ToolMetadataContract;
 use Platform\Core\Contracts\ToolResult;
-use Platform\Helpdesk\Models\HelpdeskBoardSnapshot;
+use Platform\Servicepoint\Models\HelpdeskBoardSnapshot;
 
 /**
  * Aggregat-Sicht: juengste Snapshots aller Helpdesk-Boards im Team.
@@ -18,7 +18,7 @@ class ListBoardSnapshotsSummaryTool implements ToolContract, ToolMetadataContrac
 {
     public function getName(): string
     {
-        return 'helpdesk.board_snapshots.summary';
+        return 'servicepoint.board_snapshots.summary';
     }
 
     public function getDescription(): string
@@ -51,11 +51,11 @@ class ListBoardSnapshotsSummaryTool implements ToolContract, ToolMetadataContrac
 
             $topN = max(1, min(20, (int) ($arguments['top_n'] ?? 5)));
 
-            $latestIds = DB::table('helpdesk_board_snapshots as a')
+            $latestIds = DB::table('servicepoint_board_snapshots as a')
                 ->where('a.team_id', $teamId)
                 ->whereRaw('a.taken_on = (
-                    SELECT MAX(b.taken_on) FROM helpdesk_board_snapshots b
-                    WHERE b.helpdesk_board_id = a.helpdesk_board_id
+                    SELECT MAX(b.taken_on) FROM servicepoint_board_snapshots b
+                    WHERE b.servicepoint_board_id = a.servicepoint_board_id
                 )')
                 ->pluck('a.id');
 
@@ -145,7 +145,7 @@ class ListBoardSnapshotsSummaryTool implements ToolContract, ToolMetadataContrac
     private function compact(HelpdeskBoardSnapshot $s): array
     {
         return [
-            'board_id' => $s->helpdesk_board_id,
+            'board_id' => $s->servicepoint_board_id,
             'board_name' => $s->board?->name,
             'health_score' => $s->health_score,
             'health_color' => $s->health_color,
@@ -166,7 +166,7 @@ class ListBoardSnapshotsSummaryTool implements ToolContract, ToolMetadataContrac
     {
         return [
             'category' => 'query',
-            'tags' => ['helpdesk', 'board', 'snapshot', 'summary', 'aggregate'],
+            'tags' => ['servicepoint', 'board', 'snapshot', 'summary', 'aggregate'],
             'read_only' => true,
             'requires_auth' => true,
             'requires_team' => false,

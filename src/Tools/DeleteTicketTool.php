@@ -1,6 +1,6 @@
 <?php
 
-namespace Platform\Helpdesk\Tools;
+namespace Platform\Servicepoint\Tools;
 
 use Illuminate\Support\Facades\Gate;
 use Platform\Core\Contracts\ToolContract;
@@ -8,8 +8,8 @@ use Platform\Core\Contracts\ToolContext;
 use Platform\Core\Contracts\ToolMetadataContract;
 use Platform\Core\Contracts\ToolResult;
 use Platform\Core\Tools\Concerns\HasStandardizedWriteOperations;
-use Platform\Helpdesk\Models\HelpdeskTicket;
-use Platform\Helpdesk\Tools\Concerns\ResolvesHelpdeskTeam;
+use Platform\Servicepoint\Models\HelpdeskTicket;
+use Platform\Servicepoint\Tools\Concerns\ResolvesHelpdeskTeam;
 
 class DeleteTicketTool implements ToolContract, ToolMetadataContract
 {
@@ -18,12 +18,12 @@ class DeleteTicketTool implements ToolContract, ToolMetadataContract
 
     public function getName(): string
     {
-        return 'helpdesk.tickets.DELETE';
+        return 'servicepoint.tickets.DELETE';
     }
 
     public function getDescription(): string
     {
-        return 'DELETE /helpdesk/tickets/{id} - Löscht ein Ticket. Parameter: ticket_id (required), confirm=true (required).';
+        return 'DELETE /servicepoint/tickets/{id} - Löscht ein Ticket. Parameter: ticket_id (required), confirm=true (required).';
     }
 
     public function getSchema(): array
@@ -96,7 +96,7 @@ class DeleteTicketTool implements ToolContract, ToolMetadataContract
         return [
             'read_only' => false,
             'category' => 'action',
-            'tags' => ['helpdesk', 'tickets', 'delete'],
+            'tags' => ['servicepoint', 'tickets', 'delete'],
             'risk_level' => 'write',
             'requires_auth' => true,
             'requires_team' => true,

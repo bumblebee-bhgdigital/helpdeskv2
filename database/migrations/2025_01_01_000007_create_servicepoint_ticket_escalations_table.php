@@ -8,11 +8,11 @@ return new class extends Migration
 {
     public function up(): void
     {
-        Schema::create('helpdesk_ticket_escalations', function (Blueprint $table) {
+        Schema::create('servicepoint_ticket_escalations', function (Blueprint $table) {
             $table->id();
             
-            $table->foreignId('helpdesk_ticket_id')
-                  ->constrained('helpdesk_tickets')
+            $table->foreignId('servicepoint_ticket_id')
+                  ->constrained('servicepoint_tickets')
                   ->cascadeOnDelete();
             
             $table->enum('escalation_level', ['warning', 'escalated', 'critical', 'urgent']);
@@ -40,6 +40,6 @@ return new class extends Migration
 
     public function down(): void
     {
-        Schema::dropIfExists('helpdesk_ticket_escalations');
+        Schema::dropIfExists('servicepoint_ticket_escalations');
     }
 };

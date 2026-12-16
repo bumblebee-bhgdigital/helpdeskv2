@@ -1,6 +1,6 @@
 <?php
 
-namespace Platform\Helpdesk\Models;
+namespace Platform\Servicepoint\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -22,7 +22,7 @@ class HelpdeskBoardErrorSettings extends Model
     ];
 
     protected $fillable = [
-        'helpdesk_board_id',
+        'servicepoint_board_id',
         'team_id',
         'enabled',
         'capture_console_errors',
@@ -57,7 +57,7 @@ class HelpdeskBoardErrorSettings extends Model
 
     public function errorOccurrences(): HasMany
     {
-        return $this->hasMany(HelpdeskErrorOccurrence::class, 'helpdesk_board_id', 'helpdesk_board_id');
+        return $this->hasMany(HelpdeskErrorOccurrence::class, 'servicepoint_board_id', 'servicepoint_board_id');
     }
 
     /**
@@ -66,7 +66,7 @@ class HelpdeskBoardErrorSettings extends Model
     public static function getOrCreateForBoard(HelpdeskBoard $board): self
     {
         return static::firstOrCreate(
-            ['helpdesk_board_id' => $board->id],
+            ['servicepoint_board_id' => $board->id],
             [
                 'team_id' => $board->team_id,
                 'enabled' => false,

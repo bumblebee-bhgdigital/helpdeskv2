@@ -1,6 +1,6 @@
 <?php
 
-namespace Platform\Helpdesk\Models;
+namespace Platform\Servicepoint\Models;
 
 use Platform\Core\Contracts\HasDisplayName;
 use Platform\Core\Contracts\AgendaRenderable;
@@ -51,22 +51,22 @@ class HelpdeskBoard extends Model implements HasDisplayName, AgendaRenderable, H
 
     public function tickets(): HasMany
     {
-        return $this->hasMany(HelpdeskTicket::class, 'helpdesk_board_id');
+        return $this->hasMany(HelpdeskTicket::class, 'servicepoint_board_id');
     }
 
     public function slots(): HasMany
     {
-        return $this->hasMany(HelpdeskBoardSlot::class, 'helpdesk_board_id');
+        return $this->hasMany(HelpdeskBoardSlot::class, 'servicepoint_board_id');
     }
 
     public function serviceHours(): HasMany
     {
-        return $this->hasMany(HelpdeskBoardServiceHours::class, 'helpdesk_board_id');
+        return $this->hasMany(HelpdeskBoardServiceHours::class, 'servicepoint_board_id');
     }
 
     public function sla(): BelongsTo
     {
-        return $this->belongsTo(HelpdeskBoardSla::class, 'helpdesk_board_sla_id');
+        return $this->belongsTo(HelpdeskBoardSla::class, 'servicepoint_board_sla_id');
     }
 
 
@@ -83,12 +83,12 @@ class HelpdeskBoard extends Model implements HasDisplayName, AgendaRenderable, H
 
     public function errorSettings(): \Illuminate\Database\Eloquent\Relations\HasOne
     {
-        return $this->hasOne(HelpdeskBoardErrorSettings::class, 'helpdesk_board_id');
+        return $this->hasOne(HelpdeskBoardErrorSettings::class, 'servicepoint_board_id');
     }
 
     public function errorOccurrences(): HasMany
     {
-        return $this->hasMany(HelpdeskErrorOccurrence::class, 'helpdesk_board_id');
+        return $this->hasMany(HelpdeskErrorOccurrence::class, 'servicepoint_board_id');
     }
 
     /**
@@ -112,7 +112,7 @@ class HelpdeskBoard extends Model implements HasDisplayName, AgendaRenderable, H
             'color' => null,
             'status' => null,
             'status_color' => null,
-            'url' => route('helpdesk.boards.show', $this),
+            'url' => route('servicepoint.boards.show', $this),
             'meta' => [],
         ];
     }

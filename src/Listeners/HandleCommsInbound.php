@@ -1,14 +1,14 @@
 <?php
 
-namespace Platform\Helpdesk\Listeners;
+namespace Platform\Servicepoint\Listeners;
 
 use Illuminate\Support\Facades\Log;
 use Platform\Crm\Events\CommsInboundReceived;
 use Platform\Crm\Models\CommsChannelContext;
 use Platform\Crm\Models\CommsEmailInboundMail;
-use Platform\Helpdesk\Models\HelpdeskBoard;
-use Platform\Helpdesk\Models\HelpdeskTicket;
-use Platform\Helpdesk\Enums\TicketPriority;
+use Platform\Servicepoint\Models\HelpdeskBoard;
+use Platform\Servicepoint\Models\HelpdeskTicket;
+use Platform\Servicepoint\Enums\TicketPriority;
 use Platform\Notifications\Models\NotificationsNotice;
 
 class HandleCommsInbound
@@ -36,7 +36,7 @@ class HandleCommsInbound
                 $ticket = HelpdeskTicket::create([
                     'title' => $event->mail->subject ?: 'Inbound E-Mail',
                     'notes' => $event->mail->text_body ? mb_substr($event->mail->text_body, 0, 5000) : null,
-                    'helpdesk_board_id' => $board->id,
+                    'servicepoint_board_id' => $board->id,
                     'team_id' => $board->team_id,
                     'user_id' => $board->user_id,
                     'priority' => TicketPriority::Normal,
@@ -45,7 +45,7 @@ class HandleCommsInbound
                 // Notify the responsible user (board owner) about the new ticket
                 $this->notifyNewTicket($ticket, $board, $event->mail->from);
 
-                $event->thread->addContext($ticket->getMorphClass(), $ticket->id, 'helpdesk_inbound');
+                $event->thread->addContext($ticket->getMorphClass(), $ticket->id, 'servicepoint_inbound');
 
                 // Stamp ticket marker [#ID] on thread + inbound mail subject immediately,
                 // so that the conversation is tagged from the very first inbound message
@@ -144,7 +144,7 @@ class HandleCommsInbound
             }
 
             NotificationsNotice::create([
-                'notice_type' => 'helpdesk_ticket',
+                'notice_type' => 'servicepoint_ticket',
                 'title' => 'Neues Helpdesk Ticket',
                 'message' => $message,
                 'user_id' => $userId,
@@ -191,7 +191,7 @@ class HandleCommsInbound
 
                 $ticket->addFileReference($contextFileId, [
                     'title' => $fileRef['title'] ?? 'Anhang',
-                    'source' => 'helpdesk_inbound_mail',
+                    'source' => 'servicepoint_inbound_mail',
                     'inbound_mail_id' => $mail->id,
                     'thread_id' => $thread->id,
                 ]);

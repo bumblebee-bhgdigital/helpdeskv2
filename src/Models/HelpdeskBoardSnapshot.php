@@ -1,6 +1,6 @@
 <?php
 
-namespace Platform\Helpdesk\Models;
+namespace Platform\Servicepoint\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -12,10 +12,10 @@ class HelpdeskBoardSnapshot extends Model
 {
     use HasHealthSnapshotData;
 
-    protected $table = 'helpdesk_board_snapshots';
+    protected $table = 'servicepoint_board_snapshots';
 
     protected $fillable = [
-        'helpdesk_board_id',
+        'servicepoint_board_id',
         // Tickets
         'tickets_total', 'tickets_open', 'tickets_done',
         'tickets_overdue', 'tickets_with_due_date',
@@ -48,7 +48,7 @@ class HelpdeskBoardSnapshot extends Model
 
     public function board(): BelongsTo
     {
-        return $this->belongsTo(HelpdeskBoard::class, 'helpdesk_board_id');
+        return $this->belongsTo(HelpdeskBoard::class, 'servicepoint_board_id');
     }
 
     public function team(): BelongsTo

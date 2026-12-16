@@ -5,7 +5,7 @@
 
     <x-slot name="actionbar">
         <x-ui-page-actionbar :breadcrumbs="[
-            ['label' => 'Helpdesk', 'href' => route('helpdesk.dashboard'), 'icon' => 'lifebuoy'],
+            ['label' => 'Helpdesk', 'href' => route('servicepoint.dashboard'), 'icon' => 'lifebuoy'],
             ['label' => $helpdeskBoard->name],
         ]">
             <x-slot name="left">
@@ -27,7 +27,7 @@
                             'backlog' => 'Backlog', 'sla' => 'SLA', 'escalation' => 'Eskalation', 'workload' => 'Workload', default => null,
                         };
                     @endphp
-                    <a href="{{ route('helpdesk.boards.health', $helpdeskBoard) }}"
+                    <a href="{{ route('servicepoint.boards.health', $helpdeskBoard) }}"
                        wire:navigate
                        title="Snapshot {{ optional($latestSnapshot->taken_on)->format('d.m.Y') }} · Health {{ $hs ?? '–' }} ({{ $hc }}) · Confidence {{ $latestSnapshot->confidence_score }}%"
                        class="group inline-flex items-stretch h-9 rounded-lg border {{ $t['border'] }} {{ $t['bg'] }} {{ $t['hover'] }} text-[12px] {{ $t['fg'] }} font-medium overflow-hidden shadow-sm transition-all hover:shadow-md">
@@ -44,7 +44,7 @@
                         </span>
                     </a>
                 @else
-                    <a href="{{ route('helpdesk.boards.health', $helpdeskBoard) }}"
+                    <a href="{{ route('servicepoint.boards.health', $helpdeskBoard) }}"
                        wire:navigate
                        title="Noch kein Snapshot vorhanden"
                        class="inline-flex items-center gap-1.5 px-3 h-9 rounded-lg border border-dashed border-gray-300 bg-white hover:bg-gray-50 text-[12px] text-gray-500 hover:text-gray-700 transition-colors">
@@ -139,7 +139,7 @@
                         <h4 class="text-[13px] font-medium text-gray-900 mb-3">Erledigte Tickets ({{ $completedTickets->count() }})</h4>
                         <div class="space-y-1 max-h-60 overflow-y-auto">
                             @foreach($completedTickets->take(10) as $ticket)
-                                <a href="{{ route('helpdesk.tickets.show', $ticket) }}" class="block p-2 rounded-lg text-[13px] border border-gray-200 bg-gray-50 hover:bg-emerald-50/50 transition" wire:navigate>
+                                <a href="{{ route('servicepoint.tickets.show', $ticket) }}" class="block p-2 rounded-lg text-[13px] border border-gray-200 bg-gray-50 hover:bg-emerald-50/50 transition" wire:navigate>
                                     <div class="flex items-center gap-2">
                                         <x-heroicon-o-check-circle class="w-4 h-4 text-green-500"/>
                                         <span class="truncate">{{ $ticket->title }}</span>
@@ -199,7 +199,7 @@
                 </x-slot>
 
                 @foreach($column->tasks as $ticket)
-                    @include('helpdesk::livewire.ticket-preview-card', ['ticket' => $ticket])
+                    @include('servicepoint::livewire.ticket-preview-card', ['ticket' => $ticket])
                 @endforeach
             </x-ui-kanban-column>
         @endforeach
@@ -210,14 +210,14 @@
             @if($doneGroup)
                 <x-ui-kanban-column :title="($doneGroup->label ?? 'Erledigt')" :sortable-id="null" :scrollable="true" :muted="true">
                     @foreach($doneGroup->tasks as $ticket)
-                        @include('helpdesk::livewire.ticket-preview-card', ['ticket' => $ticket])
+                        @include('servicepoint::livewire.ticket-preview-card', ['ticket' => $ticket])
                     @endforeach
                 </x-ui-kanban-column>
             @endif
         @endif
     </x-ui-kanban-container>
 
-    <livewire:helpdesk.board-settings-modal wire:key="helpdesk-board-settings-modal"/>
-    <livewire:helpdesk.board-slot-settings-modal wire:key="helpdesk-board-slot-settings-modal"/>
+    <livewire:servicepoint.board-settings-modal wire:key="servicepoint-board-settings-modal"/>
+    <livewire:servicepoint.board-slot-settings-modal wire:key="servicepoint-board-slot-settings-modal"/>
 
 </x-ui-page>

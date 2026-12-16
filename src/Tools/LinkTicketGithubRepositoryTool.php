@@ -1,6 +1,6 @@
 <?php
 
-namespace Platform\Helpdesk\Tools;
+namespace Platform\Servicepoint\Tools;
 
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Support\Facades\Gate;
@@ -9,8 +9,8 @@ use Platform\Core\Contracts\ToolContext;
 use Platform\Core\Contracts\ToolResult;
 use Platform\Core\Contracts\ToolMetadataContract;
 use Platform\Core\Tools\Concerns\HasStandardizedWriteOperations;
-use Platform\Helpdesk\Models\HelpdeskTicket;
-use Platform\Helpdesk\Tools\Concerns\ResolvesHelpdeskTeam;
+use Platform\Servicepoint\Models\HelpdeskTicket;
+use Platform\Servicepoint\Tools\Concerns\ResolvesHelpdeskTeam;
 use Platform\Integrations\Models\IntegrationsGithubRepository;
 use Platform\Integrations\Services\IntegrationAccountLinkService;
 
@@ -24,12 +24,12 @@ class LinkTicketGithubRepositoryTool implements ToolContract, ToolMetadataContra
 
     public function getName(): string
     {
-        return 'helpdesk.ticket_github_repositories.POST';
+        return 'servicepoint.ticket_github_repositories.POST';
     }
 
     public function getDescription(): string
     {
-        return 'POST /helpdesk/tickets/{ticket_id}/github_repositories - Verknüpft ein GitHub Repository mit einem Ticket. Parameter: ticket_id (required, integer) - Ticket-ID. github_repository_id (required, integer) - GitHub Repository-ID. Nutze "helpdesk.tickets.GET" um Tickets zu finden und "helpdesk.github_repositories.GET" um Repositories zu finden.';
+        return 'POST /servicepoint/tickets/{ticket_id}/github_repositories - Verknüpft ein GitHub Repository mit einem Ticket. Parameter: ticket_id (required, integer) - Ticket-ID. github_repository_id (required, integer) - GitHub Repository-ID. Nutze "servicepoint.tickets.GET" um Tickets zu finden und "servicepoint.github_repositories.GET" um Repositories zu finden.';
     }
 
     public function getSchema(): array
@@ -38,11 +38,11 @@ class LinkTicketGithubRepositoryTool implements ToolContract, ToolMetadataContra
             'properties' => [
                 'ticket_id' => [
                     'type' => 'integer',
-                    'description' => 'ID des Tickets (ERFORDERLICH). Nutze "helpdesk.tickets.GET" um Tickets zu finden.'
+                    'description' => 'ID des Tickets (ERFORDERLICH). Nutze "servicepoint.tickets.GET" um Tickets zu finden.'
                 ],
                 'github_repository_id' => [
                     'type' => 'integer',
-                    'description' => 'ID des GitHub Repositories (ERFORDERLICH). Nutze "helpdesk.github_repositories.GET" um Repositories zu finden.'
+                    'description' => 'ID des GitHub Repositories (ERFORDERLICH). Nutze "servicepoint.github_repositories.GET" um Repositories zu finden.'
                 ],
             ],
             'required' => ['ticket_id', 'github_repository_id'],
@@ -119,7 +119,7 @@ class LinkTicketGithubRepositoryTool implements ToolContract, ToolMetadataContra
         return [
             'read_only' => false,
             'category' => 'action',
-            'tags' => ['helpdesk', 'tickets', 'github', 'repository', 'link'],
+            'tags' => ['servicepoint', 'tickets', 'github', 'repository', 'link'],
             'risk_level' => 'write',
             'requires_auth' => true,
             'requires_team' => true,

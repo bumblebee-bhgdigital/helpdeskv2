@@ -1,11 +1,11 @@
 <?php
 
-namespace Platform\Helpdesk\Models;
+namespace Platform\Servicepoint\Models;
 
-use Platform\Helpdesk\Enums\TicketPriority;
-use Platform\Helpdesk\Enums\TicketStoryPoints;
-use Platform\Helpdesk\Enums\TicketEscalationLevel;
-use Platform\Helpdesk\Models\HelpdeskBoardSla;
+use Platform\Servicepoint\Enums\TicketPriority;
+use Platform\Servicepoint\Enums\TicketStoryPoints;
+use Platform\Servicepoint\Enums\TicketEscalationLevel;
+use Platform\Servicepoint\Models\HelpdeskBoardSla;
 use Platform\Core\Contracts\HasDisplayName;
 use Platform\Core\Contracts\AgendaRenderable;
 use Platform\Integrations\Contracts\SocialMediaAccountLinkableInterface;
@@ -43,9 +43,9 @@ class HelpdeskTicket extends Model implements HasDisplayName, SocialMediaAccount
         'is_done',
         'order',
         'slot_order',
-        'helpdesk_board_id',
-        'helpdesk_board_slot_id',
-        'helpdesk_ticket_group_id',
+        'servicepoint_board_id',
+        'servicepoint_board_slot_id',
+        'servicepoint_ticket_group_id',
         'escalation_level',
         'escalated_at',
         'escalation_count',
@@ -154,17 +154,17 @@ class HelpdeskTicket extends Model implements HasDisplayName, SocialMediaAccount
 
     public function helpdeskBoard()
     {
-        return $this->belongsTo(HelpdeskBoard::class, 'helpdesk_board_id');
+        return $this->belongsTo(HelpdeskBoard::class, 'servicepoint_board_id');
     }
 
     public function helpdeskBoardSlot()
     {
-        return $this->belongsTo(HelpdeskBoardSlot::class, 'helpdesk_board_slot_id');
+        return $this->belongsTo(HelpdeskBoardSlot::class, 'servicepoint_board_slot_id');
     }
 
     public function helpdeskTicketGroup()
     {
-        return $this->belongsTo(HelpdeskTicketGroup::class, 'helpdesk_ticket_group_id');
+        return $this->belongsTo(HelpdeskTicketGroup::class, 'servicepoint_ticket_group_id');
     }
 
     public function userInCharge()
@@ -214,7 +214,7 @@ class HelpdeskTicket extends Model implements HasDisplayName, SocialMediaAccount
 
     public function escalations()
     {
-        return $this->hasMany(HelpdeskTicketEscalation::class, 'helpdesk_ticket_id');
+        return $this->hasMany(HelpdeskTicketEscalation::class, 'servicepoint_ticket_id');
     }
 
     public function currentEscalation()
@@ -288,7 +288,7 @@ class HelpdeskTicket extends Model implements HasDisplayName, SocialMediaAccount
             'color' => null,
             'status' => $this->is_done ? 'Erledigt' : 'Offen',
             'status_color' => $this->is_done ? 'green' : 'orange',
-            'url' => route('helpdesk.tickets.show', $this),
+            'url' => route('servicepoint.tickets.show', $this),
             'meta' => [
                 'priority' => $this->priority?->value,
                 'escalation_level' => $this->escalation_level?->value,

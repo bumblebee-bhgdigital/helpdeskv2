@@ -6,7 +6,7 @@ use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Schema;
 
 /**
- * Bereinigt stale deleted_at-Werte auf helpdesk_boards.
+ * Bereinigt stale deleted_at-Werte auf servicepoint_boards.
  *
  * Hintergrund: Die Tabelle wurde mit $table->softDeletes() angelegt, das Modell
  * HelpdeskBoard nutzte aber lange KEIN SoftDeletes-Trait. Dadurch hat die App
@@ -24,17 +24,17 @@ return new class extends Migration
 {
     public function up(): void
     {
-        if (! Schema::hasTable('helpdesk_boards') || ! Schema::hasColumn('helpdesk_boards', 'deleted_at')) {
+        if (! Schema::hasTable('servicepoint_boards') || ! Schema::hasColumn('servicepoint_boards', 'deleted_at')) {
             return;
         }
 
         // DB::table umgeht den (jetzt aktiven) SoftDeletes-Scope bewusst.
-        $affected = DB::table('helpdesk_boards')
+        $affected = DB::table('servicepoint_boards')
             ->whereNotNull('deleted_at')
             ->update(['deleted_at' => null]);
 
         if ($affected > 0) {
-            Log::info('[migration] Stale deleted_at auf helpdesk_boards bereinigt', [
+            Log::info('[migration] Stale deleted_at auf servicepoint_boards bereinigt', [
                 'boards_reactivated' => $affected,
             ]);
         }

@@ -1,9 +1,9 @@
 <?php
 
-namespace Platform\Helpdesk\Livewire\Sla;
+namespace Platform\Servicepoint\Livewire\Sla;
 
 use Livewire\Component;
-use Platform\Helpdesk\Models\HelpdeskBoardSla;
+use Platform\Servicepoint\Models\HelpdeskBoardSla;
 use Illuminate\Support\Facades\Auth;
 
 class Show extends Component
@@ -43,7 +43,7 @@ class Show extends Component
     public function deleteSla()
     {
         $this->sla->delete();
-        return redirect()->route('helpdesk.slas.index');
+        return redirect()->route('servicepoint.slas.index');
     }
 
     public function render()
@@ -52,16 +52,16 @@ class Show extends Component
         $boardsUsingThisSla = $this->sla->helpdeskBoards()->with('team')->get();
         
         // Tickets die dieses SLA verwenden (über Boards)
-        $ticketsUsingThisSla = \Platform\Helpdesk\Models\HelpdeskTicket::query()
+        $ticketsUsingThisSla = \Platform\Servicepoint\Models\HelpdeskTicket::query()
             ->whereHas('helpdeskBoard', function ($query) {
-                $query->where('helpdesk_board_sla_id', $this->sla->id);
+                $query->where('servicepoint_board_sla_id', $this->sla->id);
             })
             ->with(['helpdeskBoard', 'userInCharge'])
             ->orderBy('created_at', 'desc')
             ->limit(10)
             ->get();
 
-        return view('helpdesk::livewire.sla.show', [
+        return view('servicepoint::livewire.sla.show', [
             'boardsUsingThisSla' => $boardsUsingThisSla,
             'ticketsUsingThisSla' => $ticketsUsingThisSla,
         ])->layout('platform::layouts.app');

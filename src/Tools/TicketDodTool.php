@@ -1,6 +1,6 @@
 <?php
 
-namespace Platform\Helpdesk\Tools;
+namespace Platform\Servicepoint\Tools;
 
 use Illuminate\Support\Facades\Gate;
 use Platform\Core\Contracts\ToolContract;
@@ -8,8 +8,8 @@ use Platform\Core\Contracts\ToolContext;
 use Platform\Core\Contracts\ToolMetadataContract;
 use Platform\Core\Contracts\ToolResult;
 use Platform\Core\Tools\Concerns\HasStandardizedWriteOperations;
-use Platform\Helpdesk\Models\HelpdeskTicket;
-use Platform\Helpdesk\Tools\Concerns\ResolvesHelpdeskTeam;
+use Platform\Servicepoint\Models\HelpdeskTicket;
+use Platform\Servicepoint\Tools\Concerns\ResolvesHelpdeskTeam;
 
 class TicketDodTool implements ToolContract, ToolMetadataContract
 {
@@ -18,7 +18,7 @@ class TicketDodTool implements ToolContract, ToolMetadataContract
 
     public function getName(): string
     {
-        return 'helpdesk.ticket.dod';
+        return 'servicepoint.ticket.dod';
     }
 
     public function getDescription(): string
@@ -477,7 +477,7 @@ class TicketDodTool implements ToolContract, ToolMetadataContract
         return [
             'read_only' => false,
             'category' => 'action',
-            'tags' => ['helpdesk', 'ticket', 'dod', 'definition-of-done'],
+            'tags' => ['servicepoint', 'ticket', 'dod', 'definition-of-done'],
             'risk_level' => 'write',
             'requires_auth' => true,
             'requires_team' => true,

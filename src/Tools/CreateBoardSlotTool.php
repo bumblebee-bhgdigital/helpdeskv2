@@ -1,6 +1,6 @@
 <?php
 
-namespace Platform\Helpdesk\Tools;
+namespace Platform\Servicepoint\Tools;
 
 use Illuminate\Support\Facades\Gate;
 use Platform\Core\Contracts\ToolContract;
@@ -8,9 +8,9 @@ use Platform\Core\Contracts\ToolContext;
 use Platform\Core\Contracts\ToolMetadataContract;
 use Platform\Core\Contracts\ToolResult;
 use Platform\Core\Tools\Concerns\HasStandardizedWriteOperations;
-use Platform\Helpdesk\Models\HelpdeskBoard;
-use Platform\Helpdesk\Models\HelpdeskBoardSlot;
-use Platform\Helpdesk\Tools\Concerns\ResolvesHelpdeskTeam;
+use Platform\Servicepoint\Models\HelpdeskBoard;
+use Platform\Servicepoint\Models\HelpdeskBoardSlot;
+use Platform\Servicepoint\Tools\Concerns\ResolvesHelpdeskTeam;
 
 class CreateBoardSlotTool implements ToolContract, ToolMetadataContract
 {
@@ -19,12 +19,12 @@ class CreateBoardSlotTool implements ToolContract, ToolMetadataContract
 
     public function getName(): string
     {
-        return 'helpdesk.board_slots.POST';
+        return 'servicepoint.board_slots.POST';
     }
 
     public function getDescription(): string
     {
-        return 'POST /helpdesk/board_slots - Erstellt einen Slot in einem Board. Parameter: board_id (required), name (required), description (optional), order (optional).';
+        return 'POST /servicepoint/board_slots - Erstellt einen Slot in einem Board. Parameter: board_id (required), name (required), description (optional), order (optional).';
     }
 
     public function getSchema(): array
@@ -37,7 +37,7 @@ class CreateBoardSlotTool implements ToolContract, ToolMetadataContract
                 ],
                 'board_id' => [
                     'type' => 'integer',
-                    'description' => 'ID des Boards (ERFORDERLICH). Nutze "helpdesk.boards.GET".',
+                    'description' => 'ID des Boards (ERFORDERLICH). Nutze "servicepoint.boards.GET".',
                 ],
                 'name' => [
                     'type' => 'string',
@@ -91,7 +91,7 @@ class CreateBoardSlotTool implements ToolContract, ToolMetadataContract
             }
 
             $slot = HelpdeskBoardSlot::create([
-                'helpdesk_board_id' => $board->id,
+                'servicepoint_board_id' => $board->id,
                 'name' => $name,
                 'description' => $arguments['description'] ?? null,
                 'order' => (int)$order,
@@ -103,7 +103,7 @@ class CreateBoardSlotTool implements ToolContract, ToolMetadataContract
                 'name' => $slot->name,
                 'description' => $slot->description,
                 'order' => (int)$slot->order,
-                'helpdesk_board_id' => $slot->helpdesk_board_id,
+                'servicepoint_board_id' => $slot->servicepoint_board_id,
                 'board_name' => $board->name,
                 'message' => 'Slot erfolgreich erstellt.',
             ]);
@@ -119,7 +119,7 @@ class CreateBoardSlotTool implements ToolContract, ToolMetadataContract
         return [
             'read_only' => false,
             'category' => 'action',
-            'tags' => ['helpdesk', 'board_slots', 'create'],
+            'tags' => ['servicepoint', 'board_slots', 'create'],
             'risk_level' => 'write',
             'requires_auth' => true,
             'requires_team' => true,

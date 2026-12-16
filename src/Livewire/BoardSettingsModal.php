@@ -1,12 +1,12 @@
 <?php
 
-namespace Platform\Helpdesk\Livewire;
+namespace Platform\Servicepoint\Livewire;
 
 use Livewire\Component;
-use Platform\Helpdesk\Models\HelpdeskBoard;
-use Platform\Helpdesk\Models\HelpdeskBoardServiceHours;
-use Platform\Helpdesk\Models\HelpdeskBoardSla;
-use Platform\Helpdesk\Models\HelpdeskBoardErrorSettings;
+use Platform\Servicepoint\Models\HelpdeskBoard;
+use Platform\Servicepoint\Models\HelpdeskBoardServiceHours;
+use Platform\Servicepoint\Models\HelpdeskBoardSla;
+use Platform\Servicepoint\Models\HelpdeskBoardErrorSettings;
 use Platform\Crm\Models\CommsChannel;
 use Platform\Crm\Models\CommsChannelContext;
 use Illuminate\Support\Facades\Auth;
@@ -45,7 +45,7 @@ class BoardSettingsModal extends Component
         return [
             'board.name' => 'required|string|max:255',
             'board.description' => 'nullable|string',
-            'board.helpdesk_board_sla_id' => 'nullable|exists:helpdesk_board_slas,id',
+            'board.servicepoint_board_sla_id' => 'nullable|exists:servicepoint_board_slas,id',
             'newServiceZeit.name' => 'required|string|max:255',
             'newServiceZeit.description' => 'nullable|string',
             'newServiceZeit.auto_message_inside' => 'nullable|string',
@@ -64,7 +64,7 @@ class BoardSettingsModal extends Component
     public function mount()
     {
         $this->modalShow = false;
-        $this->newServiceZeit['service_hours'] = \Platform\Helpdesk\Models\HelpdeskBoardServiceHours::getDefaultServiceHours();
+        $this->newServiceZeit['service_hours'] = \Platform\Servicepoint\Models\HelpdeskBoardServiceHours::getDefaultServiceHours();
     }
 
     #[On('open-modal-board-settings')]
@@ -222,7 +222,7 @@ class BoardSettingsModal extends Component
     public function addServiceHours()
     {
         $serviceHours = new HelpdeskBoardServiceHours();
-        $serviceHours->helpdesk_board_id = $this->board->id;
+        $serviceHours->servicepoint_board_id = $this->board->id;
         $serviceHours->name = $this->newServiceZeit['name'];
         $serviceHours->description = $this->newServiceZeit['description'];
         $serviceHours->is_active = $this->newServiceZeit['is_active'];
@@ -241,7 +241,7 @@ class BoardSettingsModal extends Component
     public function deleteServiceHours($serviceHoursId)
     {
         $serviceHours = HelpdeskBoardServiceHours::find($serviceHoursId);
-        if ($serviceHours && $serviceHours->helpdesk_board_id == $this->board->id) {
+        if ($serviceHours && $serviceHours->servicepoint_board_id == $this->board->id) {
             $serviceHours->delete();
             $this->serviceHours = $this->board->serviceHours()->orderBy('order')->get();
         }
@@ -262,6 +262,6 @@ class BoardSettingsModal extends Component
 
     public function render()
     {
-        return view('helpdesk::livewire.board-settings-modal');
+        return view('servicepoint::livewire.board-settings-modal');
     }
 }

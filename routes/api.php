@@ -1,9 +1,9 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
-use Platform\Helpdesk\Http\Controllers\Api\TicketDatawarehouseController;
-use Platform\Helpdesk\Http\Controllers\Api\BoardDatawarehouseController;
-use Platform\Helpdesk\Http\Controllers\Api\GithubRepositoryTicketController;
+use Platform\Servicepoint\Http\Controllers\Api\TicketDatawarehouseController;
+use Platform\Servicepoint\Http\Controllers\Api\BoardDatawarehouseController;
+use Platform\Servicepoint\Http\Controllers\Api\GithubRepositoryTicketController;
 
 /**
  * Helpdesk API Routes

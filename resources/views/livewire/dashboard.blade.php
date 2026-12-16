@@ -208,7 +208,7 @@
                                     </p>
                                 </div>
                             </div>
-                            <a href="{{ route('helpdesk.boards.show', $board['id']) }}"
+                            <a href="{{ route('servicepoint.boards.show', $board['id']) }}"
                                class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md border border-[#049b5c] text-[#049b5c] bg-emerald-50 hover:bg-emerald-100 transition-colors text-[13px] font-medium"
                                wire:navigate>
                                 @svg('heroicon-o-arrow-right', 'w-4 h-4')

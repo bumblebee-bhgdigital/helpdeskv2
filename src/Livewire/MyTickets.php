@@ -1,11 +1,11 @@
 <?php
 
-namespace Platform\Helpdesk\Livewire;
+namespace Platform\Servicepoint\Livewire;
 
 use Livewire\Component;
 use Illuminate\Support\Facades\Auth;
-use Platform\Helpdesk\Models\HelpdeskTicket;
-use Platform\Helpdesk\Models\HelpdeskTicketGroup;
+use Platform\Servicepoint\Models\HelpdeskTicket;
+use Platform\Servicepoint\Models\HelpdeskTicketGroup;
 use Platform\Notifications\Models\NotificationsNotice;
 use Livewire\Attributes\On;
 
@@ -46,16 +46,16 @@ class MyTickets extends Component
 
         $inboxTickets = HelpdeskTicket::query()
             ->with($eagerLoad)
-            ->whereNull('helpdesk_ticket_group_id')
+            ->whereNull('servicepoint_ticket_group_id')
             ->where('is_done', false)
             ->where(function ($q) use ($userId) {
                 $q->where(function ($q) use ($userId) {
-                    $q->whereNull('helpdesk_board_id')
+                    $q->whereNull('servicepoint_board_id')
                       ->where('user_id', $userId); // persönliches Ticket
                 })->orWhere(function ($q) use ($userId) {
-                    $q->whereNotNull('helpdesk_board_id')
+                    $q->whereNotNull('servicepoint_board_id')
                       ->where('user_in_charge_id', $userId)
-                      ->whereNotNull('helpdesk_board_slot_id'); // zuständiges Board-Ticket im Slot
+                      ->whereNotNull('servicepoint_board_slot_id'); // zuständiges Board-Ticket im Slot
                 });
             })
             ->orderBy('created_at', 'desc')
@@ -76,12 +76,12 @@ class MyTickets extends Component
               ->where('is_done', false)
               ->where(function ($q) use ($userId) {
                   $q->where(function ($q) use ($userId) {
-                      $q->whereNull('helpdesk_board_id')
+                      $q->whereNull('servicepoint_board_id')
                         ->where('user_id', $userId);
                   })->orWhere(function ($q) use ($userId) {
-                      $q->whereNotNull('helpdesk_board_id')
+                      $q->whereNotNull('servicepoint_board_id')
                         ->where('user_in_charge_id', $userId)
-                        ->whereNotNull('helpdesk_board_slot_id');
+                        ->whereNotNull('servicepoint_board_slot_id');
                   });
               })
               ->orderBy('created_at', 'desc');
@@ -104,12 +104,12 @@ class MyTickets extends Component
             ->where('is_done', true)
             ->where(function ($q) use ($userId) {
                 $q->where(function ($q) use ($userId) {
-                    $q->whereNull('helpdesk_board_id')
+                    $q->whereNull('servicepoint_board_id')
                       ->where('user_id', $userId);
                 })->orWhere(function ($q) use ($userId) {
-                    $q->whereNotNull('helpdesk_board_id')
+                    $q->whereNotNull('servicepoint_board_id')
                       ->where('user_in_charge_id', $userId)
-                      ->whereNotNull('helpdesk_board_slot_id');
+                      ->whereNotNull('servicepoint_board_slot_id');
                 });
             })
             ->orderByDesc('done_at')
@@ -128,7 +128,7 @@ class MyTickets extends Component
         if (class_exists(NotificationsNotice::class)) {
             $unreadCount = NotificationsNotice::unread()
                 ->where('user_id', $userId)
-                ->where('notice_type', 'helpdesk_ticket')
+                ->where('notice_type', 'servicepoint_ticket')
                 ->count();
         }
 
@@ -141,12 +141,12 @@ class MyTickets extends Component
             ->whereDate('created_at', '>=', $startOfMonth)
             ->where(function ($q) use ($userId) {
                 $q->where(function ($q) use ($userId) {
-                    $q->whereNull('helpdesk_board_id')
+                    $q->whereNull('servicepoint_board_id')
                       ->where('user_id', $userId);
                 })->orWhere(function ($q) use ($userId) {
-                    $q->whereNotNull('helpdesk_board_id')
+                    $q->whereNotNull('servicepoint_board_id')
                       ->where('user_in_charge_id', $userId)
-                      ->whereNotNull('helpdesk_board_slot_id');
+                      ->whereNotNull('servicepoint_board_slot_id');
                 });
             })
             ->get()
@@ -157,12 +157,12 @@ class MyTickets extends Component
             ->whereDate('done_at', '>=', $startOfMonth)
             ->where(function ($q) use ($userId) {
                 $q->where(function ($q) use ($userId) {
-                    $q->whereNull('helpdesk_board_id')
+                    $q->whereNull('servicepoint_board_id')
                       ->where('user_id', $userId);
                 })->orWhere(function ($q) use ($userId) {
-                    $q->whereNotNull('helpdesk_board_id')
+                    $q->whereNotNull('servicepoint_board_id')
                       ->where('user_in_charge_id', $userId)
-                      ->whereNotNull('helpdesk_board_slot_id');
+                      ->whereNotNull('servicepoint_board_slot_id');
                 });
             })
             ->get()
@@ -170,7 +170,7 @@ class MyTickets extends Component
 
         $monthlyPerformanceScore = $createdPoints > 0 ? round($donePoints / $createdPoints, 2) : null;
 
-        return view('helpdesk::livewire.my-tickets', [
+        return view('servicepoint::livewire.my-tickets', [
             'groups' => $groups,
             'unreadCount' => $unreadCount,
             'monthlyPerformanceScore' => $monthlyPerformanceScore,
@@ -204,8 +204,8 @@ class MyTickets extends Component
         $newTicket = HelpdeskTicket::create([
             'user_id' => Auth::id(),
             'user_in_charge_id' => $user->id,
-            'helpdesk_board_id' => null,
-            'helpdesk_ticket_group_id' => $ticketGroupId,
+            'servicepoint_board_id' => null,
+            'servicepoint_ticket_group_id' => $ticketGroupId,
             'title' => 'Neues Ticket',
             'notes' => null,
             'dod' => null,
@@ -255,7 +255,7 @@ class MyTickets extends Component
                 }
 
                 $ticket->order = $item['order'];
-                $ticket->helpdesk_ticket_group_id = $ticketGroupId;
+                $ticket->servicepoint_ticket_group_id = $ticketGroupId;
                 $ticket->save();
             }
         }

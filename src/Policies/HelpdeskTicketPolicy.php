@@ -1,9 +1,9 @@
 <?php
 
-namespace Platform\Helpdesk\Policies;
+namespace Platform\Servicepoint\Policies;
 
 use Platform\Core\Models\User;
-use Platform\Helpdesk\Models\HelpdeskTicket;
+use Platform\Servicepoint\Models\HelpdeskTicket;
 
 class HelpdeskTicketPolicy
 {

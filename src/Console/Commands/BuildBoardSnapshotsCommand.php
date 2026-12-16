@@ -1,15 +1,15 @@
 <?php
 
-namespace Platform\Helpdesk\Console\Commands;
+namespace Platform\Servicepoint\Console\Commands;
 
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Log;
-use Platform\Helpdesk\Models\HelpdeskBoard;
-use Platform\Helpdesk\Services\HelpdeskBoardSnapshotService;
+use Platform\Servicepoint\Models\HelpdeskBoard;
+use Platform\Servicepoint\Services\HelpdeskBoardSnapshotService;
 
 class BuildBoardSnapshotsCommand extends Command
 {
-    protected $signature = 'helpdesk:build-board-snapshots
+    protected $signature = 'servicepoint:build-board-snapshots
                             {--board= : Optional einzelne Board-ID}
                             {--team= : Optional auf ein Team beschraenken}
                             {--trigger=cron : Snapshot-Trigger-Label (cron|manual|backfill)}';
@@ -62,7 +62,7 @@ class BuildBoardSnapshotsCommand extends Command
                     mb_substr((string) ($board->name ?? '—'), 0, 60),
                     $e->getMessage(),
                 ));
-                Log::error('[helpdesk:build-board-snapshots] Snapshot fehlgeschlagen', [
+                Log::error('[servicepoint:build-board-snapshots] Snapshot fehlgeschlagen', [
                     'board_id' => $board->id,
                     'exception' => $e->getMessage(),
                     'trace' => $e->getTraceAsString(),

@@ -17,7 +17,7 @@
 
     <x-slot name="actionbar">
         <x-ui-page-actionbar :breadcrumbs="[
-            ['label' => 'Helpdesk', 'href' => route('helpdesk.dashboard'), 'icon' => 'home'],
+            ['label' => 'Helpdesk', 'href' => route('servicepoint.dashboard'), 'icon' => 'home'],
             ['label' => 'Health-Index'],
         ]" />
     </x-slot>
@@ -178,7 +178,7 @@
                                 @foreach($topGainers as $s)
                                     @php $t = $tone($s->health_color); @endphp
                                     <li>
-                                        <a href="{{ route('helpdesk.boards.health', $s->helpdesk_board_id) }}" wire:navigate
+                                        <a href="{{ route('servicepoint.boards.health', $s->servicepoint_board_id) }}" wire:navigate
                                            class="flex items-center gap-2 px-2 py-1.5 rounded hover:bg-[var(--ui-muted-5)] transition-colors group">
                                             <span class="w-2 h-2 rounded-full {{ $t['dot'] }} flex-shrink-0"></span>
                                             <span class="flex-1 min-w-0 text-[12px] text-[var(--ui-secondary)] truncate group-hover:text-emerald-700">{{ $s->board?->name }}</span>
@@ -200,7 +200,7 @@
                                 @foreach($topLosers as $s)
                                     @php $t = $tone($s->health_color); @endphp
                                     <li>
-                                        <a href="{{ route('helpdesk.boards.health', $s->helpdesk_board_id) }}" wire:navigate
+                                        <a href="{{ route('servicepoint.boards.health', $s->servicepoint_board_id) }}" wire:navigate
                                            class="flex items-center gap-2 px-2 py-1.5 rounded hover:bg-[var(--ui-muted-5)] transition-colors group">
                                             <span class="w-2 h-2 rounded-full {{ $t['dot'] }} flex-shrink-0"></span>
                                             <span class="flex-1 min-w-0 text-[12px] text-[var(--ui-secondary)] truncate group-hover:text-emerald-700">{{ $s->board?->name }}</span>
@@ -233,7 +233,7 @@
                             $deltaColor = $delta === null ? 'text-zinc-400' : ($delta > 0 ? 'text-emerald-600' : 'text-rose-600');
                         @endphp
                         <li>
-                            <a href="{{ route('helpdesk.boards.health', $s->helpdesk_board_id) }}"
+                            <a href="{{ route('servicepoint.boards.health', $s->servicepoint_board_id) }}"
                                wire:navigate
                                class="group flex items-stretch rounded-xl border border-[var(--ui-border)] bg-white hover:border-emerald-600/60 hover:shadow-md transition-all overflow-hidden">
 

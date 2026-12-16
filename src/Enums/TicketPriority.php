@@ -1,6 +1,6 @@
 <?php
 
-namespace Platform\Helpdesk\Enums;
+namespace Platform\Servicepoint\Enums;
 
 enum TicketPriority: string
 {

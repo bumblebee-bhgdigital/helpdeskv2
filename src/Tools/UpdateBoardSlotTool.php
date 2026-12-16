@@ -1,6 +1,6 @@
 <?php
 
-namespace Platform\Helpdesk\Tools;
+namespace Platform\Servicepoint\Tools;
 
 use Illuminate\Support\Facades\Gate;
 use Platform\Core\Contracts\ToolContract;
@@ -8,8 +8,8 @@ use Platform\Core\Contracts\ToolContext;
 use Platform\Core\Contracts\ToolMetadataContract;
 use Platform\Core\Contracts\ToolResult;
 use Platform\Core\Tools\Concerns\HasStandardizedWriteOperations;
-use Platform\Helpdesk\Models\HelpdeskBoardSlot;
-use Platform\Helpdesk\Tools\Concerns\ResolvesHelpdeskTeam;
+use Platform\Servicepoint\Models\HelpdeskBoardSlot;
+use Platform\Servicepoint\Tools\Concerns\ResolvesHelpdeskTeam;
 
 class UpdateBoardSlotTool implements ToolContract, ToolMetadataContract
 {
@@ -18,12 +18,12 @@ class UpdateBoardSlotTool implements ToolContract, ToolMetadataContract
 
     public function getName(): string
     {
-        return 'helpdesk.board_slots.PUT';
+        return 'servicepoint.board_slots.PUT';
     }
 
     public function getDescription(): string
     {
-        return 'PUT /helpdesk/board_slots/{id} - Aktualisiert einen Slot. Parameter: slot_id (required), name/description/order (optional).';
+        return 'PUT /servicepoint/board_slots/{id} - Aktualisiert einen Slot. Parameter: slot_id (required), name/description/order (optional).';
     }
 
     public function getSchema(): array
@@ -36,7 +36,7 @@ class UpdateBoardSlotTool implements ToolContract, ToolMetadataContract
                 ],
                 'slot_id' => [
                     'type' => 'integer',
-                    'description' => 'ID des Slots (ERFORDERLICH). Nutze "helpdesk.board_slots.GET".',
+                    'description' => 'ID des Slots (ERFORDERLICH). Nutze "servicepoint.board_slots.GET".',
                 ],
                 'name' => [
                     'type' => 'string',
@@ -105,7 +105,7 @@ class UpdateBoardSlotTool implements ToolContract, ToolMetadataContract
                 'name' => $slot->name,
                 'description' => $slot->description,
                 'order' => (int)$slot->order,
-                'helpdesk_board_id' => $slot->helpdesk_board_id,
+                'servicepoint_board_id' => $slot->servicepoint_board_id,
                 'board_name' => $board->name,
                 'message' => 'Slot aktualisiert.',
             ]);
@@ -121,7 +121,7 @@ class UpdateBoardSlotTool implements ToolContract, ToolMetadataContract
         return [
             'read_only' => false,
             'category' => 'action',
-            'tags' => ['helpdesk', 'board_slots', 'update'],
+            'tags' => ['servicepoint', 'board_slots', 'update'],
             'risk_level' => 'write',
             'requires_auth' => true,
             'requires_team' => true,

@@ -1,6 +1,6 @@
 <?php
 
-namespace Platform\Helpdesk\Tools;
+namespace Platform\Servicepoint\Tools;
 
 use Platform\Core\Contracts\ToolContract;
 use Platform\Core\Contracts\ToolContext;
@@ -11,12 +11,12 @@ class HelpdeskOverviewTool implements ToolContract, ToolMetadataContract
 {
     public function getName(): string
     {
-        return 'helpdesk.overview.GET';
+        return 'servicepoint.overview.GET';
     }
 
     public function getDescription(): string
     {
-        return 'GET /helpdesk/overview - Zeigt Übersicht über Helpdesk-Konzepte (Boards/Slots/Groups/Tickets) und die wichtigsten Beziehungen. REST-Parameter: keine.';
+        return 'GET /servicepoint/overview - Zeigt Übersicht über Helpdesk-Konzepte (Boards/Slots/Groups/Tickets) und die wichtigsten Beziehungen. REST-Parameter: keine.';
     }
 
     public function getSchema(): array
@@ -32,30 +32,30 @@ class HelpdeskOverviewTool implements ToolContract, ToolMetadataContract
     {
         try {
             return ToolResult::success([
-                'module' => 'helpdesk',
+                'module' => 'servicepoint',
                 'scope' => [
                     'team_scoped' => true,
                     'access_rule' => 'Wer Team-Mitglied ist, darf im Helpdesk arbeiten. Zusätzlich greifen Policies (Board/Ticket).',
                 ],
                 'concepts' => [
                     'boards' => [
-                        'model' => 'Platform\\Helpdesk\\Models\\HelpdeskBoard',
-                        'table' => 'helpdesk_boards',
+                        'model' => 'Platform\\Servicepoint\\Models\\HelpdeskBoard',
+                        'table' => 'servicepoint_boards',
                         'keys' => ['id', 'uuid', 'name', 'team_id', 'user_id', 'order'],
                     ],
                     'board_slots' => [
-                        'model' => 'Platform\\Helpdesk\\Models\\HelpdeskBoardSlot',
-                        'table' => 'helpdesk_board_slots',
-                        'keys' => ['id', 'uuid', 'helpdesk_board_id', 'name', 'order'],
+                        'model' => 'Platform\\Servicepoint\\Models\\HelpdeskBoardSlot',
+                        'table' => 'servicepoint_board_slots',
+                        'keys' => ['id', 'uuid', 'servicepoint_board_id', 'name', 'order'],
                     ],
                     'ticket_groups' => [
-                        'model' => 'Platform\\Helpdesk\\Models\\HelpdeskTicketGroup',
-                        'table' => 'helpdesk_ticket_groups',
+                        'model' => 'Platform\\Servicepoint\\Models\\HelpdeskTicketGroup',
+                        'table' => 'servicepoint_ticket_groups',
                         'keys' => ['id', 'uuid', 'team_id', 'user_id', 'name', 'order'],
                     ],
                     'tickets' => [
-                        'model' => 'Platform\\Helpdesk\\Models\\HelpdeskTicket',
-                        'table' => 'helpdesk_tickets',
+                        'model' => 'Platform\\Servicepoint\\Models\\HelpdeskTicket',
+                        'table' => 'servicepoint_tickets',
                         'keys' => ['id', 'uuid', 'team_id', 'user_id', 'user_in_charge_id', 'title', 'priority', 'is_done'],
                     ],
                 ],
@@ -73,35 +73,35 @@ class HelpdeskOverviewTool implements ToolContract, ToolMetadataContract
                 ],
                 'related_tools' => [
                     'boards' => [
-                        'list' => 'helpdesk.boards.GET',
-                        'get' => 'helpdesk.board.GET',
-                        'create' => 'helpdesk.boards.POST',
-                        'update' => 'helpdesk.boards.PUT',
-                        'delete' => 'helpdesk.boards.DELETE',
+                        'list' => 'servicepoint.boards.GET',
+                        'get' => 'servicepoint.board.GET',
+                        'create' => 'servicepoint.boards.POST',
+                        'update' => 'servicepoint.boards.PUT',
+                        'delete' => 'servicepoint.boards.DELETE',
                     ],
                     'board_slots' => [
-                        'list' => 'helpdesk.board_slots.GET',
-                        'get' => 'helpdesk.board_slot.GET',
-                        'create' => 'helpdesk.board_slots.POST',
-                        'update' => 'helpdesk.board_slots.PUT',
-                        'delete' => 'helpdesk.board_slots.DELETE',
+                        'list' => 'servicepoint.board_slots.GET',
+                        'get' => 'servicepoint.board_slot.GET',
+                        'create' => 'servicepoint.board_slots.POST',
+                        'update' => 'servicepoint.board_slots.PUT',
+                        'delete' => 'servicepoint.board_slots.DELETE',
                     ],
                     'ticket_groups' => [
-                        'list' => 'helpdesk.ticket_groups.GET',
-                        'get' => 'helpdesk.ticket_group.GET',
-                        'create' => 'helpdesk.ticket_groups.POST',
-                        'update' => 'helpdesk.ticket_groups.PUT',
-                        'delete' => 'helpdesk.ticket_groups.DELETE',
+                        'list' => 'servicepoint.ticket_groups.GET',
+                        'get' => 'servicepoint.ticket_group.GET',
+                        'create' => 'servicepoint.ticket_groups.POST',
+                        'update' => 'servicepoint.ticket_groups.PUT',
+                        'delete' => 'servicepoint.ticket_groups.DELETE',
                     ],
                     'tickets' => [
-                        'list' => 'helpdesk.tickets.GET',
-                        'get' => 'helpdesk.ticket.GET',
-                        'create' => 'helpdesk.tickets.POST',
-                        'update' => 'helpdesk.tickets.PUT',
-                        'delete' => 'helpdesk.tickets.DELETE',
-                        'bulk_update' => 'helpdesk.tickets.bulk.PUT',
-                        'bulk_create' => 'helpdesk.tickets.bulk.POST',
-                        'bulk_delete' => 'helpdesk.tickets.bulk.DELETE',
+                        'list' => 'servicepoint.tickets.GET',
+                        'get' => 'servicepoint.ticket.GET',
+                        'create' => 'servicepoint.tickets.POST',
+                        'update' => 'servicepoint.tickets.PUT',
+                        'delete' => 'servicepoint.tickets.DELETE',
+                        'bulk_update' => 'servicepoint.tickets.bulk.PUT',
+                        'bulk_create' => 'servicepoint.tickets.bulk.POST',
+                        'bulk_delete' => 'servicepoint.tickets.bulk.DELETE',
                     ],
                 ],
             ]);
@@ -114,7 +114,7 @@ class HelpdeskOverviewTool implements ToolContract, ToolMetadataContract
     {
         return [
             'category' => 'overview',
-            'tags' => ['overview', 'help', 'helpdesk', 'boards', 'tickets'],
+            'tags' => ['overview', 'help', 'servicepoint', 'boards', 'tickets'],
             'read_only' => true,
             'requires_auth' => true,
             'requires_team' => true,

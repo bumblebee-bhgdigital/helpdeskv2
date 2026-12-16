@@ -1,11 +1,11 @@
 <?php
 
-namespace Platform\Helpdesk\Livewire\Sla;
+namespace Platform\Servicepoint\Livewire\Sla;
 
 use Livewire\Component;
 use Livewire\WithPagination;
-use Platform\Helpdesk\Models\HelpdeskBoardSla;
-use Platform\Helpdesk\Models\HelpdeskBoard;
+use Platform\Servicepoint\Models\HelpdeskBoardSla;
+use Platform\Servicepoint\Models\HelpdeskBoard;
 use Illuminate\Support\Facades\Auth;
 
 class Index extends Component
@@ -105,7 +105,7 @@ class Index extends Component
             ->orderBy($this->sortField, $this->sortDirection)
             ->paginate(20);
 
-        return view('helpdesk::livewire.sla.index', [
+        return view('servicepoint::livewire.sla.index', [
             'slas' => $slas,
         ])->layout('platform::layouts.app');
     }

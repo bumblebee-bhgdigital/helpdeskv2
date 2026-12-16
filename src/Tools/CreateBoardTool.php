@@ -1,6 +1,6 @@
 <?php
 
-namespace Platform\Helpdesk\Tools;
+namespace Platform\Servicepoint\Tools;
 
 use Illuminate\Support\Facades\Gate;
 use Platform\Core\Contracts\ToolContract;
@@ -8,8 +8,8 @@ use Platform\Core\Contracts\ToolContext;
 use Platform\Core\Contracts\ToolMetadataContract;
 use Platform\Core\Contracts\ToolResult;
 use Platform\Core\Tools\Concerns\HasStandardizedWriteOperations;
-use Platform\Helpdesk\Models\HelpdeskBoard;
-use Platform\Helpdesk\Tools\Concerns\ResolvesHelpdeskTeam;
+use Platform\Servicepoint\Models\HelpdeskBoard;
+use Platform\Servicepoint\Tools\Concerns\ResolvesHelpdeskTeam;
 
 class CreateBoardTool implements ToolContract, ToolMetadataContract
 {
@@ -18,12 +18,12 @@ class CreateBoardTool implements ToolContract, ToolMetadataContract
 
     public function getName(): string
     {
-        return 'helpdesk.boards.POST';
+        return 'servicepoint.boards.POST';
     }
 
     public function getDescription(): string
     {
-        return 'POST /helpdesk/boards - Erstellt ein Helpdesk Board. Parameter: name (required), description (optional), team_id (optional).';
+        return 'POST /servicepoint/boards - Erstellt ein Helpdesk Board. Parameter: name (required), description (optional), team_id (optional).';
     }
 
     public function getSchema(): array
@@ -94,7 +94,7 @@ class CreateBoardTool implements ToolContract, ToolMetadataContract
         return [
             'read_only' => false,
             'category' => 'action',
-            'tags' => ['helpdesk', 'boards', 'create'],
+            'tags' => ['servicepoint', 'boards', 'create'],
             'risk_level' => 'write',
             'requires_auth' => true,
             'requires_team' => true,

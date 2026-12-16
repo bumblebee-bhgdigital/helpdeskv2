@@ -36,9 +36,9 @@
             default  => 'bg-gray-300',
         }
         : match ($ticket->priority) {
-            \Platform\Helpdesk\Enums\TicketPriority::High   => 'bg-red-500',
-            \Platform\Helpdesk\Enums\TicketPriority::Normal => 'bg-blue-500',
-            \Platform\Helpdesk\Enums\TicketPriority::Low    => 'bg-gray-300',
+            \Platform\Servicepoint\Enums\TicketPriority::High   => 'bg-red-500',
+            \Platform\Servicepoint\Enums\TicketPriority::Normal => 'bg-blue-500',
+            \Platform\Servicepoint\Enums\TicketPriority::Low    => 'bg-gray-300',
             default => 'bg-gray-200',
         };
 
@@ -66,7 +66,7 @@
 <x-ui-kanban-card
     :title="''"
     :sortable-id="$ticket->id"
-    :href="route('helpdesk.tickets.show', $ticket)"
+    :href="route('servicepoint.tickets.show', $ticket)"
 >
     <div class="relative group/card flex gap-3">
         <!-- Lösch-Icon -->

@@ -11,14 +11,15 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('helpdesk_ticket_groups', function (Blueprint $table) {
+        Schema::create('servicepoint_boards', function (Blueprint $table) {
             $table->id();
             $table->uuid('uuid')->unique();
-            $table->foreignId('user_id')->constrained('users')->cascadeOnDelete();
-            $table->foreignId('team_id')->nullable()->constrained('teams')->nullOnDelete();
             $table->string('name');
             $table->text('description')->nullable();
             $table->unsignedInteger('order')->default(0);
+            $table->foreignId('user_id')->nullable()->constrained('users')->nullOnDelete();
+            $table->foreignId('team_id')->nullable()->constrained('teams')->nullOnDelete();
+            $table->foreignId('servicepoint_board_sla_id')->nullable()->constrained('servicepoint_board_slas')->nullOnDelete();
             $table->timestamps();
             $table->softDeletes();
         });
@@ -29,6 +30,6 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::dropIfExists('helpdesk_ticket_groups');
+        Schema::dropIfExists('servicepoint_boards');
     }
 };
