@@ -19,6 +19,8 @@ use Illuminate\Support\Facades\Log;
 
 class HelpdeskBoard extends Model implements HasDisplayName, AgendaRenderable, HasChildContextRelations
 {
+    protected $table = 'servicepoint_boards';
+
     use HasExtraFields, HasOrganizationContexts, HasTimeEntries, LogsActivity, TracksLastViewed, SoftDeletes;
 
     protected int $stalenessThresholdDays = 180;

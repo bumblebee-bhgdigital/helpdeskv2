@@ -15,10 +15,10 @@ return new class extends Migration
         Schema::create('servicepoint_board_snapshot_top_tickets', function (Blueprint $table) {
             $table->id();
             $table->foreignId('snapshot_id')
-                ->constrained('servicepoint_board_snapshots', 'id', 'hbstt_snap_fk')
+                ->constrained('servicepoint_board_snapshots', 'id', 'sp_hbstt_snap_fk')
                 ->cascadeOnDelete();
             $table->foreignId('ticket_id')->nullable()
-                ->constrained('servicepoint_tickets', 'id', 'hbstt_ticket_fk')
+                ->constrained('servicepoint_tickets', 'id', 'sp_hbstt_ticket_fk')
                 ->nullOnDelete();
 
             // Denorm — bleibt erhalten auch wenn Ticket spaeter geloescht
@@ -35,7 +35,7 @@ return new class extends Migration
 
             // User in charge — denorm
             $table->foreignId('user_in_charge_id')->nullable()
-                ->constrained('users', 'id', 'hbstt_user_fk')
+                ->constrained('users', 'id', 'sp_hbstt_user_fk')
                 ->nullOnDelete();
             $table->string('user_in_charge_name', 255)->nullable();
 

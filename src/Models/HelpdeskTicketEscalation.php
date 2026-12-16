@@ -8,6 +8,8 @@ use Platform\Servicepoint\Enums\TicketEscalationLevel;
 
 class HelpdeskTicketEscalation extends Model
 {
+    protected $table = 'servicepoint_ticket_escalations';
+
     protected $fillable = [
         'servicepoint_ticket_id',
         'escalation_level',
