@@ -3,7 +3,7 @@
 namespace Platform\Servicepoint\Http\Controllers\Api;
 
 use Platform\Core\Http\Controllers\ApiController;
-use Platform\Servicepoint\Models\HelpdeskTicket;
+use Platform\Servicepoint\Models\ServicepointTicket;
 use Platform\Integrations\Models\IntegrationsGithubRepository;
 use Platform\Integrations\Models\IntegrationAccountLink;
 use Platform\Core\Services\OpenAiService;
@@ -42,7 +42,7 @@ class GithubRepositoryTicketController extends ApiController
         // Alle Tickets finden, die mit diesem Repository verknüpft sind
         $links = IntegrationAccountLink::where('account_type', 'github_repository')
             ->where('account_id', $repository->id)
-            ->where('linkable_type', HelpdeskTicket::class)
+            ->where('linkable_type', ServicepointTicket::class)
             ->get();
 
         if ($links->isEmpty()) {
@@ -64,12 +64,12 @@ class GithubRepositoryTicketController extends ApiController
         // Nächstes offenes Ticket finden
         // Offen = nicht erledigt (is_done = false), nicht gesperrt (is_locked = false)
         // WICHTIG: Nur Tickets aus Slots holen, NICHT aus Backlog/Inbox (servicepoint_board_slot_id IS NOT NULL)
-        $ticket = HelpdeskTicket::whereIn('id', $ticketIds)
+        $ticket = ServicepointTicket::whereIn('id', $ticketIds)
             ->where('is_done', false)
             ->where('is_locked', false) // Nur nicht gesperrte Tickets
             ->whereNotNull('servicepoint_board_slot_id') // Nur Tickets aus Slots, nicht aus Backlog/Inbox
             ->orderBy('created_at', 'asc') // Ältestes zuerst
-            ->with(['helpdeskBoard:id,name', 'helpdeskBoardSlot:id,name,order', 'team:id,name', 'user:id,name,email', 'userInCharge:id,name,email'])
+            ->with(['servicepointBoard:id,name', 'servicepointBoardSlot:id,name,order', 'team:id,name', 'user:id,name,email', 'userInCharge:id,name,email'])
             ->first();
 
         if (!$ticket) {
@@ -110,10 +110,10 @@ class GithubRepositoryTicketController extends ApiController
             'user_in_charge_name' => $ticket->userInCharge?->name,
             'user_in_charge_email' => $ticket->userInCharge?->email,
             'servicepoint_board_id' => $ticket->servicepoint_board_id,
-            'servicepoint_board_name' => $ticket->helpdeskBoard?->name,
+            'servicepoint_board_name' => $ticket->servicepointBoard?->name,
             'servicepoint_board_slot_id' => $ticket->servicepoint_board_slot_id,
-            'servicepoint_board_slot_name' => $ticket->helpdeskBoardSlot?->name,
-            'servicepoint_board_slot_order' => $ticket->helpdeskBoardSlot?->order,
+            'servicepoint_board_slot_name' => $ticket->servicepointBoardSlot?->name,
+            'servicepoint_board_slot_order' => $ticket->servicepointBoardSlot?->order,
             'is_done' => $ticket->is_done,
             'done_at' => $ticket->done_at?->toIso8601String(),
             'is_locked' => $ticket->is_locked,
@@ -175,9 +175,9 @@ class GithubRepositoryTicketController extends ApiController
         // Ticket finden (auch wenn es gesperrt oder als done markiert ist)
         $ticket = null;
         if ($ticketUuid) {
-            $ticket = HelpdeskTicket::withTrashed()->where('uuid', $ticketUuid)->first();
+            $ticket = ServicepointTicket::withTrashed()->where('uuid', $ticketUuid)->first();
         } elseif ($ticketId) {
-            $ticket = HelpdeskTicket::withTrashed()->find($ticketId);
+            $ticket = ServicepointTicket::withTrashed()->find($ticketId);
         } else {
             return $this->error('Parameter "ticket_id" oder "ticket_uuid" fehlt.', 400);
         }
@@ -202,7 +202,7 @@ class GithubRepositoryTicketController extends ApiController
             // Prüfe ob Ticket mit Repository verknüpft ist
             $isLinked = IntegrationAccountLink::where('account_type', 'github_repository')
                 ->where('account_id', $repository->id)
-                ->where('linkable_type', HelpdeskTicket::class)
+                ->where('linkable_type', ServicepointTicket::class)
                 ->where('linkable_id', $ticket->id)
                 ->exists();
 
@@ -277,9 +277,9 @@ class GithubRepositoryTicketController extends ApiController
         // Ticket finden (auch wenn es gesperrt ist)
         $ticket = null;
         if ($ticketUuid) {
-            $ticket = HelpdeskTicket::withTrashed()->where('uuid', $ticketUuid)->first();
+            $ticket = ServicepointTicket::withTrashed()->where('uuid', $ticketUuid)->first();
         } elseif ($ticketId) {
-            $ticket = HelpdeskTicket::withTrashed()->find($ticketId);
+            $ticket = ServicepointTicket::withTrashed()->find($ticketId);
         } else {
             return $this->error('Parameter "ticket_id" oder "ticket_uuid" fehlt.', 400);
         }
@@ -304,7 +304,7 @@ class GithubRepositoryTicketController extends ApiController
             // Prüfe ob Ticket mit Repository verknüpft ist
             $isLinked = IntegrationAccountLink::where('account_type', 'github_repository')
                 ->where('account_id', $repository->id)
-                ->where('linkable_type', HelpdeskTicket::class)
+                ->where('linkable_type', ServicepointTicket::class)
                 ->where('linkable_id', $ticket->id)
                 ->exists();
 
@@ -356,9 +356,9 @@ class GithubRepositoryTicketController extends ApiController
 
         $ticket = null;
         if ($ticketId) {
-            $ticket = HelpdeskTicket::find($ticketId);
+            $ticket = ServicepointTicket::find($ticketId);
         } elseif ($ticketUuid) {
-            $ticket = HelpdeskTicket::where('uuid', $ticketUuid)->first();
+            $ticket = ServicepointTicket::where('uuid', $ticketUuid)->first();
         }
 
         if (!$ticket) {
@@ -401,11 +401,11 @@ class GithubRepositoryTicketController extends ApiController
         // Ticket finden (auch wenn es gesperrt oder als done markiert ist)
         $ticket = null;
         if ($ticketUuid) {
-            $ticket = HelpdeskTicket::withTrashed()->where('uuid', $ticketUuid)
-                ->with(['helpdeskBoard:id,name', 'helpdeskBoardSlot:id,name,order', 'team:id,name', 'userInCharge:id,name,email', 'user:id,name,email'])
+            $ticket = ServicepointTicket::withTrashed()->where('uuid', $ticketUuid)
+                ->with(['servicepointBoard:id,name', 'servicepointBoardSlot:id,name,order', 'team:id,name', 'userInCharge:id,name,email', 'user:id,name,email'])
                 ->first();
         } elseif ($ticketId) {
-            $ticket = HelpdeskTicket::withTrashed()->with(['helpdeskBoard:id,name', 'helpdeskBoardSlot:id,name,order', 'team:id,name', 'userInCharge:id,name,email', 'user:id,name,email'])
+            $ticket = ServicepointTicket::withTrashed()->with(['servicepointBoard:id,name', 'servicepointBoardSlot:id,name,order', 'team:id,name', 'userInCharge:id,name,email', 'user:id,name,email'])
                 ->find($ticketId);
         } elseif ($repoFullName) {
             // Wenn nur repo angegeben ist: Ticket mit der niedrigsten Slot-Order für diese Repo holen
@@ -418,7 +418,7 @@ class GithubRepositoryTicketController extends ApiController
             // Alle Ticket-IDs finden, die mit diesem Repository verknüpft sind
             $links = IntegrationAccountLink::where('account_type', 'github_repository')
                 ->where('account_id', $repository->id)
-                ->where('linkable_type', HelpdeskTicket::class)
+                ->where('linkable_type', ServicepointTicket::class)
                 ->get();
 
             if ($links->isEmpty()) {
@@ -438,10 +438,10 @@ class GithubRepositoryTicketController extends ApiController
             $ticketIds = $links->pluck('linkable_id')->toArray();
 
             // Ticket mit der niedrigsten Slot-Order finden (nur aus Slots, nicht aus Backlog/Inbox)
-            $ticket = HelpdeskTicket::withTrashed()
+            $ticket = ServicepointTicket::withTrashed()
                 ->whereIn('id', $ticketIds)
                 ->whereNotNull('servicepoint_board_slot_id') // Nur Tickets aus Slots
-                ->with(['helpdeskBoard:id,name', 'helpdeskBoardSlot:id,name,order', 'team:id,name', 'userInCharge:id,name,email', 'user:id,name,email'])
+                ->with(['servicepointBoard:id,name', 'servicepointBoardSlot:id,name,order', 'team:id,name', 'userInCharge:id,name,email', 'user:id,name,email'])
                 ->join('servicepoint_board_slots', 'servicepoint_tickets.servicepoint_board_slot_id', '=', 'servicepoint_board_slots.id')
                 ->orderBy('servicepoint_board_slots.order', 'asc')
                 ->select('servicepoint_tickets.*')
@@ -449,9 +449,9 @@ class GithubRepositoryTicketController extends ApiController
 
             // Fallback: Wenn kein Ticket in Slots, dann erstes Ticket aus der Liste nehmen
             if (!$ticket) {
-                $ticket = HelpdeskTicket::withTrashed()
+                $ticket = ServicepointTicket::withTrashed()
                     ->whereIn('id', $ticketIds)
-                    ->with(['helpdeskBoard:id,name', 'helpdeskBoardSlot:id,name,order', 'team:id,name', 'userInCharge:id,name,email', 'user:id,name,email'])
+                    ->with(['servicepointBoard:id,name', 'servicepointBoardSlot:id,name,order', 'team:id,name', 'userInCharge:id,name,email', 'user:id,name,email'])
                     ->first();
             }
         } else {
@@ -478,7 +478,7 @@ class GithubRepositoryTicketController extends ApiController
             // Prüfe ob Ticket mit Repository verknüpft ist
             $isLinked = IntegrationAccountLink::where('account_type', 'github_repository')
                 ->where('account_id', $repository->id)
-                ->where('linkable_type', HelpdeskTicket::class)
+                ->where('linkable_type', ServicepointTicket::class)
                 ->where('linkable_id', $ticket->id)
                 ->exists();
 
@@ -508,10 +508,10 @@ class GithubRepositoryTicketController extends ApiController
             'user_in_charge_name' => $ticket->userInCharge?->name,
             'user_in_charge_email' => $ticket->userInCharge?->email,
             'servicepoint_board_id' => $ticket->servicepoint_board_id,
-            'servicepoint_board_name' => $ticket->helpdeskBoard?->name,
+            'servicepoint_board_name' => $ticket->servicepointBoard?->name,
             'servicepoint_board_slot_id' => $ticket->servicepoint_board_slot_id,
-            'servicepoint_board_slot_name' => $ticket->helpdeskBoardSlot?->name,
-            'servicepoint_board_slot_order' => $ticket->helpdeskBoardSlot?->order,
+            'servicepoint_board_slot_name' => $ticket->servicepointBoardSlot?->name,
+            'servicepoint_board_slot_order' => $ticket->servicepointBoardSlot?->order,
             'servicepoint_ticket_group_id' => $ticket->servicepoint_ticket_group_id,
             'is_done' => $ticket->is_done,
             'done_at' => $ticket->done_at?->toIso8601String(),
@@ -579,9 +579,9 @@ class GithubRepositoryTicketController extends ApiController
         // Ticket finden
         $ticket = null;
         if ($ticketUuid) {
-            $ticket = HelpdeskTicket::withTrashed()->where('uuid', $ticketUuid)->first();
+            $ticket = ServicepointTicket::withTrashed()->where('uuid', $ticketUuid)->first();
         } elseif ($ticketId) {
-            $ticket = HelpdeskTicket::withTrashed()->find($ticketId);
+            $ticket = ServicepointTicket::withTrashed()->find($ticketId);
         } else {
             return $this->error('Parameter "ticket_id" oder "ticket_uuid" fehlt.', 400);
         }

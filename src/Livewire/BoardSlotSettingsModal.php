@@ -3,7 +3,7 @@
 namespace Platform\Servicepoint\Livewire;
 
 use Livewire\Component;
-use Platform\Servicepoint\Models\HelpdeskBoardSlot;
+use Platform\Servicepoint\Models\ServicepointBoardSlot;
 use Illuminate\Support\Facades\Auth;
 use Livewire\Attributes\On;
 
@@ -27,7 +27,7 @@ class BoardSlotSettingsModal extends Component
     #[On('open-modal-board-slot-settings')] 
     public function openModalBoardSlotSettings($boardSlotId)
     {
-        $this->boardSlot = HelpdeskBoardSlot::findOrFail($boardSlotId);
+        $this->boardSlot = ServicepointBoardSlot::findOrFail($boardSlotId);
         $this->modalShow = true;
     }
 

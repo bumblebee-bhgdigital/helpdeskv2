@@ -3,25 +3,25 @@
 namespace Platform\Servicepoint\Livewire;
 
 use Livewire\Component;
-use Platform\Servicepoint\Models\HelpdeskBoard;
-use Platform\Servicepoint\Models\HelpdeskTicket;
-use Platform\Servicepoint\Models\HelpdeskBoardSlot;
-use Platform\Servicepoint\Models\HelpdeskTicketGroup;
+use Platform\Servicepoint\Models\ServicepointBoard;
+use Platform\Servicepoint\Models\ServicepointTicket;
+use Platform\Servicepoint\Models\ServicepointBoardSlot;
+use Platform\Servicepoint\Models\ServicepointTicketGroup;
 use Platform\Notifications\Models\NotificationsNotice;
 use Illuminate\Support\Facades\Auth;
 
 class Board extends Component
 {
-    public HelpdeskBoard $helpdeskBoard;
+    public ServicepointBoard $servicepointBoard;
     public $groups;
     public bool $showDone = false;
 
-    public function mount(HelpdeskBoard $helpdeskBoard)
+    public function mount(ServicepointBoard $servicepointBoard)
     {
-        $this->helpdeskBoard = $helpdeskBoard;
+        $this->servicepointBoard = $servicepointBoard;
 
         // Staleness-Tracking
-        $this->helpdeskBoard->recordView();
+        $this->servicepointBoard->recordView();
 
         $this->loadGroups();
     }
@@ -30,17 +30,17 @@ class Board extends Component
     {
         // Extra-Fields-Kontext setzen (für Modal-Definitionen)
         $this->dispatch('extrafields', [
-            'context_type' => get_class($this->helpdeskBoard),
-            'context_id' => $this->helpdeskBoard->id,
+            'context_type' => get_class($this->servicepointBoard),
+            'context_id' => $this->servicepointBoard->id,
         ]);
 
         // Comms-Kontext setzen - ermöglicht Kommunikation im Board-Kontext
         $this->dispatch('comms', [
-            'model' => get_class($this->helpdeskBoard),
-            'modelId' => $this->helpdeskBoard->id,
-            'subject' => $this->helpdeskBoard->name,
-            'description' => $this->helpdeskBoard->description ?? '',
-            'url' => route('servicepoint.boards.show', $this->helpdeskBoard),
+            'model' => get_class($this->servicepointBoard),
+            'modelId' => $this->servicepointBoard->id,
+            'subject' => $this->servicepointBoard->name,
+            'description' => $this->servicepointBoard->description ?? '',
+            'url' => route('servicepoint.boards.show', $this->servicepointBoard),
             'source' => 'servicepoint.board.view',
             'recipients' => [],
             'capabilities' => [
@@ -48,14 +48,14 @@ class Board extends Component
                 'threads' => true,
             ],
             'meta' => [
-                'ticket_count' => $this->helpdeskBoard->tickets()->count(),
+                'ticket_count' => $this->servicepointBoard->tickets()->count(),
             ],
         ]);
 
         // Organization-Kontext setzen - beides erlauben: Zeiten + Entity-Verknüpfung (analog zu Project)
         $this->dispatch('organization', [
-            'context_type' => get_class($this->helpdeskBoard),
-            'context_id' => $this->helpdeskBoard->id,
+            'context_type' => get_class($this->servicepointBoard),
+            'context_id' => $this->servicepointBoard->id,
             'allow_time_entry' => true,
             'allow_entities' => true,
             'allow_dimensions' => true,
@@ -67,15 +67,15 @@ class Board extends Component
     public function loadGroups()
     {
         $this->groups = collect();
-        $eagerLoad = ['userInCharge', 'team', 'helpdeskBoard'];
+        $eagerLoad = ['userInCharge', 'team', 'servicepointBoard'];
 
         // Backlog/Inbox (Tickets ohne Slot, nicht erledigt)
-        $backlog = new HelpdeskBoardSlot();
+        $backlog = new ServicepointBoardSlot();
         $backlog->id = 'backlog';
         $backlog->name = 'BACKLOG';
         $backlog->label = 'BACKLOG / Inbox';
         $backlog->isBacklog = true;
-        $backlog->tasks = $this->helpdeskBoard->tickets()
+        $backlog->tasks = $this->servicepointBoard->tickets()
             ->with($eagerLoad)
             ->whereNull('servicepoint_board_slot_id')
             ->where('is_done', false)
@@ -84,7 +84,7 @@ class Board extends Component
         $this->groups->push($backlog);
 
         // Lade alle Slots des Boards
-        $slots = $this->helpdeskBoard->slots()->orderBy('order')->get();
+        $slots = $this->servicepointBoard->slots()->orderBy('order')->get();
 
         // Erstelle Gruppen für jedes Slot
         $slots->each(function ($slot) use ($eagerLoad) {
@@ -99,12 +99,12 @@ class Board extends Component
         });
 
         // Füge eine "Erledigt" Gruppe hinzu
-        $doneGroup = new HelpdeskBoardSlot();
+        $doneGroup = new ServicepointBoardSlot();
         $doneGroup->id = 'done';
         $doneGroup->name = 'ERLEDIGT';
         $doneGroup->label = 'ERLEDIGT';
         $doneGroup->isDoneGroup = true;
-        $doneGroup->tasks = $this->helpdeskBoard->tickets()
+        $doneGroup->tasks = $this->servicepointBoard->tickets()
             ->with($eagerLoad)
             ->where('is_done', true)
             ->orderBy('done_at', 'desc')
@@ -115,11 +115,11 @@ class Board extends Component
 
     public function createTicket($slotId = null)
     {
-        $ticket = new HelpdeskTicket();
-        $ticket->servicepoint_board_id = $this->helpdeskBoard->id;
+        $ticket = new ServicepointTicket();
+        $ticket->servicepoint_board_id = $this->servicepointBoard->id;
         $ticket->servicepoint_board_slot_id = $slotId;
         $ticket->user_id = Auth::id();
-        $ticket->team_id = $this->helpdeskBoard->team_id;
+        $ticket->team_id = $this->servicepointBoard->team_id;
         $ticket->title = 'Neues Ticket';
         $ticket->priority = null;
         $ticket->story_points = null;
@@ -135,10 +135,10 @@ class Board extends Component
 
     public function createBoardSlot()
     {
-        $slot = new HelpdeskBoardSlot();
-        $slot->servicepoint_board_id = $this->helpdeskBoard->id;
+        $slot = new ServicepointBoardSlot();
+        $slot->servicepoint_board_id = $this->servicepointBoard->id;
         $slot->name = 'Neue Spalte';
-        $slot->order = $this->helpdeskBoard->slots()->count();
+        $slot->order = $this->servicepointBoard->slots()->count();
         $slot->save();
 
         $this->loadGroups();
@@ -153,7 +153,7 @@ class Board extends Component
                 : (int) $group['value'];
 
             foreach ($group['items'] as $item) {
-                $ticket = HelpdeskTicket::find($item['value']);
+                $ticket = ServicepointTicket::find($item['value']);
 
                 if (!$ticket) {
                     continue;
@@ -162,7 +162,7 @@ class Board extends Component
                 // Bestimme das neue Slot basierend auf der Gruppe
                 $newSlotId = null;
                 if ($slotId !== 'done') {
-                    $slot = $this->helpdeskBoard->slots()->find($slotId);
+                    $slot = $this->servicepointBoard->slots()->find($slotId);
                     if ($slot) {
                         $newSlotId = $slot->id;
                     }
@@ -188,7 +188,7 @@ class Board extends Component
     public function updateTicketGroupOrder($groups)
     {
         foreach ($groups as $slotGroup) {
-            $slotDb = HelpdeskBoardSlot::find($slotGroup['value']);
+            $slotDb = ServicepointBoardSlot::find($slotGroup['value']);
             if ($slotDb) {
                 $slotDb->order = $slotGroup['order'];
                 $slotDb->save();
@@ -201,7 +201,7 @@ class Board extends Component
 
     public function deleteTicket($ticketId)
     {
-        $ticket = HelpdeskTicket::findOrFail($ticketId);
+        $ticket = ServicepointTicket::findOrFail($ticketId);
         $this->authorize('delete', $ticket);
         $ticket->delete();
         $this->loadGroups();
@@ -219,14 +219,14 @@ class Board extends Component
             $unreadCount = NotificationsNotice::unread()
                 ->where('user_id', Auth::id())
                 ->where('notice_type', 'servicepoint_ticket')
-                ->where('noticable_type', (new HelpdeskTicket)->getMorphClass())
-                ->whereIn('noticable_id', $this->helpdeskBoard->tickets()->pluck('id'))
+                ->where('noticable_type', (new ServicepointTicket)->getMorphClass())
+                ->whereIn('noticable_id', $this->servicepointBoard->tickets()->pluck('id'))
                 ->count();
         }
 
         return view('servicepoint::livewire.board', [
             'unreadCount' => $unreadCount,
-            'latestSnapshot' => \Platform\Servicepoint\Models\HelpdeskBoardSnapshot::where('servicepoint_board_id', $this->helpdeskBoard->id)
+            'latestSnapshot' => \Platform\Servicepoint\Models\ServicepointBoardSnapshot::where('servicepoint_board_id', $this->servicepointBoard->id)
                 ->orderByDesc('taken_on')
                 ->first(),
         ])->layout('platform::layouts.app');

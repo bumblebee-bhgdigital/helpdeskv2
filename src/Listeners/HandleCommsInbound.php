@@ -6,8 +6,8 @@ use Illuminate\Support\Facades\Log;
 use Platform\Crm\Events\CommsInboundReceived;
 use Platform\Crm\Models\CommsChannelContext;
 use Platform\Crm\Models\CommsEmailInboundMail;
-use Platform\Servicepoint\Models\HelpdeskBoard;
-use Platform\Servicepoint\Models\HelpdeskTicket;
+use Platform\Servicepoint\Models\ServicepointBoard;
+use Platform\Servicepoint\Models\ServicepointTicket;
 use Platform\Servicepoint\Enums\TicketPriority;
 use Platform\Notifications\Models\NotificationsNotice;
 
@@ -23,17 +23,17 @@ class HandleCommsInbound
 
             $contexts = CommsChannelContext::query()
                 ->where('comms_channel_id', $event->channel->id)
-                ->where('context_model', HelpdeskBoard::class)
+                ->where('context_model', ServicepointBoard::class)
                 ->get();
 
             foreach ($contexts as $context) {
-                $board = HelpdeskBoard::find($context->context_model_id);
+                $board = ServicepointBoard::find($context->context_model_id);
 
                 if (!$board) {
                     continue;
                 }
 
-                $ticket = HelpdeskTicket::create([
+                $ticket = ServicepointTicket::create([
                     'title' => $event->mail->subject ?: 'Inbound E-Mail',
                     'notes' => $event->mail->text_body ? mb_substr($event->mail->text_body, 0, 5000) : null,
                     'servicepoint_board_id' => $board->id,
@@ -68,7 +68,7 @@ class HandleCommsInbound
                 $this->attachEmailFilesToTicket($event->mail, $event->thread, $ticket);
             }
         } catch (\Throwable $e) {
-            Log::error('[Helpdesk] Failed to process email inbound', [
+            Log::error('[Servicepoint] Failed to process email inbound', [
                 'channel_id' => $event->channel->id,
                 'mail_id' => $event->mail->id,
                 'error' => $e->getMessage(),
@@ -82,7 +82,7 @@ class HandleCommsInbound
             $thread = $event->thread;
 
             // Find the ticket context from the pivot table
-            $ticketMorphClass = (new HelpdeskTicket)->getMorphClass();
+            $ticketMorphClass = (new ServicepointTicket)->getMorphClass();
             $ticketContext = $thread->contexts()
                 ->where('context_model', $ticketMorphClass)
                 ->first();
@@ -91,7 +91,7 @@ class HandleCommsInbound
                 return;
             }
 
-            $ticket = HelpdeskTicket::find($ticketContext->context_model_id);
+            $ticket = ServicepointTicket::find($ticketContext->context_model_id);
 
             if (!$ticket) {
                 return;
@@ -111,7 +111,7 @@ class HandleCommsInbound
                 );
             }
         } catch (\Throwable $e) {
-            Log::error('[Helpdesk] Failed to process email follow-up', [
+            Log::error('[Servicepoint] Failed to process email follow-up', [
                 'channel_id' => $event->channel->id,
                 'mail_id' => $event->mail->id,
                 'thread_id' => $event->thread->id ?? null,
@@ -120,7 +120,7 @@ class HandleCommsInbound
         }
     }
 
-    private function notifyNewTicket(HelpdeskTicket $ticket, HelpdeskBoard $board, ?string $from): void
+    private function notifyNewTicket(ServicepointTicket $ticket, ServicepointBoard $board, ?string $from): void
     {
         $notifyUserId = $ticket->user_in_charge_id ?: $board->user_id;
         if (!$notifyUserId) {
@@ -136,7 +136,7 @@ class HandleCommsInbound
         );
     }
 
-    private function createNotice(HelpdeskTicket $ticket, int $userId, ?int $teamId, string $message, ?string $from): void
+    private function createNotice(ServicepointTicket $ticket, int $userId, ?int $teamId, string $message, ?string $from): void
     {
         try {
             if (!class_exists(NotificationsNotice::class)) {
@@ -145,7 +145,7 @@ class HandleCommsInbound
 
             NotificationsNotice::create([
                 'notice_type' => 'servicepoint_ticket',
-                'title' => 'Neues Helpdesk Ticket',
+                'title' => 'Neues Servicepoint Ticket',
                 'message' => $message,
                 'user_id' => $userId,
                 'team_id' => $teamId,
@@ -157,7 +157,7 @@ class HandleCommsInbound
                 ],
             ]);
         } catch (\Throwable $e) {
-            Log::warning('[Helpdesk] Failed to create ticket notification', [
+            Log::warning('[Servicepoint] Failed to create ticket notification', [
                 'ticket_id' => $ticket->id,
                 'error' => $e->getMessage(),
             ]);
@@ -171,7 +171,7 @@ class HandleCommsInbound
     private function attachEmailFilesToTicket(
         CommsEmailInboundMail $mail,
         $thread,
-        HelpdeskTicket $ticket,
+        ServicepointTicket $ticket,
     ): void {
         if (!method_exists($mail, 'getFileReferencesArray')) {
             return;
@@ -197,12 +197,12 @@ class HandleCommsInbound
                 ]);
             }
 
-            Log::info('[Helpdesk] Email attachments linked to ticket', [
+            Log::info('[Servicepoint] Email attachments linked to ticket', [
                 'ticket_id' => $ticket->id,
                 'file_count' => count($fileRefs),
             ]);
         } catch (\Throwable $e) {
-            Log::warning('[Helpdesk] Failed to attach email files to ticket', [
+            Log::warning('[Servicepoint] Failed to attach email files to ticket', [
                 'ticket_id' => $ticket->id,
                 'error' => $e->getMessage(),
             ]);

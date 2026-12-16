@@ -7,12 +7,12 @@ use Platform\Core\Contracts\ToolContract;
 use Platform\Core\Contracts\ToolContext;
 use Platform\Core\Contracts\ToolMetadataContract;
 use Platform\Core\Contracts\ToolResult;
-use Platform\Servicepoint\Models\HelpdeskTicket;
-use Platform\Servicepoint\Tools\Concerns\ResolvesHelpdeskTeam;
+use Platform\Servicepoint\Models\ServicepointTicket;
+use Platform\Servicepoint\Tools\Concerns\ResolvesServicepointTeam;
 
 class GetTicketTool implements ToolContract, ToolMetadataContract
 {
-    use ResolvesHelpdeskTeam;
+    use ResolvesServicepointTeam;
 
     public function getName(): string
     {
@@ -56,8 +56,8 @@ class GetTicketTool implements ToolContract, ToolMetadataContract
                 return ToolResult::error('VALIDATION_ERROR', 'ticket_id ist erforderlich.');
             }
 
-            $ticket = HelpdeskTicket::query()
-                ->with(['helpdeskBoard', 'helpdeskBoardSlot', 'helpdeskTicketGroup', 'user', 'userInCharge', 'escalations'])
+            $ticket = ServicepointTicket::query()
+                ->with(['servicepointBoard', 'servicepointBoardSlot', 'servicepointTicketGroup', 'user', 'userInCharge', 'escalations'])
                 ->where('team_id', $teamId)
                 ->find($ticketId);
 
@@ -86,17 +86,17 @@ class GetTicketTool implements ToolContract, ToolMetadataContract
                 'dod' => $ticket->dod,
                 'dod_progress' => $ticket->dod_progress,
                 'team_id' => $ticket->team_id,
-                'board' => $ticket->helpdeskBoard ? [
-                    'id' => $ticket->helpdeskBoard->id,
-                    'name' => $ticket->helpdeskBoard->name,
+                'board' => $ticket->servicepointBoard ? [
+                    'id' => $ticket->servicepointBoard->id,
+                    'name' => $ticket->servicepointBoard->name,
                 ] : null,
-                'slot' => $ticket->helpdeskBoardSlot ? [
-                    'id' => $ticket->helpdeskBoardSlot->id,
-                    'name' => $ticket->helpdeskBoardSlot->name,
+                'slot' => $ticket->servicepointBoardSlot ? [
+                    'id' => $ticket->servicepointBoardSlot->id,
+                    'name' => $ticket->servicepointBoardSlot->name,
                 ] : null,
-                'group' => $ticket->helpdeskTicketGroup ? [
-                    'id' => $ticket->helpdeskTicketGroup->id,
-                    'name' => $ticket->helpdeskTicketGroup->name,
+                'group' => $ticket->servicepointTicketGroup ? [
+                    'id' => $ticket->servicepointTicketGroup->id,
+                    'name' => $ticket->servicepointTicketGroup->name,
                 ] : null,
                 'owner_user' => $ticket->user ? [
                     'id' => $ticket->user->id,

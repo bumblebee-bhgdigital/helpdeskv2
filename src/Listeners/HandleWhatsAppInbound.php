@@ -7,8 +7,8 @@ use Platform\Crm\Events\CommsWhatsAppInboundReceived;
 use Platform\Crm\Models\CommsChannelContext;
 use Platform\Crm\Models\CommsWhatsAppMessage;
 use Platform\Crm\Models\CommsWhatsAppThread;
-use Platform\Servicepoint\Models\HelpdeskBoard;
-use Platform\Servicepoint\Models\HelpdeskTicket;
+use Platform\Servicepoint\Models\ServicepointBoard;
+use Platform\Servicepoint\Models\ServicepointTicket;
 use Platform\Servicepoint\Enums\TicketPriority;
 
 class HandleWhatsAppInbound
@@ -26,11 +26,11 @@ class HandleWhatsAppInbound
 
         $contexts = CommsChannelContext::query()
             ->where('comms_channel_id', $channel->id)
-            ->where('context_model', HelpdeskBoard::class)
+            ->where('context_model', ServicepointBoard::class)
             ->get();
 
         foreach ($contexts as $context) {
-            $board = HelpdeskBoard::find($context->context_model_id);
+            $board = ServicepointBoard::find($context->context_model_id);
 
             if (!$board) {
                 continue;
@@ -40,7 +40,7 @@ class HandleWhatsAppInbound
                 ? mb_substr($message->body, 0, 100)
                 : 'Inbound WhatsApp';
 
-            $ticket = HelpdeskTicket::create([
+            $ticket = ServicepointTicket::create([
                 'title' => $title,
                 'notes' => $message->body ? mb_substr($message->body, 0, 5000) : null,
                 'servicepoint_board_id' => $board->id,
@@ -58,7 +58,7 @@ class HandleWhatsAppInbound
     private function handleFollowUp(CommsWhatsAppThread $thread, CommsWhatsAppMessage $message): void
     {
         // Find the ticket context from the pivot table
-        $ticketMorphClass = (new HelpdeskTicket)->getMorphClass();
+        $ticketMorphClass = (new ServicepointTicket)->getMorphClass();
         $ticketContext = $thread->contexts()
             ->where('context_model', $ticketMorphClass)
             ->first();
@@ -67,7 +67,7 @@ class HandleWhatsAppInbound
             return;
         }
 
-        $ticket = HelpdeskTicket::find($ticketContext->context_model_id);
+        $ticket = ServicepointTicket::find($ticketContext->context_model_id);
 
         if (!$ticket) {
             return;
@@ -79,7 +79,7 @@ class HandleWhatsAppInbound
     private function attachWhatsAppFilesToTicket(
         CommsWhatsAppMessage $message,
         CommsWhatsAppThread $thread,
-        HelpdeskTicket $ticket,
+        ServicepointTicket $ticket,
     ): void {
         if (!method_exists($message, 'getFileReferencesArray')) {
             return;
@@ -105,12 +105,12 @@ class HandleWhatsAppInbound
                 ]);
             }
 
-            Log::info('[Helpdesk] WhatsApp attachments linked to ticket', [
+            Log::info('[Servicepoint] WhatsApp attachments linked to ticket', [
                 'ticket_id' => $ticket->id,
                 'file_count' => count($fileRefs),
             ]);
         } catch (\Throwable $e) {
-            Log::warning('[Helpdesk] Failed to attach WhatsApp files to ticket', [
+            Log::warning('[Servicepoint] Failed to attach WhatsApp files to ticket', [
                 'ticket_id' => $ticket->id,
                 'error' => $e->getMessage(),
             ]);

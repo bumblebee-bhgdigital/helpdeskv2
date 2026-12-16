@@ -21,7 +21,7 @@
         {{-- 1. Eigene Boards --}}
         @foreach($node['boards'] as $board)
             <a wire:key="entity-{{ $node['entity_id'] }}-board-{{ $board->id }}"
-               href="{{ route('servicepoint.boards.show', ['helpdeskBoard' => $board]) }}"
+               href="{{ route('servicepoint.boards.show', ['servicepointBoard' => $board]) }}"
                wire:navigate
                title="{{ $board->name }}"
                class="flex items-center gap-1.5 py-0.5 pl-3 pr-2 text-gray-600 hover:text-[#049b5c] transition truncate">

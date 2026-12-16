@@ -7,12 +7,12 @@ use Platform\Core\Contracts\ToolContract;
 use Platform\Core\Contracts\ToolContext;
 use Platform\Core\Contracts\ToolMetadataContract;
 use Platform\Core\Contracts\ToolResult;
-use Platform\Servicepoint\Models\HelpdeskBoard;
-use Platform\Servicepoint\Tools\Concerns\ResolvesHelpdeskTeam;
+use Platform\Servicepoint\Models\ServicepointBoard;
+use Platform\Servicepoint\Tools\Concerns\ResolvesServicepointTeam;
 
 class ListBoardSlotsTool implements ToolContract, ToolMetadataContract
 {
-    use ResolvesHelpdeskTeam;
+    use ResolvesServicepointTeam;
 
     public function getName(): string
     {
@@ -56,7 +56,7 @@ class ListBoardSlotsTool implements ToolContract, ToolMetadataContract
                 return ToolResult::error('VALIDATION_ERROR', 'board_id ist erforderlich.');
             }
 
-            $board = HelpdeskBoard::query()
+            $board = ServicepointBoard::query()
                 ->where('team_id', $teamId)
                 ->find($boardId);
 

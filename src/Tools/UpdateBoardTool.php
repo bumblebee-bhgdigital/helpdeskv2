@@ -8,13 +8,13 @@ use Platform\Core\Contracts\ToolContext;
 use Platform\Core\Contracts\ToolMetadataContract;
 use Platform\Core\Contracts\ToolResult;
 use Platform\Core\Tools\Concerns\HasStandardizedWriteOperations;
-use Platform\Servicepoint\Models\HelpdeskBoard;
-use Platform\Servicepoint\Tools\Concerns\ResolvesHelpdeskTeam;
+use Platform\Servicepoint\Models\ServicepointBoard;
+use Platform\Servicepoint\Tools\Concerns\ResolvesServicepointTeam;
 
 class UpdateBoardTool implements ToolContract, ToolMetadataContract
 {
     use HasStandardizedWriteOperations;
-    use ResolvesHelpdeskTeam;
+    use ResolvesServicepointTeam;
 
     public function getName(): string
     {
@@ -61,11 +61,11 @@ class UpdateBoardTool implements ToolContract, ToolMetadataContract
             }
             $teamId = (int)$resolved['team_id'];
 
-            $found = $this->validateAndFindModel($arguments, $context, 'board_id', HelpdeskBoard::class, 'NOT_FOUND', 'Board nicht gefunden.');
+            $found = $this->validateAndFindModel($arguments, $context, 'board_id', ServicepointBoard::class, 'NOT_FOUND', 'Board nicht gefunden.');
             if ($found['error']) {
                 return $found['error'];
             }
-            /** @var HelpdeskBoard $board */
+            /** @var ServicepointBoard $board */
             $board = $found['model'];
 
             if ((int)$board->team_id !== $teamId) {

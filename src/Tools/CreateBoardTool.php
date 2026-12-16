@@ -8,13 +8,13 @@ use Platform\Core\Contracts\ToolContext;
 use Platform\Core\Contracts\ToolMetadataContract;
 use Platform\Core\Contracts\ToolResult;
 use Platform\Core\Tools\Concerns\HasStandardizedWriteOperations;
-use Platform\Servicepoint\Models\HelpdeskBoard;
-use Platform\Servicepoint\Tools\Concerns\ResolvesHelpdeskTeam;
+use Platform\Servicepoint\Models\ServicepointBoard;
+use Platform\Servicepoint\Tools\Concerns\ResolvesServicepointTeam;
 
 class CreateBoardTool implements ToolContract, ToolMetadataContract
 {
     use HasStandardizedWriteOperations;
-    use ResolvesHelpdeskTeam;
+    use ResolvesServicepointTeam;
 
     public function getName(): string
     {
@@ -23,7 +23,7 @@ class CreateBoardTool implements ToolContract, ToolMetadataContract
 
     public function getDescription(): string
     {
-        return 'POST /servicepoint/boards - Erstellt ein Helpdesk Board. Parameter: name (required), description (optional), team_id (optional).';
+        return 'POST /servicepoint/boards - Erstellt ein Servicepoint Board. Parameter: name (required), description (optional), team_id (optional).';
     }
 
     public function getSchema(): array
@@ -60,14 +60,14 @@ class CreateBoardTool implements ToolContract, ToolMetadataContract
             }
             $teamId = (int)$resolved['team_id'];
 
-            Gate::forUser($context->user)->authorize('create', HelpdeskBoard::class);
+            Gate::forUser($context->user)->authorize('create', ServicepointBoard::class);
 
             $name = trim((string)($arguments['name'] ?? ''));
             if ($name === '') {
                 return ToolResult::error('VALIDATION_ERROR', 'name ist erforderlich.');
             }
 
-            $board = HelpdeskBoard::create([
+            $board = ServicepointBoard::create([
                 'name' => $name,
                 'description' => $arguments['description'] ?? null,
                 'order' => (int)($arguments['order'] ?? 0),

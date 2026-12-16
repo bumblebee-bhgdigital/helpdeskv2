@@ -5,9 +5,8 @@ namespace Platform\Servicepoint\Services;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Notification;
 use Platform\Servicepoint\Models\{
-    HelpdeskTicket,
-    HelpdeskBoardEscalationRule,
-    HelpdeskTicketEscalation
+    ServicepointTicket,
+    ServicepointTicketEscalation
 };
 use Platform\Servicepoint\Enums\TicketEscalationLevel;
 use Platform\Servicepoint\Notifications\TicketEscalatedNotification;
@@ -22,13 +21,13 @@ class TicketEscalationService
         Log::info('Starting ticket escalation check');
 
         // withoutGlobalScopes() für SLA-Beziehung verwenden, da in Console-Kontext kein Auth-User vorhanden ist
-        $openTickets = HelpdeskTicket::query()
+        $openTickets = ServicepointTicket::query()
             ->where('is_done', false)
-            ->whereHas('helpdeskBoard.sla', function ($query) {
+            ->whereHas('servicepointBoard.sla', function ($query) {
                 $query->where('is_active', true);
             })
             ->with([
-                'helpdeskBoard' => function ($query) {
+                'servicepointBoard' => function ($query) {
                     $query->with(['sla' => function ($query) {
                         $query->withoutGlobalScopes();
                     }]);
@@ -59,14 +58,14 @@ class TicketEscalationService
     /**
      * Prüft ein einzelnes Ticket auf Eskalations-Bedarf
      */
-    public function checkTicketEscalation(HelpdeskTicket $ticket): bool
+    public function checkTicketEscalation(ServicepointTicket $ticket): bool
     {
         // Lade SLA ohne Global Scope, falls noch nicht geladen
         $sla = $ticket->sla;
         
         // Falls SLA über Accessor null ist, versuche direkt über Board zu laden
-        if (!$sla && $ticket->helpdeskBoard) {
-            $sla = $ticket->helpdeskBoard->sla()->withoutGlobalScopes()->first();
+        if (!$sla && $ticket->servicepointBoard) {
+            $sla = $ticket->servicepointBoard->sla()->withoutGlobalScopes()->first();
         }
         
         // Keine SLA = Keine Eskalation
@@ -88,7 +87,7 @@ class TicketEscalationService
     /**
      * Eskaliert ein Ticket
      */
-    public function escalateTicket(HelpdeskTicket $ticket, TicketEscalationLevel $level): void
+    public function escalateTicket(ServicepointTicket $ticket, TicketEscalationLevel $level): void
     {
         Log::info("Escalating ticket {$ticket->id} to level {$level->value}");
 
@@ -117,7 +116,7 @@ class TicketEscalationService
     /**
      * Generiert den Grund für die Eskalation
      */
-    private function generateEscalationReason(HelpdeskTicket $ticket, TicketEscalationLevel $level): string
+    private function generateEscalationReason(ServicepointTicket $ticket, TicketEscalationLevel $level): string
     {
         $reason = "Automatische Eskalation: " . $level->description();
 
@@ -138,11 +137,11 @@ class TicketEscalationService
     /**
      * Sendet Eskalations-Benachrichtigungen
      */
-    private function sendEscalationNotifications(HelpdeskTicket $ticket, HelpdeskTicketEscalation $escalation): void
+    private function sendEscalationNotifications(ServicepointTicket $ticket, ServicepointTicketEscalation $escalation): void
     {
         // Standard-Benachrichtigungen an Board-Besitzer und Team-Lead
         $notifyUserIds = [
-            $ticket->helpdeskBoard->user_id, // Board-Besitzer
+            $ticket->servicepointBoard->user_id, // Board-Besitzer
             $ticket->team->user_id ?? null,  // Team-Lead (falls vorhanden)
         ];
 
@@ -176,7 +175,7 @@ class TicketEscalationService
     /**
      * Löst eine Eskalation auf
      */
-    public function resolveEscalation(HelpdeskTicket $ticket, $userId = null): void
+    public function resolveEscalation(ServicepointTicket $ticket, $userId = null): void
     {
         $currentEscalation = $ticket->currentEscalation();
         
@@ -196,7 +195,7 @@ class TicketEscalationService
     /**
      * Manuelle Eskalation
      */
-    public function manuallyEscalate(HelpdeskTicket $ticket, TicketEscalationLevel $level, $userId = null, $reason = null): void
+    public function manuallyEscalate(ServicepointTicket $ticket, TicketEscalationLevel $level, $userId = null, $reason = null): void
     {
         $escalation = $ticket->escalations()->create([
             'escalation_level' => $level,

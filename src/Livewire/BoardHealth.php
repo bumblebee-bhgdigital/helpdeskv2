@@ -5,20 +5,20 @@ namespace Platform\Servicepoint\Livewire;
 use Carbon\Carbon;
 use Livewire\Attributes\Layout;
 use Livewire\Component;
-use Platform\Servicepoint\Models\HelpdeskBoard;
-use Platform\Servicepoint\Models\HelpdeskBoardSnapshot;
-use Platform\Servicepoint\Services\HelpdeskBoardSnapshotService;
+use Platform\Servicepoint\Models\ServicepointBoard;
+use Platform\Servicepoint\Models\ServicepointBoardSnapshot;
+use Platform\Servicepoint\Services\ServicepointBoardSnapshotService;
 
 class BoardHealth extends Component
 {
-    public HelpdeskBoard $board;
+    public ServicepointBoard $board;
 
     public int $trendDays = 30;
 
-    public function mount(HelpdeskBoard $helpdeskBoard): void
+    public function mount(ServicepointBoard $servicepointBoard): void
     {
-        $this->authorize('view', $helpdeskBoard);
-        $this->board = $helpdeskBoard;
+        $this->authorize('view', $servicepointBoard);
+        $this->board = $servicepointBoard;
     }
 
     public function setTrendDays(int $days): void
@@ -26,7 +26,7 @@ class BoardHealth extends Component
         $this->trendDays = max(7, min(180, $days));
     }
 
-    public function refreshSnapshot(HelpdeskBoardSnapshotService $service): void
+    public function refreshSnapshot(ServicepointBoardSnapshotService $service): void
     {
         $this->authorize('view', $this->board);
         $service->snapshot($this->board, 'manual');
@@ -35,7 +35,7 @@ class BoardHealth extends Component
             'title' => 'Snapshot aktualisiert',
             'message' => 'Der Health-Stand wurde gerade neu berechnet.',
             'notice_type' => 'success',
-            'noticable_type' => HelpdeskBoard::class,
+            'noticable_type' => ServicepointBoard::class,
             'noticable_id' => $this->board->id,
         ]);
     }
@@ -43,7 +43,7 @@ class BoardHealth extends Component
     #[Layout('platform::layouts.app')]
     public function render()
     {
-        $latest = HelpdeskBoardSnapshot::with(['topTickets', 'people', 'slots'])
+        $latest = ServicepointBoardSnapshot::with(['topTickets', 'people', 'slots'])
             ->where('servicepoint_board_id', $this->board->id)
             ->orderByDesc('taken_on')
             ->first();
@@ -51,7 +51,7 @@ class BoardHealth extends Component
         $from = Carbon::now()->subDays($this->trendDays - 1)->toDateString();
         $to = Carbon::now()->toDateString();
 
-        $trend = HelpdeskBoardSnapshot::where('servicepoint_board_id', $this->board->id)
+        $trend = ServicepointBoardSnapshot::where('servicepoint_board_id', $this->board->id)
             ->whereBetween('taken_on', [$from, $to])
             ->orderBy('taken_on')
             ->get([

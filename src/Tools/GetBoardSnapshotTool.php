@@ -8,9 +8,9 @@ use Platform\Core\Contracts\ToolContext;
 use Platform\Core\Contracts\ToolContract;
 use Platform\Core\Contracts\ToolMetadataContract;
 use Platform\Core\Contracts\ToolResult;
-use Platform\Servicepoint\Models\HelpdeskBoard;
-use Platform\Servicepoint\Models\HelpdeskBoardSnapshot;
-use Platform\Servicepoint\Services\HelpdeskBoardSnapshotService;
+use Platform\Servicepoint\Models\ServicepointBoard;
+use Platform\Servicepoint\Models\ServicepointBoardSnapshot;
+use Platform\Servicepoint\Services\ServicepointBoardSnapshotService;
 
 /**
  * Liefert den juengsten Board-Snapshot (oder historischen via taken_on)
@@ -26,7 +26,7 @@ class GetBoardSnapshotTool implements ToolContract, ToolMetadataContract
 
     public function getDescription(): string
     {
-        return 'GET /board-snapshots - Holt den juengsten Snapshot eines Helpdesk-Boards (oder einen historischen via taken_on) inkl. Health-Ampel, Achsen (backlog/sla/escalation/workload), Story-Points, Top-Tickets, Workload-Top, Slot-Verteilung. Optional fresh=true erzwingt einen neuen Snapshot.';
+        return 'GET /board-snapshots - Holt den juengsten Snapshot eines Servicepoint-Boards (oder einen historischen via taken_on) inkl. Health-Ampel, Achsen (backlog/sla/escalation/workload), Story-Points, Top-Tickets, Workload-Top, Slot-Verteilung. Optional fresh=true erzwingt einen neuen Snapshot.';
     }
 
     public function getSchema(): array
@@ -52,9 +52,9 @@ class GetBoardSnapshotTool implements ToolContract, ToolMetadataContract
                 return ToolResult::error('VALIDATION_ERROR', 'board_id ist erforderlich.');
             }
 
-            $board = HelpdeskBoard::find($arguments['board_id']);
+            $board = ServicepointBoard::find($arguments['board_id']);
             if (!$board) {
-                return ToolResult::error('BOARD_NOT_FOUND', 'Helpdesk-Board nicht gefunden.');
+                return ToolResult::error('BOARD_NOT_FOUND', 'Servicepoint-Board nicht gefunden.');
             }
 
             try {
@@ -64,9 +64,9 @@ class GetBoardSnapshotTool implements ToolContract, ToolMetadataContract
             }
 
             if (!empty($arguments['fresh'])) {
-                $snapshot = app(HelpdeskBoardSnapshotService::class)->snapshot($board, 'manual');
+                $snapshot = app(ServicepointBoardSnapshotService::class)->snapshot($board, 'manual');
             } else {
-                $query = HelpdeskBoardSnapshot::where('servicepoint_board_id', $board->id);
+                $query = ServicepointBoardSnapshot::where('servicepoint_board_id', $board->id);
                 if (!empty($arguments['taken_on'])) {
                     $query->whereDate('taken_on', $arguments['taken_on']);
                 }
@@ -93,7 +93,7 @@ class GetBoardSnapshotTool implements ToolContract, ToolMetadataContract
         }
     }
 
-    public static function serializeSnapshot(HelpdeskBoardSnapshot $s): array
+    public static function serializeSnapshot(ServicepointBoardSnapshot $s): array
     {
         return [
             'id' => $s->id,

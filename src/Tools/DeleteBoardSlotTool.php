@@ -8,13 +8,13 @@ use Platform\Core\Contracts\ToolContext;
 use Platform\Core\Contracts\ToolMetadataContract;
 use Platform\Core\Contracts\ToolResult;
 use Platform\Core\Tools\Concerns\HasStandardizedWriteOperations;
-use Platform\Servicepoint\Models\HelpdeskBoardSlot;
-use Platform\Servicepoint\Tools\Concerns\ResolvesHelpdeskTeam;
+use Platform\Servicepoint\Models\ServicepointBoardSlot;
+use Platform\Servicepoint\Tools\Concerns\ResolvesServicepointTeam;
 
 class DeleteBoardSlotTool implements ToolContract, ToolMetadataContract
 {
     use HasStandardizedWriteOperations;
-    use ResolvesHelpdeskTeam;
+    use ResolvesServicepointTeam;
 
     public function getName(): string
     {
@@ -65,12 +65,12 @@ class DeleteBoardSlotTool implements ToolContract, ToolMetadataContract
                 return ToolResult::error('VALIDATION_ERROR', 'slot_id ist erforderlich.');
             }
 
-            $slot = HelpdeskBoardSlot::with('helpdeskBoard')->find($slotId);
+            $slot = ServicepointBoardSlot::with('servicepointBoard')->find($slotId);
             if (!$slot) {
                 return ToolResult::error('NOT_FOUND', 'Slot nicht gefunden.');
             }
 
-            $board = $slot->helpdeskBoard;
+            $board = $slot->servicepointBoard;
             if (!$board || (int)$board->team_id !== $teamId) {
                 return ToolResult::error('ACCESS_DENIED', 'Kein Zugriff auf diesen Slot.');
             }

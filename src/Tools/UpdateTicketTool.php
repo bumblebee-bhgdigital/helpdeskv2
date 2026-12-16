@@ -10,17 +10,17 @@ use Platform\Core\Contracts\ToolResult;
 use Platform\Core\Tools\Concerns\HasStandardizedWriteOperations;
 use Platform\Servicepoint\Enums\TicketPriority;
 use Platform\Servicepoint\Enums\TicketStoryPoints;
-use Platform\Servicepoint\Models\HelpdeskBoard;
-use Platform\Servicepoint\Models\HelpdeskBoardSlot;
-use Platform\Servicepoint\Models\HelpdeskTicket;
-use Platform\Servicepoint\Models\HelpdeskTicketGroup;
+use Platform\Servicepoint\Models\ServicepointBoard;
+use Platform\Servicepoint\Models\ServicepointBoardSlot;
+use Platform\Servicepoint\Models\ServicepointTicket;
+use Platform\Servicepoint\Models\ServicepointTicketGroup;
 use Platform\Servicepoint\Tools\CreateTicketTool;
-use Platform\Servicepoint\Tools\Concerns\ResolvesHelpdeskTeam;
+use Platform\Servicepoint\Tools\Concerns\ResolvesServicepointTeam;
 
 class UpdateTicketTool implements ToolContract, ToolMetadataContract
 {
     use HasStandardizedWriteOperations;
-    use ResolvesHelpdeskTeam;
+    use ResolvesServicepointTeam;
 
     public function getName(): string
     {
@@ -100,11 +100,11 @@ class UpdateTicketTool implements ToolContract, ToolMetadataContract
             }
             $teamId = (int)$resolved['team_id'];
 
-            $found = $this->validateAndFindModel($arguments, $context, 'ticket_id', HelpdeskTicket::class, 'NOT_FOUND', 'Ticket nicht gefunden.');
+            $found = $this->validateAndFindModel($arguments, $context, 'ticket_id', ServicepointTicket::class, 'NOT_FOUND', 'Ticket nicht gefunden.');
             if ($found['error']) {
                 return $found['error'];
             }
-            /** @var HelpdeskTicket $ticket */
+            /** @var ServicepointTicket $ticket */
             $ticket = $found['model'];
 
             if ((int)$ticket->team_id !== $teamId) {
@@ -218,7 +218,7 @@ class UpdateTicketTool implements ToolContract, ToolMetadataContract
             if (array_key_exists('board_id', $arguments)) {
                 $boardId = $arguments['board_id'] ? (int)$arguments['board_id'] : null;
                 if ($boardId) {
-                    $board = HelpdeskBoard::query()->where('team_id', $teamId)->find($boardId);
+                    $board = ServicepointBoard::query()->where('team_id', $teamId)->find($boardId);
                     if (!$board) {
                         return ToolResult::error('VALIDATION_ERROR', 'Ungültiger board_id (nicht gefunden oder kein Zugriff).');
                     }
@@ -230,7 +230,7 @@ class UpdateTicketTool implements ToolContract, ToolMetadataContract
             if (array_key_exists('slot_id', $arguments)) {
                 $slotId = $arguments['slot_id'] ? (int)$arguments['slot_id'] : null;
                 if ($slotId) {
-                    $slot = HelpdeskBoardSlot::query()->find($slotId);
+                    $slot = ServicepointBoardSlot::query()->find($slotId);
                     if (!$slot) {
                         return ToolResult::error('VALIDATION_ERROR', 'Ungültiger slot_id (nicht gefunden).');
                     }
@@ -246,7 +246,7 @@ class UpdateTicketTool implements ToolContract, ToolMetadataContract
             if (array_key_exists('group_id', $arguments)) {
                 $groupId = $arguments['group_id'] ? (int)$arguments['group_id'] : null;
                 if ($groupId) {
-                    $group = HelpdeskTicketGroup::query()->where('team_id', $teamId)->find($groupId);
+                    $group = ServicepointTicketGroup::query()->where('team_id', $teamId)->find($groupId);
                     if (!$group) {
                         return ToolResult::error('VALIDATION_ERROR', 'Ungültiger group_id (nicht gefunden oder kein Zugriff).');
                     }

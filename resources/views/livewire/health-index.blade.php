@@ -12,12 +12,12 @@
 
 <x-ui-page>
     <x-slot name="navbar">
-        <x-ui-page-navbar title="Helpdesk Health-Index" icon="heroicon-o-heart" />
+        <x-ui-page-navbar title="Servicepoint Health-Index" icon="heroicon-o-heart" />
     </x-slot>
 
     <x-slot name="actionbar">
         <x-ui-page-actionbar :breadcrumbs="[
-            ['label' => 'Helpdesk', 'href' => route('servicepoint.dashboard'), 'icon' => 'home'],
+            ['label' => 'Servicepoint', 'href' => route('servicepoint.dashboard'), 'icon' => 'home'],
             ['label' => 'Health-Index'],
         ]" />
     </x-slot>
@@ -29,7 +29,7 @@
                 <section class="p-3 rounded-lg bg-white border border-[var(--ui-border)]/40 shadow-sm">
                     <h3 class="text-[10px] font-semibold uppercase tracking-wider text-[var(--ui-muted)] mb-2">Über</h3>
                     <p class="text-[11px] text-[var(--ui-secondary)] leading-relaxed m-0">
-                        Teamweite Health-Sicht aller Helpdesk-Boards. Daten aus dem jüngsten nächtlichen Snapshot.
+                        Teamweite Health-Sicht aller Servicepoint-Boards. Daten aus dem jüngsten nächtlichen Snapshot.
                     </p>
                     @if($lastTakenOn)
                         <p class="text-[10px] text-[var(--ui-muted)] mt-1 m-0">Stand: {{ $lastTakenOn->format('d.m.Y') }}</p>
@@ -119,7 +119,7 @@
                 <div class="min-w-0">
                     <h1 class="text-base font-semibold text-[var(--ui-secondary)] truncate m-0 leading-tight inline-flex items-center gap-2">
                         @svg('heroicon-o-heart', 'w-4 h-4 text-rose-500')
-                        Helpdesk Health-Index
+                        Servicepoint Health-Index
                     </h1>
                     <p class="text-[11px] text-[var(--ui-muted)] mt-0.5 m-0">
                         Teamweite Sicht — {{ $totalAll }} Board{{ $totalAll === 1 ? '' : 's' }}, sortiert nach

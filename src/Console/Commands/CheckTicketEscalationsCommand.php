@@ -82,7 +82,7 @@ class CheckTicketEscalationsCommand extends Command
 
         // Alle Boards mit aktiven SLAs finden
         // withoutGlobalScopes() verwenden, da in Console-Kontext kein Auth-User vorhanden ist
-        $boards = \Platform\Servicepoint\Models\HelpdeskBoard::withStale()
+        $boards = \Platform\Servicepoint\Models\ServicepointBoard::withStale()
             ->whereHas('sla', function ($query) {
                 $query->where('is_active', true);
             })
@@ -111,7 +111,7 @@ class CheckTicketEscalationsCommand extends Command
 
     private function checkBoardEscalations(TicketEscalationService $escalationService, $boardId, bool $isDryRun, bool $isDetailed): array
     {
-        $board = \Platform\Servicepoint\Models\HelpdeskBoard::withStale()->find($boardId);
+        $board = \Platform\Servicepoint\Models\ServicepointBoard::withStale()->find($boardId);
         
         if (!$board) {
             $this->error("❌ Board ID {$boardId} nicht gefunden");
@@ -122,7 +122,7 @@ class CheckTicketEscalationsCommand extends Command
         $tickets = $board->tickets()->withStale()
             ->where('is_done', false)
             ->with([
-                'helpdeskBoard' => function ($query) {
+                'servicepointBoard' => function ($query) {
                     $query->with(['sla' => function ($query) {
                         $query->withoutGlobalScopes();
                     }]);
@@ -141,18 +141,18 @@ class CheckTicketEscalationsCommand extends Command
 
         foreach ($tickets as $ticket) {
             // Prüfe ob Board und SLA vorhanden sind
-            if (!$ticket->helpdeskBoard) {
+            if (!$ticket->servicepointBoard) {
                 if ($isDetailed) {
                     $this->warn("⚠️  Ticket {$ticket->id} hat kein Board - überspringe");
                 }
                 continue;
             }
 
-            $sla = $ticket->helpdeskBoard->sla;
+            $sla = $ticket->servicepointBoard->sla;
             
             if ($isDetailed) {
                 $this->info("🔍 Prüfe Ticket {$ticket->id}: {$ticket->title}");
-                $this->info("   - Board: {$ticket->helpdeskBoard->name}");
+                $this->info("   - Board: {$ticket->servicepointBoard->name}");
                 $this->info("   - SLA: " . ($sla ? $sla->name : 'KEINE'));
                 $this->info("   - Erstellt: {$ticket->created_at->diffForHumans()}");
                 

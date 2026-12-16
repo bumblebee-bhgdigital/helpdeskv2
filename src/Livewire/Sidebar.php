@@ -4,8 +4,8 @@ namespace Platform\Servicepoint\Livewire;
 
 use Livewire\Component;
 use Illuminate\Support\Facades\Auth;
-use Platform\Servicepoint\Models\HelpdeskBoard;
-use Platform\Servicepoint\Models\HelpdeskBoardSlot;
+use Platform\Servicepoint\Models\ServicepointBoard;
+use Platform\Servicepoint\Models\ServicepointBoardSlot;
 use Platform\Organization\Services\EntityDimensionBridge;
 use Platform\Organization\Models\OrganizationEntity;
 use Livewire\Attributes\On;
@@ -30,30 +30,30 @@ class Sidebar extends Component
     }
 
     #[On('create-servicepoint-board')]
-    public function createHelpdeskBoard()
+    public function createServicepointBoard()
     {
         $user = Auth::user();
         $teamId = $user->currentTeam->id;
 
-        // 1. Neues Helpdesk Board anlegen
-        $board = new HelpdeskBoard();
-        $board->name = 'Neues Helpdesk Board';
+        // 1. Neues Servicepoint Board anlegen
+        $board = new ServicepointBoard();
+        $board->name = 'Neues Servicepoint Board';
         $board->user_id = $user->id;
         $board->team_id = $teamId;
-        $board->order = HelpdeskBoard::where('team_id', $teamId)->max('order') + 1;
+        $board->order = ServicepointBoard::where('team_id', $teamId)->max('order') + 1;
         $board->save();
 
         // 2. Standard-Slots anlegen: Offen, In Bearbeitung, Wartend, Gelöst
         $defaultSlots = ['Offen', 'In Bearbeitung', 'Wartend', 'Gelöst'];
         foreach ($defaultSlots as $index => $name) {
-            HelpdeskBoardSlot::create([
+            ServicepointBoardSlot::create([
                 'servicepoint_board_id' => $board->id,
                 'name' => $name,
                 'order' => $index + 1,
             ]);
         }
 
-        return redirect()->route('servicepoint.boards.show', ['helpdeskBoard' => $board->id]);
+        return redirect()->route('servicepoint.boards.show', ['servicepointBoard' => $board->id]);
     }
 
     public function render()
@@ -70,7 +70,7 @@ class Sidebar extends Component
         }
 
         // 1. Boards laden (mit User-Filter wie Planner)
-        $boardsWithUserTickets = HelpdeskBoard::query()
+        $boardsWithUserTickets = ServicepointBoard::query()
             ->where('team_id', $teamId)
             ->where(function ($query) use ($user) {
                 $query->whereHas('tickets', function ($q) use ($user) {
@@ -82,7 +82,7 @@ class Sidebar extends Component
             ->orderBy('name')
             ->get();
 
-        $allBoards = HelpdeskBoard::query()
+        $allBoards = ServicepointBoard::query()
             ->where('team_id', $teamId)
             ->orderBy('name')
             ->get();
@@ -98,7 +98,7 @@ class Sidebar extends Component
         $entityBoardMap = [];
         $linkedBoardIds = [];
 
-        $contextMorphTypes = ['servicepoint_board', HelpdeskBoard::class];
+        $contextMorphTypes = ['servicepoint_board', ServicepointBoard::class];
         $entityLinks = EntityDimensionBridge::linksForLinkables($contextMorphTypes, $boardIds);
 
         foreach ($entityLinks as $link) {

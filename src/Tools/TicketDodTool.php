@@ -8,13 +8,13 @@ use Platform\Core\Contracts\ToolContext;
 use Platform\Core\Contracts\ToolMetadataContract;
 use Platform\Core\Contracts\ToolResult;
 use Platform\Core\Tools\Concerns\HasStandardizedWriteOperations;
-use Platform\Servicepoint\Models\HelpdeskTicket;
-use Platform\Servicepoint\Tools\Concerns\ResolvesHelpdeskTeam;
+use Platform\Servicepoint\Models\ServicepointTicket;
+use Platform\Servicepoint\Tools\Concerns\ResolvesServicepointTeam;
 
 class TicketDodTool implements ToolContract, ToolMetadataContract
 {
     use HasStandardizedWriteOperations;
-    use ResolvesHelpdeskTeam;
+    use ResolvesServicepointTeam;
 
     public function getName(): string
     {
@@ -122,7 +122,7 @@ class TicketDodTool implements ToolContract, ToolMetadataContract
                 return ToolResult::error('VALIDATION_ERROR', 'Ungültige operation. Erlaubt: list|add|add_many|remove|toggle|update|update_many|move.');
             }
 
-            $ticket = HelpdeskTicket::query()
+            $ticket = ServicepointTicket::query()
                 ->where('team_id', $teamId)
                 ->find($ticketId);
 
@@ -155,7 +155,7 @@ class TicketDodTool implements ToolContract, ToolMetadataContract
         }
     }
 
-    protected function listDod(HelpdeskTicket $ticket): ToolResult
+    protected function listDod(ServicepointTicket $ticket): ToolResult
     {
         $dod = $ticket->dod ?? [];
 
@@ -176,7 +176,7 @@ class TicketDodTool implements ToolContract, ToolMetadataContract
         ]);
     }
 
-    protected function addDodItem(HelpdeskTicket $ticket, array $arguments): ToolResult
+    protected function addDodItem(ServicepointTicket $ticket, array $arguments): ToolResult
     {
         $text = trim((string)($arguments['text'] ?? ''));
         if ($text === '') {
@@ -203,7 +203,7 @@ class TicketDodTool implements ToolContract, ToolMetadataContract
         ]);
     }
 
-    protected function addManyDodItems(HelpdeskTicket $ticket, array $arguments): ToolResult
+    protected function addManyDodItems(ServicepointTicket $ticket, array $arguments): ToolResult
     {
         $items = $arguments['items'] ?? null;
         if (!is_array($items) || empty($items)) {
@@ -246,7 +246,7 @@ class TicketDodTool implements ToolContract, ToolMetadataContract
         ]);
     }
 
-    protected function removeDodItem(HelpdeskTicket $ticket, array $arguments): ToolResult
+    protected function removeDodItem(ServicepointTicket $ticket, array $arguments): ToolResult
     {
         if (!array_key_exists('index', $arguments)) {
             return ToolResult::error('VALIDATION_ERROR', 'index ist erforderlich für remove-Operation.');
@@ -277,7 +277,7 @@ class TicketDodTool implements ToolContract, ToolMetadataContract
         ]);
     }
 
-    protected function toggleDodItem(HelpdeskTicket $ticket, array $arguments): ToolResult
+    protected function toggleDodItem(ServicepointTicket $ticket, array $arguments): ToolResult
     {
         if (!array_key_exists('index', $arguments)) {
             return ToolResult::error('VALIDATION_ERROR', 'index ist erforderlich für toggle-Operation.');
@@ -307,7 +307,7 @@ class TicketDodTool implements ToolContract, ToolMetadataContract
         ]);
     }
 
-    protected function updateDodItem(HelpdeskTicket $ticket, array $arguments): ToolResult
+    protected function updateDodItem(ServicepointTicket $ticket, array $arguments): ToolResult
     {
         if (!array_key_exists('index', $arguments)) {
             return ToolResult::error('VALIDATION_ERROR', 'index ist erforderlich für update-Operation.');
@@ -356,7 +356,7 @@ class TicketDodTool implements ToolContract, ToolMetadataContract
         ]);
     }
 
-    protected function updateManyDodItems(HelpdeskTicket $ticket, array $arguments): ToolResult
+    protected function updateManyDodItems(ServicepointTicket $ticket, array $arguments): ToolResult
     {
         $updates = $arguments['updates'] ?? null;
         if (!is_array($updates) || empty($updates)) {
@@ -426,7 +426,7 @@ class TicketDodTool implements ToolContract, ToolMetadataContract
         ]);
     }
 
-    protected function moveDodItem(HelpdeskTicket $ticket, array $arguments): ToolResult
+    protected function moveDodItem(ServicepointTicket $ticket, array $arguments): ToolResult
     {
         if (!array_key_exists('index', $arguments)) {
             return ToolResult::error('VALIDATION_ERROR', 'index ist erforderlich für move-Operation.');

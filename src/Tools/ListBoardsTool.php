@@ -8,13 +8,13 @@ use Platform\Core\Contracts\ToolContext;
 use Platform\Core\Contracts\ToolMetadataContract;
 use Platform\Core\Contracts\ToolResult;
 use Platform\Core\Tools\Concerns\HasStandardGetOperations;
-use Platform\Servicepoint\Models\HelpdeskBoard;
-use Platform\Servicepoint\Tools\Concerns\ResolvesHelpdeskTeam;
+use Platform\Servicepoint\Models\ServicepointBoard;
+use Platform\Servicepoint\Tools\Concerns\ResolvesServicepointTeam;
 
 class ListBoardsTool implements ToolContract, ToolMetadataContract
 {
     use HasStandardGetOperations;
-    use ResolvesHelpdeskTeam;
+    use ResolvesServicepointTeam;
 
     public function getName(): string
     {
@@ -23,7 +23,7 @@ class ListBoardsTool implements ToolContract, ToolMetadataContract
 
     public function getDescription(): string
     {
-        return 'GET /servicepoint/boards - Listet Helpdesk Boards. Parameter: team_id (optional), filters/search/sort/limit/offset (optional).';
+        return 'GET /servicepoint/boards - Listet Servicepoint Boards. Parameter: team_id (optional), filters/search/sort/limit/offset (optional).';
     }
 
     public function getSchema(): array
@@ -54,9 +54,9 @@ class ListBoardsTool implements ToolContract, ToolMetadataContract
             }
             $teamId = (int)$resolved['team_id'];
 
-            Gate::forUser($context->user)->authorize('viewAny', HelpdeskBoard::class);
+            Gate::forUser($context->user)->authorize('viewAny', ServicepointBoard::class);
 
-            $query = HelpdeskBoard::query()->where('team_id', $teamId);
+            $query = ServicepointBoard::query()->where('team_id', $teamId);
 
             // Stale Records einblenden wenn gewuenscht
             if (!empty($arguments['include_stale'])) {
@@ -70,9 +70,9 @@ class ListBoardsTool implements ToolContract, ToolMetadataContract
             $result = $this->applyStandardPaginationResult($query, $arguments);
 
             $boards = collect($result['data'])
-                ->filter(fn (HelpdeskBoard $b) => Gate::forUser($context->user)->allows('view', $b))
+                ->filter(fn (ServicepointBoard $b) => Gate::forUser($context->user)->allows('view', $b))
                 ->values()
-                ->map(fn (HelpdeskBoard $b) => [
+                ->map(fn (ServicepointBoard $b) => [
                     'id' => $b->id,
                     'uuid' => $b->uuid,
                     'name' => $b->name,

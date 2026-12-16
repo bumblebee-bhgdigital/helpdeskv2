@@ -4,11 +4,11 @@ namespace Platform\Servicepoint\Livewire;
 
 use Livewire\Component;
 use Illuminate\Support\Facades\Auth;
-use Platform\Servicepoint\Models\HelpdeskTicket;
+use Platform\Servicepoint\Models\ServicepointTicket;
 
 class TicketPreviewCard extends Component
 {
-    public HelpdeskTicket $ticket;
+    public ServicepointTicket $ticket;
 
     public function render()
     {   

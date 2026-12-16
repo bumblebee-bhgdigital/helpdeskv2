@@ -9,8 +9,8 @@ use Platform\Core\Contracts\ToolContext;
 use Platform\Core\Contracts\ToolContract;
 use Platform\Core\Contracts\ToolMetadataContract;
 use Platform\Core\Contracts\ToolResult;
-use Platform\Servicepoint\Models\HelpdeskBoard;
-use Platform\Servicepoint\Models\HelpdeskBoardSnapshot;
+use Platform\Servicepoint\Models\ServicepointBoard;
+use Platform\Servicepoint\Models\ServicepointBoardSnapshot;
 
 class GetBoardSnapshotTrendTool implements ToolContract, ToolMetadataContract
 {
@@ -21,7 +21,7 @@ class GetBoardSnapshotTrendTool implements ToolContract, ToolMetadataContract
 
     public function getDescription(): string
     {
-        return 'GET /board-snapshots/trend - Zeitreihe Health-Score + Achsen + Ticket-Counts eines Helpdesk-Boards. Default: letzte 30 Tage.';
+        return 'GET /board-snapshots/trend - Zeitreihe Health-Score + Achsen + Ticket-Counts eines Servicepoint-Boards. Default: letzte 30 Tage.';
     }
 
     public function getSchema(): array
@@ -48,7 +48,7 @@ class GetBoardSnapshotTrendTool implements ToolContract, ToolMetadataContract
                 return ToolResult::error('VALIDATION_ERROR', 'board_id erforderlich.');
             }
 
-            $board = HelpdeskBoard::find($arguments['board_id']);
+            $board = ServicepointBoard::find($arguments['board_id']);
             if (!$board) {
                 return ToolResult::error('BOARD_NOT_FOUND', 'Board nicht gefunden.');
             }
@@ -67,12 +67,12 @@ class GetBoardSnapshotTrendTool implements ToolContract, ToolMetadataContract
                 $from = $to->copy()->subDays($days - 1);
             }
 
-            $snapshots = HelpdeskBoardSnapshot::where('servicepoint_board_id', $board->id)
+            $snapshots = ServicepointBoardSnapshot::where('servicepoint_board_id', $board->id)
                 ->whereBetween('taken_on', [$from->toDateString(), $to->toDateString()])
                 ->orderBy('taken_on')
                 ->get();
 
-            $points = $snapshots->map(fn (HelpdeskBoardSnapshot $s) => [
+            $points = $snapshots->map(fn (ServicepointBoardSnapshot $s) => [
                 'taken_on' => $s->taken_on?->toDateString(),
                 'health_score' => $s->health_score,
                 'health_color' => $s->health_color,

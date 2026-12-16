@@ -4,10 +4,10 @@ namespace Platform\Servicepoint\Services;
 
 use Platform\Servicepoint\Contracts\ErrorTrackerContract;
 use Platform\Servicepoint\Enums\TicketPriority;
-use Platform\Servicepoint\Models\HelpdeskBoard;
-use Platform\Servicepoint\Models\HelpdeskBoardErrorSettings;
-use Platform\Servicepoint\Models\HelpdeskErrorOccurrence;
-use Platform\Servicepoint\Models\HelpdeskTicket;
+use Platform\Servicepoint\Models\ServicepointBoard;
+use Platform\Servicepoint\Models\ServicepointBoardErrorSettings;
+use Platform\Servicepoint\Models\ServicepointErrorOccurrence;
+use Platform\Servicepoint\Models\ServicepointTicket;
 use Platform\Integrations\Models\IntegrationsGithubRepository;
 use Platform\Integrations\Services\IntegrationAccountLinkService;
 use Illuminate\Support\Facades\Auth;
@@ -19,14 +19,14 @@ class ErrorTrackingService implements ErrorTrackerContract
     /**
      * Erfasst einen Fehler und erstellt bei Bedarf ein Ticket
      */
-    public function capture(Throwable $e, array $context = []): ?HelpdeskErrorOccurrence
+    public function capture(Throwable $e, array $context = []): ?ServicepointErrorOccurrence
     {
         try {
             $httpCode = $context['http_code'] ?? null;
             $isConsole = $context['is_console'] ?? false;
             $occurrences = [];
 
-            $enabledSettings = HelpdeskBoardErrorSettings::where('enabled', true)->get();
+            $enabledSettings = ServicepointBoardErrorSettings::where('enabled', true)->get();
 
             foreach ($enabledSettings as $settings) {
                 // Console-Errors nur erfassen, wenn explizit aktiviert
@@ -60,13 +60,13 @@ class ErrorTrackingService implements ErrorTrackerContract
      */
     protected function processError(
         Throwable $e,
-        HelpdeskBoardErrorSettings $settings,
+        ServicepointBoardErrorSettings $settings,
         array $context
-    ): ?HelpdeskErrorOccurrence {
+    ): ?ServicepointErrorOccurrence {
         $httpCode = $context['http_code'] ?? null;
-        $hash = HelpdeskErrorOccurrence::generateHash($e, $httpCode);
+        $hash = ServicepointErrorOccurrence::generateHash($e, $httpCode);
 
-        $existing = HelpdeskErrorOccurrence::findExistingInDedupeWindow(
+        $existing = ServicepointErrorOccurrence::findExistingInDedupeWindow(
             $settings->servicepoint_board_id,
             $hash,
             $settings->dedupe_window_hours
@@ -83,11 +83,11 @@ class ErrorTrackingService implements ErrorTrackerContract
      * Aktualisiert eine existierende Occurrence
      */
     protected function updateExistingOccurrence(
-        HelpdeskErrorOccurrence $occurrence,
+        ServicepointErrorOccurrence $occurrence,
         Throwable $e,
-        HelpdeskBoardErrorSettings $settings,
+        ServicepointBoardErrorSettings $settings,
         array $context
-    ): HelpdeskErrorOccurrence {
+    ): ServicepointErrorOccurrence {
         $sampleData = $this->buildSampleData($e, $settings, $context);
 
         return $occurrence->recordOccurrence($sampleData);
@@ -98,14 +98,14 @@ class ErrorTrackingService implements ErrorTrackerContract
      */
     protected function createNewOccurrence(
         Throwable $e,
-        HelpdeskBoardErrorSettings $settings,
+        ServicepointBoardErrorSettings $settings,
         array $context,
         string $hash
-    ): HelpdeskErrorOccurrence {
+    ): ServicepointErrorOccurrence {
         $httpCode = $context['http_code'] ?? null;
         $sampleData = $this->buildSampleData($e, $settings, $context);
 
-        $occurrence = HelpdeskErrorOccurrence::create([
+        $occurrence = ServicepointErrorOccurrence::create([
             'servicepoint_board_id' => $settings->servicepoint_board_id,
             'team_id' => $settings->team_id,
             'error_hash' => $hash,
@@ -118,7 +118,7 @@ class ErrorTrackingService implements ErrorTrackerContract
             'first_seen_at' => now(),
             'last_seen_at' => now(),
             'sample_data' => $sampleData,
-            'status' => HelpdeskErrorOccurrence::STATUS_OPEN,
+            'status' => ServicepointErrorOccurrence::STATUS_OPEN,
         ]);
 
         if ($settings->auto_create_ticket) {
@@ -142,7 +142,7 @@ class ErrorTrackingService implements ErrorTrackerContract
      */
     protected function buildSampleData(
         Throwable $e,
-        HelpdeskBoardErrorSettings $settings,
+        ServicepointBoardErrorSettings $settings,
         array $context
     ): array {
         $data = [
@@ -176,12 +176,12 @@ class ErrorTrackingService implements ErrorTrackerContract
      * Erstellt ein Ticket für eine Error Occurrence
      */
     protected function createTicket(
-        HelpdeskErrorOccurrence $occurrence,
-        HelpdeskBoardErrorSettings $settings,
+        ServicepointErrorOccurrence $occurrence,
+        ServicepointBoardErrorSettings $settings,
         ?int $httpCode
-    ): ?HelpdeskTicket {
+    ): ?ServicepointTicket {
         try {
-            $board = HelpdeskBoard::find($settings->servicepoint_board_id);
+            $board = ServicepointBoard::find($settings->servicepoint_board_id);
             if (!$board) {
                 return null;
             }
@@ -192,7 +192,7 @@ class ErrorTrackingService implements ErrorTrackerContract
             // User-ID ermitteln: Auth-User oder Fallback für Console/Scheduler
             $userId = Auth::id() ?? self::DEFAULT_ERROR_USER_ID;
 
-            $ticket = HelpdeskTicket::create([
+            $ticket = ServicepointTicket::create([
                 'servicepoint_board_id' => $board->id,
                 'team_id' => $settings->team_id,
                 'user_id' => $userId,
@@ -225,7 +225,7 @@ class ErrorTrackingService implements ErrorTrackerContract
      * Verknüpft das Default GitHub Repository mit dem Ticket
      * Wird für Error-Tickets verwendet, um automatisch das Platforms-Core Repo zu verknüpfen
      */
-    protected function linkDefaultGithubRepository(HelpdeskTicket $ticket): void
+    protected function linkDefaultGithubRepository(ServicepointTicket $ticket): void
     {
         try {
             $githubRepository = IntegrationsGithubRepository::find(self::DEFAULT_GITHUB_REPOSITORY_ID);
@@ -257,7 +257,7 @@ class ErrorTrackingService implements ErrorTrackerContract
     /**
      * Baut den Ticket-Titel zusammen
      */
-    protected function buildTicketTitle(HelpdeskErrorOccurrence $occurrence): string
+    protected function buildTicketTitle(ServicepointErrorOccurrence $occurrence): string
     {
         $shortClass = $occurrence->getShortExceptionClass();
         $httpCode = $occurrence->http_code ? "[{$occurrence->http_code}] " : '';
@@ -269,7 +269,7 @@ class ErrorTrackingService implements ErrorTrackerContract
     /**
      * Baut die Ticket-Beschreibung zusammen
      */
-    protected function buildTicketDescription(HelpdeskErrorOccurrence $occurrence): string
+    protected function buildTicketDescription(ServicepointErrorOccurrence $occurrence): string
     {
         $lines = [
             "**Exception:** {$occurrence->exception_class}",
@@ -347,8 +347,8 @@ class ErrorTrackingService implements ErrorTrackerContract
      */
     public function getOpenOccurrences(int $boardId): \Illuminate\Database\Eloquent\Collection
     {
-        return HelpdeskErrorOccurrence::where('servicepoint_board_id', $boardId)
-            ->where('status', HelpdeskErrorOccurrence::STATUS_OPEN)
+        return ServicepointErrorOccurrence::where('servicepoint_board_id', $boardId)
+            ->where('status', ServicepointErrorOccurrence::STATUS_OPEN)
             ->orderBy('last_seen_at', 'desc')
             ->get();
     }
@@ -361,7 +361,7 @@ class ErrorTrackingService implements ErrorTrackerContract
         ?string $status = null,
         int $limit = 50
     ): \Illuminate\Database\Eloquent\Collection {
-        $query = HelpdeskErrorOccurrence::where('servicepoint_board_id', $boardId);
+        $query = ServicepointErrorOccurrence::where('servicepoint_board_id', $boardId);
 
         if ($status !== null) {
             $query->where('status', $status);

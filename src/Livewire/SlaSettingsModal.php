@@ -3,7 +3,7 @@
 namespace Platform\Servicepoint\Livewire;
 
 use Livewire\Component;
-use Platform\Servicepoint\Models\HelpdeskBoardSla;
+use Platform\Servicepoint\Models\ServicepointBoardSla;
 use Illuminate\Support\Facades\Auth;
 use Livewire\Attributes\On;
 
@@ -31,7 +31,7 @@ class SlaSettingsModal extends Component
     #[On('open-modal-sla-settings')] 
     public function openModalSlaSettings($slaId)
     {
-        $this->sla = HelpdeskBoardSla::findOrFail($slaId);
+        $this->sla = ServicepointBoardSla::findOrFail($slaId);
         $this->modalShow = true;
     }
 

@@ -3,7 +3,7 @@
 namespace Platform\Servicepoint\Livewire\Sla;
 
 use Livewire\Component;
-use Platform\Servicepoint\Models\HelpdeskBoardSla;
+use Platform\Servicepoint\Models\ServicepointBoardSla;
 use Illuminate\Support\Facades\Auth;
 
 class Show extends Component
@@ -22,9 +22,9 @@ class Show extends Component
         ];
     }
 
-    public function mount(HelpdeskBoardSla $helpdeskBoardSla)
+    public function mount(ServicepointBoardSla $servicepointBoardSla)
     {
-        $this->sla = $helpdeskBoardSla;
+        $this->sla = $servicepointBoardSla;
     }
 
     public function updatedSla($property, $value)
@@ -49,14 +49,14 @@ class Show extends Component
     public function render()
     {
         // Boards die dieses SLA verwenden
-        $boardsUsingThisSla = $this->sla->helpdeskBoards()->with('team')->get();
+        $boardsUsingThisSla = $this->sla->servicepointBoards()->with('team')->get();
         
         // Tickets die dieses SLA verwenden (über Boards)
-        $ticketsUsingThisSla = \Platform\Servicepoint\Models\HelpdeskTicket::query()
-            ->whereHas('helpdeskBoard', function ($query) {
+        $ticketsUsingThisSla = \Platform\Servicepoint\Models\ServicepointTicket::query()
+            ->whereHas('servicepointBoard', function ($query) {
                 $query->where('servicepoint_board_sla_id', $this->sla->id);
             })
-            ->with(['helpdeskBoard', 'userInCharge'])
+            ->with(['servicepointBoard', 'userInCharge'])
             ->orderBy('created_at', 'desc')
             ->limit(10)
             ->get();

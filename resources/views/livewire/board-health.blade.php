@@ -55,7 +55,7 @@
 
     <x-slot name="actionbar">
         <x-ui-page-actionbar :breadcrumbs="[
-            ['label' => 'Helpdesk', 'href' => route('servicepoint.dashboard'), 'icon' => 'home'],
+            ['label' => 'Servicepoint', 'href' => route('servicepoint.dashboard'), 'icon' => 'home'],
             ['label' => $board->name, 'href' => route('servicepoint.boards.show', $board)],
             ['label' => 'Health'],
         ]">

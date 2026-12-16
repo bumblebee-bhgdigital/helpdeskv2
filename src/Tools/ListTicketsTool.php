@@ -9,13 +9,13 @@ use Platform\Core\Contracts\ToolMetadataContract;
 use Platform\Core\Contracts\ToolResult;
 use Platform\Core\Tools\Concerns\HasStandardGetOperations;
 use Platform\Servicepoint\Enums\TicketPriority;
-use Platform\Servicepoint\Models\HelpdeskTicket;
-use Platform\Servicepoint\Tools\Concerns\ResolvesHelpdeskTeam;
+use Platform\Servicepoint\Models\ServicepointTicket;
+use Platform\Servicepoint\Tools\Concerns\ResolvesServicepointTeam;
 
 class ListTicketsTool implements ToolContract, ToolMetadataContract
 {
     use HasStandardGetOperations;
-    use ResolvesHelpdeskTeam;
+    use ResolvesServicepointTeam;
 
     public function getName(): string
     {
@@ -55,10 +55,10 @@ class ListTicketsTool implements ToolContract, ToolMetadataContract
             }
             $teamId = (int)$resolved['team_id'];
 
-            Gate::forUser($context->user)->authorize('viewAny', HelpdeskTicket::class);
+            Gate::forUser($context->user)->authorize('viewAny', ServicepointTicket::class);
 
-            $query = HelpdeskTicket::query()
-                ->with(['helpdeskBoard', 'helpdeskBoardSlot', 'helpdeskTicketGroup', 'userInCharge'])
+            $query = ServicepointTicket::query()
+                ->with(['servicepointBoard', 'servicepointBoardSlot', 'servicepointTicketGroup', 'userInCharge'])
                 ->where('team_id', $teamId);
 
             // Stale Records einblenden wenn gewuenscht
@@ -115,9 +115,9 @@ class ListTicketsTool implements ToolContract, ToolMetadataContract
             $result = $this->applyStandardPaginationResult($query, $arguments);
 
             $tickets = collect($result['data'])
-                ->filter(fn (HelpdeskTicket $t) => Gate::forUser($context->user)->allows('view', $t))
+                ->filter(fn (ServicepointTicket $t) => Gate::forUser($context->user)->allows('view', $t))
                 ->values()
-                ->map(fn (HelpdeskTicket $t) => [
+                ->map(fn (ServicepointTicket $t) => [
                     'id' => $t->id,
                     'uuid' => $t->uuid,
                     'title' => $t->title,
@@ -126,11 +126,11 @@ class ListTicketsTool implements ToolContract, ToolMetadataContract
                     'dod_progress' => $t->dod_progress,
                     'team_id' => $t->team_id,
                     'board_id' => $t->servicepoint_board_id,
-                    'board_name' => $t->helpdeskBoard?->name,
+                    'board_name' => $t->servicepointBoard?->name,
                     'slot_id' => $t->servicepoint_board_slot_id,
-                    'slot_name' => $t->helpdeskBoardSlot?->name,
+                    'slot_name' => $t->servicepointBoardSlot?->name,
                     'group_id' => $t->servicepoint_ticket_group_id,
-                    'group_name' => $t->helpdeskTicketGroup?->name,
+                    'group_name' => $t->servicepointTicketGroup?->name,
                     'user_id' => $t->user_id,
                     'user_in_charge_id' => $t->user_in_charge_id,
                     'user_in_charge_name' => $t->userInCharge?->name,

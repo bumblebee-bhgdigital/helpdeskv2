@@ -140,7 +140,7 @@
             @endif
 
             <!-- Meta verdichtet: Team, Board, CRM, GitHub -->
-            @if($ticket->team || $ticket->helpdeskBoard || $crmContact || $githubRepoCount > 0)
+            @if($ticket->team || $ticket->servicepointBoard || $crmContact || $githubRepoCount > 0)
                 <div class="space-y-1 mb-2">
                     @if($ticket->team)
                         <div class="flex items-center gap-1 text-[11px] text-gray-400 min-w-0">
@@ -148,10 +148,10 @@
                             <span class="truncate">{{ $ticket->team->name }}</span>
                         </div>
                     @endif
-                    @if($ticket->helpdeskBoard)
+                    @if($ticket->servicepointBoard)
                         <div class="flex items-center gap-1 text-[11px] text-gray-400 min-w-0">
                             @svg('heroicon-o-rectangle-stack','w-3 h-3 shrink-0')
-                            <span class="truncate">{{ $ticket->helpdeskBoard->name }}</span>
+                            <span class="truncate">{{ $ticket->servicepointBoard->name }}</span>
                         </div>
                     @endif
                     @if($crmContact)

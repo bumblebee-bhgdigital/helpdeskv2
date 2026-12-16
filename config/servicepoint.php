@@ -2,7 +2,7 @@
 
 return [
     'routing' => [
-        'mode' => env('HELPDESK_MODE', 'path'),
+        'mode' => env('SERVICEPOINT_MODE', 'path'),
         'prefix' => 'servicepoint',
     ],
     'guard' => 'web',
@@ -15,14 +15,14 @@ return [
     'billables' => [
         [
             // Pflicht: Das zu überwachende Model
-            'model' => \Platform\Servicepoint\Models\HelpdeskTicket::class,
+            'model' => \Platform\Servicepoint\Models\ServicepointTicket::class,
 
             // Abrechnungsart: Einzelobjekt pro Zeitraum (alternativ: 'flat_fee')
             'type' => 'per_item',
 
             // Für UI, Listen, Erklärungen:
-            'label' => 'Helpdesk-Ticket',
-            'description' => 'Jedes erstellte Ticket im Helpdesk verursacht tägliche Kosten nach Nutzung.',
+            'label' => 'Servicepoint-Ticket',
+            'description' => 'Jedes erstellte Ticket im Servicepoint verursacht tägliche Kosten nach Nutzung.',
 
             // PREISSTAFFELUNG: Ein Array mit mehreren Preisstufen!
             'pricing' => [
@@ -55,14 +55,14 @@ return [
         ],
         [
             // Pflicht: Das zu überwachende Model
-            'model' => \Platform\Servicepoint\Models\HelpdeskBoard::class,
+            'model' => \Platform\Servicepoint\Models\ServicepointBoard::class,
 
             // Abrechnungsart: Einzelobjekt pro Zeitraum (alternativ: 'flat_fee')
             'type' => 'per_item',
 
             // Für UI, Listen, Erklärungen:
-            'label' => 'Helpdesk-Board',
-            'description' => 'Jedes erstellte Board im Helpdesk verursacht tägliche Kosten nach Nutzung.',
+            'label' => 'Servicepoint-Board',
+            'description' => 'Jedes erstellte Board im Servicepoint verursacht tägliche Kosten nach Nutzung.',
 
             // PREISSTAFFELUNG: Ein Array mit mehreren Preisstufen!
             'pricing' => [

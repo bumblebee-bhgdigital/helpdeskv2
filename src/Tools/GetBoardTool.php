@@ -7,12 +7,12 @@ use Platform\Core\Contracts\ToolContract;
 use Platform\Core\Contracts\ToolContext;
 use Platform\Core\Contracts\ToolMetadataContract;
 use Platform\Core\Contracts\ToolResult;
-use Platform\Servicepoint\Models\HelpdeskBoard;
-use Platform\Servicepoint\Tools\Concerns\ResolvesHelpdeskTeam;
+use Platform\Servicepoint\Models\ServicepointBoard;
+use Platform\Servicepoint\Tools\Concerns\ResolvesServicepointTeam;
 
 class GetBoardTool implements ToolContract, ToolMetadataContract
 {
-    use ResolvesHelpdeskTeam;
+    use ResolvesServicepointTeam;
 
     public function getName(): string
     {
@@ -72,7 +72,7 @@ class GetBoardTool implements ToolContract, ToolMetadataContract
                 $with[] = 'slots';
             }
 
-            $board = HelpdeskBoard::query()
+            $board = ServicepointBoard::query()
                 ->with($with)
                 ->where('team_id', $teamId)
                 ->find($boardId);

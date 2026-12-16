@@ -4,8 +4,8 @@ namespace Platform\Servicepoint\Console\Commands;
 
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Log;
-use Platform\Servicepoint\Models\HelpdeskBoard;
-use Platform\Servicepoint\Services\HelpdeskBoardSnapshotService;
+use Platform\Servicepoint\Models\ServicepointBoard;
+use Platform\Servicepoint\Services\ServicepointBoardSnapshotService;
 
 class BuildBoardSnapshotsCommand extends Command
 {
@@ -14,11 +14,11 @@ class BuildBoardSnapshotsCommand extends Command
                             {--team= : Optional auf ein Team beschraenken}
                             {--trigger=cron : Snapshot-Trigger-Label (cron|manual|backfill)}';
 
-    protected $description = 'Erstellt fuer alle Helpdesk-Boards einen Tages-Snapshot (max 1/Tag/Board).';
+    protected $description = 'Erstellt fuer alle Servicepoint-Boards einen Tages-Snapshot (max 1/Tag/Board).';
 
-    public function handle(HelpdeskBoardSnapshotService $service): int
+    public function handle(ServicepointBoardSnapshotService $service): int
     {
-        $query = HelpdeskBoard::query();
+        $query = ServicepointBoard::query();
 
         if ($boardId = $this->option('board')) {
             $query->where('id', $boardId);
@@ -33,7 +33,7 @@ class BuildBoardSnapshotsCommand extends Command
         $total = $boards->count();
 
         if ($total === 0) {
-            $this->info('Keine Helpdesk-Boards gefunden.');
+            $this->info('Keine Servicepoint-Boards gefunden.');
             return self::SUCCESS;
         }
 

@@ -8,14 +8,14 @@ use Platform\Core\Contracts\ToolContext;
 use Platform\Core\Contracts\ToolMetadataContract;
 use Platform\Core\Contracts\ToolResult;
 use Platform\Core\Tools\Concerns\HasStandardizedWriteOperations;
-use Platform\Servicepoint\Models\HelpdeskBoard;
-use Platform\Servicepoint\Models\HelpdeskBoardSlot;
-use Platform\Servicepoint\Tools\Concerns\ResolvesHelpdeskTeam;
+use Platform\Servicepoint\Models\ServicepointBoard;
+use Platform\Servicepoint\Models\ServicepointBoardSlot;
+use Platform\Servicepoint\Tools\Concerns\ResolvesServicepointTeam;
 
 class CreateBoardSlotTool implements ToolContract, ToolMetadataContract
 {
     use HasStandardizedWriteOperations;
-    use ResolvesHelpdeskTeam;
+    use ResolvesServicepointTeam;
 
     public function getName(): string
     {
@@ -70,7 +70,7 @@ class CreateBoardSlotTool implements ToolContract, ToolMetadataContract
                 return ToolResult::error('VALIDATION_ERROR', 'board_id ist erforderlich.');
             }
 
-            $board = HelpdeskBoard::query()
+            $board = ServicepointBoard::query()
                 ->where('team_id', $teamId)
                 ->find($boardId);
 
@@ -90,7 +90,7 @@ class CreateBoardSlotTool implements ToolContract, ToolMetadataContract
                 $order = ($board->slots()->max('order') ?? 0) + 1;
             }
 
-            $slot = HelpdeskBoardSlot::create([
+            $slot = ServicepointBoardSlot::create([
                 'servicepoint_board_id' => $board->id,
                 'name' => $name,
                 'description' => $arguments['description'] ?? null,

@@ -1,4 +1,4 @@
-{{-- Helpdesk Sidebar - Organisationsstruktur-Gruppierung --}}
+{{-- Servicepoint Sidebar - Organisationsstruktur-Gruppierung --}}
 <div
     x-data="{
         init() {
@@ -11,7 +11,7 @@
 >
     {{-- Modul Header --}}
     <div x-show="!collapsed" class="p-3 text-[11px] font-medium text-gray-400 uppercase tracking-wide border-b border-gray-200 mb-2">
-        Helpdesk
+        Servicepoint
     </div>
 
     {{-- Abschnitt: Allgemein --}}
@@ -35,11 +35,11 @@
         </a>
     </div>
 
-    {{-- Neues Helpdesk Board --}}
+    {{-- Neues Servicepoint Board --}}
     <div x-show="!collapsed" class="px-2 py-1">
-        <button type="button" wire:click="createHelpdeskBoard" class="flex items-center gap-2 px-2 py-1.5 rounded-md text-gray-700 hover:bg-emerald-50 hover:text-[#049b5c] transition-colors text-[13px] w-full text-left">
+        <button type="button" wire:click="createServicepointBoard" class="flex items-center gap-2 px-2 py-1.5 rounded-md text-gray-700 hover:bg-emerald-50 hover:text-[#049b5c] transition-colors text-[13px] w-full text-left">
             @svg('heroicon-o-plus-circle', 'w-4 h-4 text-gray-400')
-            <span>Helpdesk Board anlegen</span>
+            <span>Servicepoint Board anlegen</span>
         </button>
     </div>
 
@@ -58,12 +58,12 @@
         </div>
     </div>
     <div x-show="collapsed" class="px-2 py-2 border-b border-gray-200">
-        <button type="button" wire:click="createHelpdeskBoard" class="flex items-center justify-center p-2 rounded-md text-gray-500 hover:bg-emerald-50 hover:text-[#049b5c] transition-colors">
+        <button type="button" wire:click="createServicepointBoard" class="flex items-center justify-center p-2 rounded-md text-gray-500 hover:bg-emerald-50 hover:text-[#049b5c] transition-colors">
             @svg('heroicon-o-plus-circle', 'w-5 h-5')
         </button>
     </div>
 
-    {{-- Abschnitt: Helpdesk Boards (Entity-basierte Gruppierung) --}}
+    {{-- Abschnitt: Servicepoint Boards (Entity-basierte Gruppierung) --}}
     <div>
         <div class="mt-2" x-show="!collapsed">
             {{-- Entity Type Gruppen (Baum-Darstellung) --}}
@@ -85,7 +85,7 @@
                     <div class="text-[10px] font-medium text-gray-400 uppercase tracking-wide px-2 mb-1">Unverknüpft</div>
                     @foreach($unlinkedBoards as $board)
                         <a wire:key="unlinked-board-{{ $board->id }}"
-                           href="{{ route('servicepoint.boards.show', ['helpdeskBoard' => $board]) }}"
+                           href="{{ route('servicepoint.boards.show', ['servicepointBoard' => $board]) }}"
                            wire:navigate
                            title="{{ $board->name }}"
                            class="flex items-center gap-1.5 py-0.5 pl-3 pr-2 text-gray-600 hover:text-[#049b5c] transition truncate">
@@ -120,7 +120,7 @@
             @if($entityTypeGroups->isEmpty() && $unlinkedBoards->isEmpty())
                 <div class="px-3 py-1 text-xs text-gray-400">
                     @if($showAllBoards)
-                        Keine Helpdesk Boards vorhanden
+                        Keine Servicepoint Boards vorhanden
                     @else
                         Keine Boards mit Tickets
                     @endif

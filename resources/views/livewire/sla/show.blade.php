@@ -5,7 +5,7 @@
 
     <x-slot name="actionbar">
         <x-ui-page-actionbar :breadcrumbs="[
-            ['label' => 'Helpdesk', 'href' => route('servicepoint.dashboard'), 'icon' => 'lifebuoy'],
+            ['label' => 'Servicepoint', 'href' => route('servicepoint.dashboard'), 'icon' => 'lifebuoy'],
             ['label' => 'SLA-Verwaltung', 'href' => route('servicepoint.slas.index')],
             ['label' => $sla->name],
         ]">
@@ -190,7 +190,7 @@
                                         <div>
                                             <div class="text-[13px] font-medium text-gray-900">{{ $ticket->title }}</div>
                                             <div class="text-xs text-gray-400">
-                                                {{ $ticket->helpdeskBoard->name }} •
+                                                {{ $ticket->servicepointBoard->name }} •
                                                 @if($ticket->userInCharge)
                                                     {{ $ticket->userInCharge->name }}
                                                 @else

@@ -6,7 +6,7 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Livewire\Attributes\Layout;
 use Livewire\Component;
-use Platform\Servicepoint\Models\HelpdeskBoardSnapshot;
+use Platform\Servicepoint\Models\ServicepointBoardSnapshot;
 
 class HealthIndex extends Component
 {
@@ -37,7 +37,7 @@ class HealthIndex extends Component
             )')
             ->pluck('a.id');
 
-        $all = HelpdeskBoardSnapshot::with(['board:id,name'])
+        $all = ServicepointBoardSnapshot::with(['board:id,name'])
             ->whereHas('board') // defensiv: nur existierende Boards (keine verwaisten Snapshots)
             ->whereIn('id', $latestIds)
             ->get();

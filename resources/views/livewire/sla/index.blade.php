@@ -5,7 +5,7 @@
 
     <x-slot name="actionbar">
         <x-ui-page-actionbar :breadcrumbs="[
-            ['label' => 'Helpdesk', 'href' => route('servicepoint.dashboard'), 'icon' => 'lifebuoy'],
+            ['label' => 'Servicepoint', 'href' => route('servicepoint.dashboard'), 'icon' => 'lifebuoy'],
             ['label' => 'SLA-Verwaltung'],
         ]">
             <button type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-[#049b5c] text-white text-[13px] font-medium hover:bg-[#038a52] transition-colors" wire:click="openCreateModal">

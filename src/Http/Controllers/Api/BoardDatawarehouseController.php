@@ -3,13 +3,13 @@
 namespace Platform\Servicepoint\Http\Controllers\Api;
 
 use Platform\Core\Http\Controllers\ApiController;
-use Platform\Servicepoint\Models\HelpdeskBoard;
+use Platform\Servicepoint\Models\ServicepointBoard;
 use Platform\Core\Models\Team;
 use Illuminate\Http\Request;
 use Carbon\Carbon;
 
 /**
- * Datawarehouse API Controller für Helpdesk Boards
+ * Datawarehouse API Controller für Servicepoint Boards
  * 
  * Stellt flexible Filter und Aggregationen für das Datawarehouse bereit.
  * Unterstützt Team-Hierarchien (inkl. Kind-Teams).
@@ -23,7 +23,7 @@ class BoardDatawarehouseController extends ApiController
      */
     public function index(Request $request)
     {
-        $query = HelpdeskBoard::query();
+        $query = ServicepointBoard::query();
 
         // ===== FILTER =====
         $this->applyFilters($query, $request);
@@ -134,7 +134,7 @@ class BoardDatawarehouseController extends ApiController
     public function health(Request $request)
     {
         try {
-            $example = HelpdeskBoard::with('team:id,name', 'user:id,name,email')
+            $example = ServicepointBoard::with('team:id,name', 'user:id,name,email')
                 ->orderBy('created_at', 'desc')
                 ->first();
 

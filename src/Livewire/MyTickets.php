@@ -4,8 +4,8 @@ namespace Platform\Servicepoint\Livewire;
 
 use Livewire\Component;
 use Illuminate\Support\Facades\Auth;
-use Platform\Servicepoint\Models\HelpdeskTicket;
-use Platform\Servicepoint\Models\HelpdeskTicketGroup;
+use Platform\Servicepoint\Models\ServicepointTicket;
+use Platform\Servicepoint\Models\ServicepointTicketGroup;
 use Platform\Notifications\Models\NotificationsNotice;
 use Livewire\Attributes\On;
 
@@ -42,9 +42,9 @@ class MyTickets extends Component
         $startOfMonth = now()->startOfMonth();
 
         // === 1. INBOX ===
-        $eagerLoad = ['userInCharge', 'team', 'helpdeskBoard'];
+        $eagerLoad = ['userInCharge', 'team', 'servicepointBoard'];
 
-        $inboxTickets = HelpdeskTicket::query()
+        $inboxTickets = ServicepointTicket::query()
             ->with($eagerLoad)
             ->whereNull('servicepoint_ticket_group_id')
             ->where('is_done', false)
@@ -71,7 +71,7 @@ class MyTickets extends Component
         ];
 
         // === 2. GRUPPEN ===
-        $grouped = HelpdeskTicketGroup::with(['tickets' => function ($q) use ($userId, $eagerLoad) {
+        $grouped = ServicepointTicketGroup::with(['tickets' => function ($q) use ($userId, $eagerLoad) {
             $q->with($eagerLoad)
               ->where('is_done', false)
               ->where(function ($q) use ($userId) {
@@ -99,7 +99,7 @@ class MyTickets extends Component
         ]);
 
         // === 3. ERLEDIGT ===
-        $doneTickets = HelpdeskTicket::query()
+        $doneTickets = ServicepointTicket::query()
             ->with($eagerLoad)
             ->where('is_done', true)
             ->where(function ($q) use ($userId) {
@@ -136,7 +136,7 @@ class MyTickets extends Component
         $groups = collect([$inbox])->concat($grouped)->push($completedGroup);
 
         // === 5. PERFORMANCE-BERECHNUNG ===
-        $createdPoints = HelpdeskTicket::query()
+        $createdPoints = ServicepointTicket::query()
             ->withTrashed()
             ->whereDate('created_at', '>=', $startOfMonth)
             ->where(function ($q) use ($userId) {
@@ -152,7 +152,7 @@ class MyTickets extends Component
             ->get()
             ->sum(fn ($ticket) => $ticket->story_points?->points() ?? 0);
 
-        $donePoints = HelpdeskTicket::query()
+        $donePoints = ServicepointTicket::query()
             ->withTrashed()
             ->whereDate('done_at', '>=', $startOfMonth)
             ->where(function ($q) use ($userId) {
@@ -183,11 +183,11 @@ class MyTickets extends Component
     {
         $user = Auth::user();
 
-        $newTicketGroup = new HelpdeskTicketGroup();
+        $newTicketGroup = new ServicepointTicketGroup();
         $newTicketGroup->name = "Neue Gruppe";
         $newTicketGroup->user_id = $user->id;
         $newTicketGroup->team_id = $user->currentTeam->id;
-        $newTicketGroup->order = HelpdeskTicketGroup::where('user_id', $user->id)->max('order') + 1;
+        $newTicketGroup->order = ServicepointTicketGroup::where('user_id', $user->id)->max('order') + 1;
         $newTicketGroup->save();
     }
 
@@ -195,13 +195,13 @@ class MyTickets extends Component
     {
         $user = Auth::user();
         
-        $lowestOrder = HelpdeskTicket::where('user_id', Auth::id())
+        $lowestOrder = ServicepointTicket::where('user_id', Auth::id())
             ->where('team_id', Auth::user()->currentTeam->id)
             ->min('order') ?? 0;
 
         $order = $lowestOrder - 1;
 
-        $newTicket = HelpdeskTicket::create([
+        $newTicket = ServicepointTicket::create([
             'user_id' => Auth::id(),
             'user_in_charge_id' => $user->id,
             'servicepoint_board_id' => null,
@@ -219,14 +219,14 @@ class MyTickets extends Component
 
     public function deleteTicket($ticketId)
     {
-        $ticket = HelpdeskTicket::findOrFail($ticketId);
+        $ticket = ServicepointTicket::findOrFail($ticketId);
         $this->authorize('delete', $ticket);
         $ticket->delete();
     }
 
     public function toggleDone($ticketId)
     {
-        $ticket = HelpdeskTicket::findOrFail($ticketId);
+        $ticket = ServicepointTicket::findOrFail($ticketId);
         $userId = auth()->id();
 
         // Erlaubt für: Ersteller ODER verantwortliche Person
@@ -248,7 +248,7 @@ class MyTickets extends Component
                 : (int) $group['value'];
 
             foreach ($group['items'] as $item) {
-                $ticket = HelpdeskTicket::find($item['value']);
+                $ticket = ServicepointTicket::find($item['value']);
 
                 if (! $ticket) {
                     continue;
@@ -264,7 +264,7 @@ class MyTickets extends Component
     public function updateTicketGroupOrder($groups)
     {
         foreach ($groups as $ticketGroup) {
-            $ticketGroupDb = HelpdeskTicketGroup::find($ticketGroup['value']);
+            $ticketGroupDb = ServicepointTicketGroup::find($ticketGroup['value']);
             if ($ticketGroupDb) {
                 $ticketGroupDb->order = $ticketGroup['order'];
                 $ticketGroupDb->save();

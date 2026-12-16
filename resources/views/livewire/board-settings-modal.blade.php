@@ -76,7 +76,7 @@
                         <textarea id="board.description" name="board.description"
                             wire:model="board.description"
                             rows="3"
-                            placeholder="Beschreibung des Helpdesk Boards..."
+                            placeholder="Beschreibung des Servicepoint Boards..."
                             class="w-full px-3 py-2 text-[13px] rounded-md border border-gray-300 bg-white text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-[#049b5c]/20 focus:border-[#049b5c] transition-colors"
                         ></textarea>
                         @error('board.description')

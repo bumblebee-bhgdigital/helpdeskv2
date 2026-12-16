@@ -11,31 +11,31 @@ Route::get('/', Dashboard::class)->name('servicepoint.dashboard');
 Route::get('/my-tickets', MyTickets::class)->name('servicepoint.my-tickets');
 
 // Model-Binding: Parameter == Modelname in camelCase
-Route::get('/boards/{helpdeskBoard}', Board::class)
+Route::get('/boards/{servicepointBoard}', Board::class)
     ->name('servicepoint.boards.show');
 
-Route::get('/tickets/{helpdeskTicket}', Ticket::class)
+Route::get('/tickets/{servicepointTicket}', Ticket::class)
     ->name('servicepoint.tickets.show');
 
-Route::post('/tickets/{helpdeskTicket}/unlock', function(\Platform\Servicepoint\Models\HelpdeskTicket $helpdeskTicket) {
-    if ($helpdeskTicket->isLocked() && $helpdeskTicket->locked_by_user_id === \Illuminate\Support\Facades\Auth::id()) {
-        $helpdeskTicket->unlock();
+Route::post('/tickets/{servicepointTicket}/unlock', function(\Platform\Servicepoint\Models\ServicepointTicket $servicepointTicket) {
+    if ($servicepointTicket->isLocked() && $servicepointTicket->locked_by_user_id === \Illuminate\Support\Facades\Auth::id()) {
+        $servicepointTicket->unlock();
     }
     return response()->noContent();
 })->name('servicepoint.tickets.unlock');
 
 Route::get('/slas', SlaIndex::class)->name('servicepoint.slas.index');
-Route::get('/slas/{helpdeskBoardSla}', SlaShow::class)->name('servicepoint.slas.show');
+Route::get('/slas/{servicepointBoardSla}', SlaShow::class)->name('servicepoint.slas.show');
 
 // Board-Health (Snapshot-Detail-Sicht pro Board)
-Route::get('/boards/{helpdeskBoard}/health', \Platform\Servicepoint\Livewire\BoardHealth::class)
+Route::get('/boards/{servicepointBoard}/health', \Platform\Servicepoint\Livewire\BoardHealth::class)
     ->name('servicepoint.boards.health');
 
 // Health-Index (teamweite Board-Snapshot-Aggregat-Sicht)
 Route::get('/health-index', \Platform\Servicepoint\Livewire\HealthIndex::class)
     ->name('servicepoint.health-index');
 
-// Embedded Teams Config (Helpdesk) – Platzhalter
+// Embedded Teams Config (Servicepoint) – Platzhalter
 Route::get('/embedded/teams/config', function() {
     return view('servicepoint::embedded.teams-config');
 })->name('servicepoint.embedded.teams.config');

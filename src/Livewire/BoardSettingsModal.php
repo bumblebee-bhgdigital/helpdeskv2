@@ -3,10 +3,10 @@
 namespace Platform\Servicepoint\Livewire;
 
 use Livewire\Component;
-use Platform\Servicepoint\Models\HelpdeskBoard;
-use Platform\Servicepoint\Models\HelpdeskBoardServiceHours;
-use Platform\Servicepoint\Models\HelpdeskBoardSla;
-use Platform\Servicepoint\Models\HelpdeskBoardErrorSettings;
+use Platform\Servicepoint\Models\ServicepointBoard;
+use Platform\Servicepoint\Models\ServicepointBoardServiceHours;
+use Platform\Servicepoint\Models\ServicepointBoardSla;
+use Platform\Servicepoint\Models\ServicepointBoardErrorSettings;
 use Platform\Crm\Models\CommsChannel;
 use Platform\Crm\Models\CommsChannelContext;
 use Illuminate\Support\Facades\Auth;
@@ -64,13 +64,13 @@ class BoardSettingsModal extends Component
     public function mount()
     {
         $this->modalShow = false;
-        $this->newServiceZeit['service_hours'] = \Platform\Servicepoint\Models\HelpdeskBoardServiceHours::getDefaultServiceHours();
+        $this->newServiceZeit['service_hours'] = \Platform\Servicepoint\Models\ServicepointBoardServiceHours::getDefaultServiceHours();
     }
 
     #[On('open-modal-board-settings')]
     public function openModalBoardSettings($boardId)
     {
-        $this->board = HelpdeskBoard::with(['serviceHours', 'sla', 'errorSettings'])->findOrFail($boardId);
+        $this->board = ServicepointBoard::with(['serviceHours', 'sla', 'errorSettings'])->findOrFail($boardId);
 
         // Teammitglieder holen
         $this->teamUsers = Auth::user()
@@ -83,7 +83,7 @@ class BoardSettingsModal extends Component
         $this->serviceHours = $this->board->serviceHours()->orderBy('order')->get();
         
         // Verfügbare SLAs laden (team-scoped)
-        $this->availableSlas = HelpdeskBoardSla::query()
+        $this->availableSlas = ServicepointBoardSla::query()
             ->where('is_active', true)
             ->when(Auth::check() && Auth::user()->currentTeam, function ($query) {
                 $query->where('team_id', Auth::user()->currentTeam->id);
@@ -122,7 +122,7 @@ class BoardSettingsModal extends Component
 
     public function loadErrorSettings(): void
     {
-        $this->errorSettings = HelpdeskBoardErrorSettings::getOrCreateForBoard($this->board);
+        $this->errorSettings = ServicepointBoardErrorSettings::getOrCreateForBoard($this->board);
     }
 
     public function saveErrorSettings(): void
@@ -138,7 +138,7 @@ class BoardSettingsModal extends Component
             return;
         }
 
-        $codes = $this->errorSettings->capture_codes ?? HelpdeskBoardErrorSettings::DEFAULT_CAPTURE_CODES;
+        $codes = $this->errorSettings->capture_codes ?? ServicepointBoardErrorSettings::DEFAULT_CAPTURE_CODES;
 
         if (in_array($code, $codes)) {
             $codes = array_values(array_diff($codes, [$code]));
@@ -156,7 +156,7 @@ class BoardSettingsModal extends Component
             return false;
         }
 
-        $codes = $this->errorSettings->capture_codes ?? HelpdeskBoardErrorSettings::DEFAULT_CAPTURE_CODES;
+        $codes = $this->errorSettings->capture_codes ?? ServicepointBoardErrorSettings::DEFAULT_CAPTURE_CODES;
 
         return in_array($code, $codes);
     }
@@ -188,7 +188,7 @@ class BoardSettingsModal extends Component
         }
 
         $this->linkedChannelIds = CommsChannelContext::query()
-            ->where('context_model', HelpdeskBoard::class)
+            ->where('context_model', ServicepointBoard::class)
             ->where('context_model_id', $this->board->id)
             ->pluck('comms_channel_id')
             ->toArray();
@@ -202,7 +202,7 @@ class BoardSettingsModal extends Component
 
         $existing = CommsChannelContext::query()
             ->where('comms_channel_id', $channelId)
-            ->where('context_model', HelpdeskBoard::class)
+            ->where('context_model', ServicepointBoard::class)
             ->where('context_model_id', $this->board->id)
             ->first();
 
@@ -211,7 +211,7 @@ class BoardSettingsModal extends Component
         } else {
             CommsChannelContext::create([
                 'comms_channel_id' => $channelId,
-                'context_model' => HelpdeskBoard::class,
+                'context_model' => ServicepointBoard::class,
                 'context_model_id' => $this->board->id,
             ]);
         }
@@ -221,7 +221,7 @@ class BoardSettingsModal extends Component
 
     public function addServiceHours()
     {
-        $serviceHours = new HelpdeskBoardServiceHours();
+        $serviceHours = new ServicepointBoardServiceHours();
         $serviceHours->servicepoint_board_id = $this->board->id;
         $serviceHours->name = $this->newServiceZeit['name'];
         $serviceHours->description = $this->newServiceZeit['description'];
@@ -240,7 +240,7 @@ class BoardSettingsModal extends Component
 
     public function deleteServiceHours($serviceHoursId)
     {
-        $serviceHours = HelpdeskBoardServiceHours::find($serviceHoursId);
+        $serviceHours = ServicepointBoardServiceHours::find($serviceHoursId);
         if ($serviceHours && $serviceHours->servicepoint_board_id == $this->board->id) {
             $serviceHours->delete();
             $this->serviceHours = $this->board->serviceHours()->orderBy('order')->get();

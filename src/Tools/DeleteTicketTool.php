@@ -8,13 +8,13 @@ use Platform\Core\Contracts\ToolContext;
 use Platform\Core\Contracts\ToolMetadataContract;
 use Platform\Core\Contracts\ToolResult;
 use Platform\Core\Tools\Concerns\HasStandardizedWriteOperations;
-use Platform\Servicepoint\Models\HelpdeskTicket;
-use Platform\Servicepoint\Tools\Concerns\ResolvesHelpdeskTeam;
+use Platform\Servicepoint\Models\ServicepointTicket;
+use Platform\Servicepoint\Tools\Concerns\ResolvesServicepointTeam;
 
 class DeleteTicketTool implements ToolContract, ToolMetadataContract
 {
     use HasStandardizedWriteOperations;
-    use ResolvesHelpdeskTeam;
+    use ResolvesServicepointTeam;
 
     public function getName(): string
     {
@@ -62,11 +62,11 @@ class DeleteTicketTool implements ToolContract, ToolMetadataContract
                 return ToolResult::error('CONFIRMATION_REQUIRED', 'Bitte bestätige mit confirm: true.');
             }
 
-            $found = $this->validateAndFindModel($arguments, $context, 'ticket_id', HelpdeskTicket::class, 'NOT_FOUND', 'Ticket nicht gefunden.');
+            $found = $this->validateAndFindModel($arguments, $context, 'ticket_id', ServicepointTicket::class, 'NOT_FOUND', 'Ticket nicht gefunden.');
             if ($found['error']) {
                 return $found['error'];
             }
-            /** @var HelpdeskTicket $ticket */
+            /** @var ServicepointTicket $ticket */
             $ticket = $found['model'];
 
             if ((int)$ticket->team_id !== $teamId) {

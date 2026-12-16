@@ -1,12 +1,12 @@
 <x-ui-page>
     <x-slot name="navbar">
-        <x-ui-page-navbar title="{{ $helpdeskBoard->name }}" />
+        <x-ui-page-navbar title="{{ $servicepointBoard->name }}" />
     </x-slot>
 
     <x-slot name="actionbar">
         <x-ui-page-actionbar :breadcrumbs="[
-            ['label' => 'Helpdesk', 'href' => route('servicepoint.dashboard'), 'icon' => 'lifebuoy'],
-            ['label' => $helpdeskBoard->name],
+            ['label' => 'Servicepoint', 'href' => route('servicepoint.dashboard'), 'icon' => 'lifebuoy'],
+            ['label' => $servicepointBoard->name],
         ]">
             <x-slot name="left">
                 {{-- Health-Pille — Klick-Einstieg zur Board-Health-Detail-Sicht --}}
@@ -27,7 +27,7 @@
                             'backlog' => 'Backlog', 'sla' => 'SLA', 'escalation' => 'Eskalation', 'workload' => 'Workload', default => null,
                         };
                     @endphp
-                    <a href="{{ route('servicepoint.boards.health', $helpdeskBoard) }}"
+                    <a href="{{ route('servicepoint.boards.health', $servicepointBoard) }}"
                        wire:navigate
                        title="Snapshot {{ optional($latestSnapshot->taken_on)->format('d.m.Y') }} · Health {{ $hs ?? '–' }} ({{ $hc }}) · Confidence {{ $latestSnapshot->confidence_score }}%"
                        class="group inline-flex items-stretch h-9 rounded-lg border {{ $t['border'] }} {{ $t['bg'] }} {{ $t['hover'] }} text-[12px] {{ $t['fg'] }} font-medium overflow-hidden shadow-sm transition-all hover:shadow-md">
@@ -44,7 +44,7 @@
                         </span>
                     </a>
                 @else
-                    <a href="{{ route('servicepoint.boards.health', $helpdeskBoard) }}"
+                    <a href="{{ route('servicepoint.boards.health', $servicepointBoard) }}"
                        wire:navigate
                        title="Noch kein Snapshot vorhanden"
                        class="inline-flex items-center gap-1.5 px-3 h-9 rounded-lg border border-dashed border-gray-300 bg-white hover:bg-gray-50 text-[12px] text-gray-500 hover:text-gray-700 transition-colors">
@@ -54,12 +54,12 @@
                     </a>
                 @endif
 
-                <button type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-gray-400 hover:text-gray-700 hover:bg-gray-100 transition-colors text-[13px]" x-data @click="$dispatch('open-modal-board-settings', { boardId: {{ $helpdeskBoard->id }} })">
+                <button type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-gray-400 hover:text-gray-700 hover:bg-gray-100 transition-colors text-[13px]" x-data @click="$dispatch('open-modal-board-settings', { boardId: {{ $servicepointBoard->id }} })">
                     @svg('heroicon-o-cog-6-tooth', 'w-4 h-4')
                     <span>Einstellungen</span>
                 </button>
             </x-slot>
-            @can('update', $helpdeskBoard)
+            @can('update', $servicepointBoard)
                 <button type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-gray-400 hover:text-gray-700 hover:bg-gray-100 transition-colors text-[13px]" wire:click="createBoardSlot">
                     @svg('heroicon-o-square-2-stack', 'w-4 h-4')
                     <span>Spalte</span>
@@ -73,8 +73,8 @@
             <div class="p-4 space-y-5">
                 {{-- Board-Info --}}
                 <div>
-                    <h3 class="text-sm font-semibold text-gray-900 mb-2">{{ $helpdeskBoard->name }}</h3>
-                    <div class="text-[13px] text-gray-500">{{ $helpdeskBoard->description ?? 'Keine Beschreibung' }}</div>
+                    <h3 class="text-sm font-semibold text-gray-900 mb-2">{{ $servicepointBoard->name }}</h3>
+                    <div class="text-[13px] text-gray-500">{{ $servicepointBoard->description ?? 'Keine Beschreibung' }}</div>
                 </div>
 
                 {{-- Ansicht --}}
@@ -173,7 +173,7 @@
                     </span>
                 </x-slot>
                 <x-slot name="headerActions">
-                    @can('update', $helpdeskBoard)
+                    @can('update', $servicepointBoard)
                         @if(!$isBacklog)
                             <button
                                 wire:click="createTicket('{{ $column->id }}')"

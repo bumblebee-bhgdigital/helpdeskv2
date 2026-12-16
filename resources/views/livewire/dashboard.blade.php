@@ -1,11 +1,11 @@
 <x-ui-page>
     <x-slot name="navbar">
-        <x-ui-page-navbar title="Helpdesk" />
+        <x-ui-page-navbar title="Servicepoint" />
     </x-slot>
 
     <x-slot name="actionbar">
         <x-ui-page-actionbar :breadcrumbs="[
-            ['label' => 'Helpdesk', 'icon' => 'lifebuoy'],
+            ['label' => 'Servicepoint', 'icon' => 'lifebuoy'],
         ]" />
     </x-slot>
 
@@ -185,7 +185,7 @@
     <!-- Board-Übersicht -->
     <section class="bg-white rounded-lg border border-gray-200">
         <div class="px-4 py-3 border-b border-gray-200">
-            <h3 class="text-sm font-semibold text-gray-900">Meine aktiven Helpdesk Boards</h3>
+            <h3 class="text-sm font-semibold text-gray-900">Meine aktiven Servicepoint Boards</h3>
             <p class="text-[13px] text-gray-400 mt-1">Top 5 Boards nach offenen Tickets</p>
         </div>
 
@@ -221,7 +221,7 @@
                 <div class="text-center py-8">
                     <x-heroicon-o-folder class="w-12 h-12 text-gray-300 mx-auto mb-4"/>
                     <h4 class="text-[13px] font-medium text-gray-900 mb-2">Keine aktiven Boards</h4>
-                    <p class="text-[13px] text-gray-400">Du hast noch keine Helpdesk Boards oder bist in keinem Board zuständig.</p>
+                    <p class="text-[13px] text-gray-400">Du hast noch keine Servicepoint Boards oder bist in keinem Board zuständig.</p>
                 </div>
             @endif
         </div>

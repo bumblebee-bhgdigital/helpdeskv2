@@ -7,10 +7,10 @@ use Platform\Core\Contracts\ToolContext;
 use Platform\Core\Contracts\ToolContract;
 use Platform\Core\Contracts\ToolMetadataContract;
 use Platform\Core\Contracts\ToolResult;
-use Platform\Servicepoint\Models\HelpdeskBoardSnapshot;
+use Platform\Servicepoint\Models\ServicepointBoardSnapshot;
 
 /**
- * Aggregat-Sicht: juengste Snapshots aller Helpdesk-Boards im Team.
+ * Aggregat-Sicht: juengste Snapshots aller Servicepoint-Boards im Team.
  * Liefert Verteilungen (Ampel/Achsen/Confidence/SLA-Coverage) plus
  * Top-N worst-health und Top-N low-confidence.
  */
@@ -59,7 +59,7 @@ class ListBoardSnapshotsSummaryTool implements ToolContract, ToolMetadataContrac
                 )')
                 ->pluck('a.id');
 
-            $latest = HelpdeskBoardSnapshot::with('board:id,name')
+            $latest = ServicepointBoardSnapshot::with('board:id,name')
                 ->whereIn('id', $latestIds)
                 ->get();
 
@@ -142,7 +142,7 @@ class ListBoardSnapshotsSummaryTool implements ToolContract, ToolMetadataContrac
         }
     }
 
-    private function compact(HelpdeskBoardSnapshot $s): array
+    private function compact(ServicepointBoardSnapshot $s): array
     {
         return [
             'board_id' => $s->servicepoint_board_id,

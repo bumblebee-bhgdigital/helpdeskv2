@@ -6,7 +6,7 @@ use Platform\Servicepoint\Http\Controllers\Api\BoardDatawarehouseController;
 use Platform\Servicepoint\Http\Controllers\Api\GithubRepositoryTicketController;
 
 /**
- * Helpdesk API Routes
+ * Servicepoint API Routes
  * 
  * Datawarehouse-Endpunkte für Tickets und Boards
  */

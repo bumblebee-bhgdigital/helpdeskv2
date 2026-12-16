@@ -2,7 +2,7 @@
 
 namespace Platform\Servicepoint\Contracts;
 
-use Platform\Servicepoint\Models\HelpdeskErrorOccurrence;
+use Platform\Servicepoint\Models\ServicepointErrorOccurrence;
 use Throwable;
 
 interface ErrorTrackerContract
@@ -12,9 +12,9 @@ interface ErrorTrackerContract
      *
      * @param Throwable $e Die aufgetretene Exception
      * @param array $context Zusätzlicher Kontext (http_code, url, user_id, etc.)
-     * @return HelpdeskErrorOccurrence|null Die erstellte oder aktualisierte Occurrence
+     * @return ServicepointErrorOccurrence|null Die erstellte oder aktualisierte Occurrence
      */
-    public function capture(Throwable $e, array $context = []): ?HelpdeskErrorOccurrence;
+    public function capture(Throwable $e, array $context = []): ?ServicepointErrorOccurrence;
 
     /**
      * Findet alle offenen Occurrences für ein Board

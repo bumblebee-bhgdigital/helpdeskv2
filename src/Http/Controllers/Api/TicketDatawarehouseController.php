@@ -3,7 +3,7 @@
 namespace Platform\Servicepoint\Http\Controllers\Api;
 
 use Platform\Core\Http\Controllers\ApiController;
-use Platform\Servicepoint\Models\HelpdeskTicket;
+use Platform\Servicepoint\Models\ServicepointTicket;
 use Platform\Core\Models\Team;
 use Illuminate\Http\Request;
 use Carbon\Carbon;
@@ -24,7 +24,7 @@ class TicketDatawarehouseController extends ApiController
      */
     public function index(Request $request)
     {
-        $query = HelpdeskTicket::query();
+        $query = ServicepointTicket::query();
 
         // ===== FILTER =====
         $this->applyFilters($query, $request);
@@ -49,7 +49,7 @@ class TicketDatawarehouseController extends ApiController
         // ===== PAGINATION =====
         $perPage = min($request->get('per_page', 100), 1000); // Max 1000 pro Seite
         // Board- und Team-Relationen laden für Namen
-        $query->with('helpdeskBoard:id,name', 'team:id,name', 'userInCharge:id,name,email');
+        $query->with('servicepointBoard:id,name', 'team:id,name', 'userInCharge:id,name,email');
         $tickets = $query->paginate($perPage);
 
         // ===== FORMATTING =====
@@ -69,7 +69,7 @@ class TicketDatawarehouseController extends ApiController
                 'user_in_charge_id' => $ticket->user_in_charge_id,
                 'user_in_charge_name' => $ticket->userInCharge?->name, // User in Charge Name
                 'servicepoint_board_id' => $ticket->servicepoint_board_id,
-                'servicepoint_board_name' => $ticket->helpdeskBoard?->name, // Board-Name mitliefern
+                'servicepoint_board_name' => $ticket->servicepointBoard?->name, // Board-Name mitliefern
                 'servicepoint_board_slot_id' => $ticket->servicepoint_board_slot_id,
                 'servicepoint_ticket_group_id' => $ticket->servicepoint_ticket_group_id,
                 'is_done' => $ticket->is_done,
@@ -424,7 +424,7 @@ class TicketDatawarehouseController extends ApiController
     public function health(Request $request)
     {
         try {
-            $example = HelpdeskTicket::with('helpdeskBoard:id,name', 'team:id,name', 'userInCharge:id,name,email')
+            $example = ServicepointTicket::with('servicepointBoard:id,name', 'team:id,name', 'userInCharge:id,name,email')
                 ->orderBy('created_at', 'desc')
                 ->first();
 
@@ -448,7 +448,7 @@ class TicketDatawarehouseController extends ApiController
                 'user_in_charge_id' => $example->user_in_charge_id,
                 'user_in_charge_name' => $example->userInCharge?->name,
                 'servicepoint_board_id' => $example->servicepoint_board_id,
-                'servicepoint_board_name' => $example->helpdeskBoard?->name,
+                'servicepoint_board_name' => $example->servicepointBoard?->name,
                 'is_done' => $example->is_done,
                 'done_at' => $example->done_at?->toIso8601String(),
                 'due_date' => $example->due_date?->format('Y-m-d'),

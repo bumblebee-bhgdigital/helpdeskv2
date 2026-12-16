@@ -8,7 +8,7 @@
   "extra": {
     "laravel": {
       "providers": [
-        "Platform\\Servicepoint\\HelpdeskServiceProvider"
+        "Platform\\Servicepoint\\ServicepointServiceProvider"
       ]
     }
   }

@@ -10,16 +10,16 @@ use Platform\Core\Contracts\ToolResult;
 use Platform\Core\Tools\Concerns\HasStandardizedWriteOperations;
 use Platform\Servicepoint\Enums\TicketPriority;
 use Platform\Servicepoint\Enums\TicketStoryPoints;
-use Platform\Servicepoint\Models\HelpdeskBoard;
-use Platform\Servicepoint\Models\HelpdeskBoardSlot;
-use Platform\Servicepoint\Models\HelpdeskTicket;
-use Platform\Servicepoint\Models\HelpdeskTicketGroup;
-use Platform\Servicepoint\Tools\Concerns\ResolvesHelpdeskTeam;
+use Platform\Servicepoint\Models\ServicepointBoard;
+use Platform\Servicepoint\Models\ServicepointBoardSlot;
+use Platform\Servicepoint\Models\ServicepointTicket;
+use Platform\Servicepoint\Models\ServicepointTicketGroup;
+use Platform\Servicepoint\Tools\Concerns\ResolvesServicepointTeam;
 
 class CreateTicketTool implements ToolContract, ToolMetadataContract
 {
     use HasStandardizedWriteOperations;
-    use ResolvesHelpdeskTeam;
+    use ResolvesServicepointTeam;
 
     public function getName(): string
     {
@@ -85,7 +85,7 @@ class CreateTicketTool implements ToolContract, ToolMetadataContract
             }
             $teamId = (int)$resolved['team_id'];
 
-            Gate::forUser($context->user)->authorize('create', HelpdeskTicket::class);
+            Gate::forUser($context->user)->authorize('create', ServicepointTicket::class);
 
             $title = trim((string)($arguments['title'] ?? ''));
             if ($title === '') {
@@ -147,7 +147,7 @@ class CreateTicketTool implements ToolContract, ToolMetadataContract
 
             $board = null;
             if ($boardId) {
-                $board = HelpdeskBoard::query()->where('team_id', $teamId)->find($boardId);
+                $board = ServicepointBoard::query()->where('team_id', $teamId)->find($boardId);
                 if (!$board) {
                     return ToolResult::error('VALIDATION_ERROR', 'Ungültiger board_id (nicht gefunden oder kein Zugriff).');
                 }
@@ -155,14 +155,14 @@ class CreateTicketTool implements ToolContract, ToolMetadataContract
             }
 
             if ($slotId) {
-                $slot = HelpdeskBoardSlot::query()->find($slotId);
+                $slot = ServicepointBoardSlot::query()->find($slotId);
                 if (!$slot || ($board && (int)$slot->servicepoint_board_id !== (int)$board->id)) {
                     return ToolResult::error('VALIDATION_ERROR', 'Ungültiger slot_id (nicht gefunden oder nicht im Board).');
                 }
             }
 
             if ($groupId) {
-                $group = HelpdeskTicketGroup::query()->where('team_id', $teamId)->find($groupId);
+                $group = ServicepointTicketGroup::query()->where('team_id', $teamId)->find($groupId);
                 if (!$group) {
                     return ToolResult::error('VALIDATION_ERROR', 'Ungültiger group_id (nicht gefunden oder kein Zugriff).');
                 }
@@ -177,7 +177,7 @@ class CreateTicketTool implements ToolContract, ToolMetadataContract
                 $dod = self::parseDod($arguments['dod']);
             }
 
-            $ticket = HelpdeskTicket::create([
+            $ticket = ServicepointTicket::create([
                 'team_id' => $teamId,
                 'user_id' => $context->user?->id,
                 'user_in_charge_id' => !empty($arguments['user_in_charge_id']) ? (int)$arguments['user_in_charge_id'] : null,

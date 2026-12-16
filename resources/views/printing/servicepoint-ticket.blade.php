@@ -1,5 +1,5 @@
 @php
-    /** @var \Platform\Servicepoint\Models\HelpdeskTicket $printable */
+    /** @var \Platform\Servicepoint\Models\ServicepointTicket $printable */
     /** @var \Platform\Printing\Models\PrintJob $job */
     
     // Bon-Drucker optimierte Formatierung
@@ -31,8 +31,8 @@
 @if($printable->userInCharge)
 {{ str_pad('Zugewiesen:', 15, ' ') }}{{ Str::limit($printable->userInCharge->name, $width - 15) }}
 @endif
-@if($printable->helpdeskBoard)
-{{ str_pad('Board:', 15, ' ') }}{{ Str::limit($printable->helpdeskBoard->name, $width - 15) }}
+@if($printable->servicepointBoard)
+{{ str_pad('Board:', 15, ' ') }}{{ Str::limit($printable->servicepointBoard->name, $width - 15) }}
 @endif
 
 @if($printable->sla)

@@ -4,8 +4,8 @@ namespace Platform\Servicepoint\Livewire;
 
 use Livewire\Component;
 use Illuminate\Support\Facades\Auth;
-use Platform\Servicepoint\Models\HelpdeskTicket;
-use Platform\Servicepoint\Models\HelpdeskBoard;
+use Platform\Servicepoint\Models\ServicepointTicket;
+use Platform\Servicepoint\Models\ServicepointBoard;
 use Carbon\Carbon;
 
 class Dashboard extends Component
@@ -20,13 +20,13 @@ class Dashboard extends Component
         $endOfMonth = now()->endOfMonth();
 
         // === BOARDS (nur Team-Boards) ===
-        $boards = HelpdeskBoard::withStale()->where('team_id', $team->id)->orderBy('name')->get();
+        $boards = ServicepointBoard::withStale()->where('team_id', $team->id)->orderBy('name')->get();
         $activeBoards = $boards->count();
         $totalBoards = $boards->count();
 
         if ($this->perspective === 'personal') {
             // === PERSÖNLICHE TICKETS ===
-            $myTickets = HelpdeskTicket::withStale()
+            $myTickets = ServicepointTicket::withStale()
                 ->where('user_in_charge_id', $user->id)
                 ->where('team_id', $team->id)
                 ->get();
@@ -40,13 +40,13 @@ class Dashboard extends Component
                 ->count();
 
             // === PERSÖNLICHE MONATLICHE PERFORMANCE ===
-            $monthlyCreatedTickets = HelpdeskTicket::withStale()
+            $monthlyCreatedTickets = ServicepointTicket::withStale()
                 ->where('team_id', $team->id)
                 ->where('user_in_charge_id', $user->id)
                 ->whereDate('created_at', '>=', $startOfMonth)
                 ->count();
 
-            $monthlyCompletedTickets = HelpdeskTicket::withStale()
+            $monthlyCompletedTickets = ServicepointTicket::withStale()
                 ->where('team_id', $team->id)
                 ->where('user_in_charge_id', $user->id)
                 ->whereDate('done_at', '>=', $startOfMonth)
@@ -94,7 +94,7 @@ class Dashboard extends Component
 
         } else {
             // === TEAM-TICKETS ===
-            $teamTickets = HelpdeskTicket::withStale()
+            $teamTickets = ServicepointTicket::withStale()
                 ->where('team_id', $team->id)
                 ->get();
 
@@ -107,12 +107,12 @@ class Dashboard extends Component
                 ->count();
 
             // === TEAM MONATLICHE PERFORMANCE ===
-            $monthlyCreatedTickets = HelpdeskTicket::withStale()
+            $monthlyCreatedTickets = ServicepointTicket::withStale()
                 ->where('team_id', $team->id)
                 ->whereDate('created_at', '>=', $startOfMonth)
                 ->count();
 
-            $monthlyCompletedTickets = HelpdeskTicket::withStale()
+            $monthlyCompletedTickets = ServicepointTicket::withStale()
                 ->where('team_id', $team->id)
                 ->whereDate('done_at', '>=', $startOfMonth)
                 ->count();
@@ -162,11 +162,11 @@ class Dashboard extends Component
         $perspective = $this->perspective;
         $activeBoardsList = $boards->map(function ($board) use ($user, $perspective) {
             if ($perspective === 'personal') {
-                $boardTickets = HelpdeskTicket::where('servicepoint_board_id', $board->id)
+                $boardTickets = ServicepointTicket::where('servicepoint_board_id', $board->id)
                     ->where('user_in_charge_id', $user->id)
                     ->get();
             } else {
-                $boardTickets = HelpdeskTicket::where('servicepoint_board_id', $board->id)->get();
+                $boardTickets = ServicepointTicket::where('servicepoint_board_id', $board->id)->get();
             }
             
             return [

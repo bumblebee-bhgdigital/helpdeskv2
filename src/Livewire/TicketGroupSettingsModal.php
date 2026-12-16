@@ -3,7 +3,7 @@
 namespace Platform\Servicepoint\Livewire;
 
 use Livewire\Component;
-use Platform\Servicepoint\Models\HelpdeskTicketGroup;
+use Platform\Servicepoint\Models\ServicepointTicketGroup;
 use Livewire\Attributes\On; 
 
 class TicketGroupSettingsModal extends Component
@@ -21,7 +21,7 @@ class TicketGroupSettingsModal extends Component
     #[On('open-modal-ticket-group-settings')] 
     public function openModalTicketGroupSettings($ticketGroupId)
     {
-        $this->ticketGroup = HelpdeskTicketGroup::findOrFail($ticketGroupId);
+        $this->ticketGroup = ServicepointTicketGroup::findOrFail($ticketGroupId);
         $this->modalShow = true;
     }
 

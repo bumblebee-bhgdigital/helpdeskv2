@@ -5,9 +5,9 @@
 
     <x-slot name="actionbar">
         <x-ui-page-actionbar :breadcrumbs="array_filter([
-            ['label' => 'Helpdesk', 'href' => route('servicepoint.dashboard'), 'icon' => 'lifebuoy'],
+            ['label' => 'Servicepoint', 'href' => route('servicepoint.dashboard'), 'icon' => 'lifebuoy'],
             ['label' => 'Meine Tickets', 'href' => route('servicepoint.my-tickets')],
-            $ticket->helpdeskBoard ? ['label' => $ticket->helpdeskBoard->name, 'href' => route('servicepoint.boards.show', $ticket->helpdeskBoard)] : null,
+            $ticket->servicepointBoard ? ['label' => $ticket->servicepointBoard->name, 'href' => route('servicepoint.boards.show', $ticket->servicepointBoard)] : null,
             ['label' => Str::limit($ticket->title, 40)],
         ])">
             {{-- Kontakt: öffnet das Kontakt-Modal (reine Lese-Info, für alle Betrachter sichtbar) --}}
@@ -404,10 +404,10 @@
                         @svg('heroicon-o-clock', 'w-4 h-4')
                         {{ $ticket->created_at->format('d.m.Y H:i') }}
                     </span>
-                    @if($ticket->helpdeskBoard)
+                    @if($ticket->servicepointBoard)
                         <span class="flex items-center gap-1.5">
                             @svg('heroicon-o-rectangle-stack', 'w-4 h-4')
-                            {{ $ticket->helpdeskBoard->name }}
+                            {{ $ticket->servicepointBoard->name }}
                         </span>
                     @endif
                     @if($ticket->due_date)

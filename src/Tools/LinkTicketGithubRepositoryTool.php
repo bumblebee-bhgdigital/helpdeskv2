@@ -9,8 +9,8 @@ use Platform\Core\Contracts\ToolContext;
 use Platform\Core\Contracts\ToolResult;
 use Platform\Core\Contracts\ToolMetadataContract;
 use Platform\Core\Tools\Concerns\HasStandardizedWriteOperations;
-use Platform\Servicepoint\Models\HelpdeskTicket;
-use Platform\Servicepoint\Tools\Concerns\ResolvesHelpdeskTeam;
+use Platform\Servicepoint\Models\ServicepointTicket;
+use Platform\Servicepoint\Tools\Concerns\ResolvesServicepointTeam;
 use Platform\Integrations\Models\IntegrationsGithubRepository;
 use Platform\Integrations\Services\IntegrationAccountLinkService;
 
@@ -20,7 +20,7 @@ use Platform\Integrations\Services\IntegrationAccountLinkService;
 class LinkTicketGithubRepositoryTool implements ToolContract, ToolMetadataContract
 {
     use HasStandardizedWriteOperations;
-    use ResolvesHelpdeskTeam;
+    use ResolvesServicepointTeam;
 
     public function getName(): string
     {
@@ -61,7 +61,7 @@ class LinkTicketGithubRepositoryTool implements ToolContract, ToolMetadataContra
                 $arguments,
                 $context,
                 'ticket_id',
-                HelpdeskTicket::class,
+                ServicepointTicket::class,
                 'TICKET_NOT_FOUND',
                 'Das angegebene Ticket wurde nicht gefunden.'
             );
@@ -70,7 +70,7 @@ class LinkTicketGithubRepositoryTool implements ToolContract, ToolMetadataContra
                 return $validation['error'];
             }
 
-            /** @var HelpdeskTicket $ticket */
+            /** @var ServicepointTicket $ticket */
             $ticket = $validation['model'];
 
             // Policy prüfen - User muss Ticket bearbeiten dürfen

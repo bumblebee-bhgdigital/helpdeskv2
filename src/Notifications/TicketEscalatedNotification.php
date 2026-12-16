@@ -6,15 +6,15 @@ use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
-use Platform\Servicepoint\Models\{HelpdeskTicket, HelpdeskTicketEscalation};
+use Platform\Servicepoint\Models\{ServicepointTicket, ServicepointTicketEscalation};
 
 class TicketEscalatedNotification extends Notification implements ShouldQueue
 {
     use Queueable;
 
     public function __construct(
-        public HelpdeskTicket $ticket,
-        public HelpdeskTicketEscalation $escalation
+        public ServicepointTicket $ticket,
+        public ServicepointTicketEscalation $escalation
     ) {}
 
     public function via($notifiable): array
@@ -25,7 +25,7 @@ class TicketEscalatedNotification extends Notification implements ShouldQueue
     public function toMail($notifiable): MailMessage
     {
         $escalationLevel = $this->escalation->escalation_level;
-        $boardName = $this->ticket->helpdeskBoard?->name ?? 'Unbekanntes Board';
+        $boardName = $this->ticket->servicepointBoard?->name ?? 'Unbekanntes Board';
         
         return (new MailMessage)
             ->subject("🚨 Ticket eskaliert: {$this->ticket->title}")
@@ -53,7 +53,7 @@ class TicketEscalatedNotification extends Notification implements ShouldQueue
             })
             ->action('Ticket anzeigen', route('servicepoint.tickets.show', $this->ticket))
             ->line("Bitte überprüfen Sie das Ticket und ergreifen Sie entsprechende Maßnahmen.")
-            ->salutation("Mit freundlichen Grüßen,\nIhr Helpdesk-System");
+            ->salutation("Mit freundlichen Grüßen,\nIhr Servicepoint-System");
     }
 
     public function toArray($notifiable): array
@@ -64,7 +64,7 @@ class TicketEscalatedNotification extends Notification implements ShouldQueue
             'escalation_level' => $this->escalation->escalation_level->value,
             'escalation_reason' => $this->escalation->reason,
             'escalated_at' => $this->escalation->escalated_at->toISOString(),
-            'board_name' => $this->ticket->helpdeskBoard?->name,
+            'board_name' => $this->ticket->servicepointBoard?->name,
         ];
     }
 }

@@ -1,4 +1,4 @@
-# CONTEXT — Helpdesk
+# CONTEXT — Servicepoint
 
 Glossar der Domänensprache dieses Moduls. Reine Begriffsklärung, keine Implementierungsdetails.
 

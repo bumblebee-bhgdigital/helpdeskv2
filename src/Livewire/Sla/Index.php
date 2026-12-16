@@ -4,8 +4,8 @@ namespace Platform\Servicepoint\Livewire\Sla;
 
 use Livewire\Component;
 use Livewire\WithPagination;
-use Platform\Servicepoint\Models\HelpdeskBoardSla;
-use Platform\Servicepoint\Models\HelpdeskBoard;
+use Platform\Servicepoint\Models\ServicepointBoardSla;
+use Platform\Servicepoint\Models\ServicepointBoard;
 use Illuminate\Support\Facades\Auth;
 
 class Index extends Component
@@ -79,13 +79,13 @@ class Index extends Component
     {
         $this->validate();
 
-        $sla = new HelpdeskBoardSla();
+        $sla = new ServicepointBoardSla();
         $sla->name = $this->name;
         $sla->description = $this->description;
         $sla->is_active = $this->is_active;
         $sla->response_time_hours = $this->response_time_hours;
         $sla->resolution_time_hours = $this->resolution_time_hours;
-        $sla->order = HelpdeskBoardSla::max('order') + 1;
+        $sla->order = ServicepointBoardSla::max('order') + 1;
         $sla->save();
 
         $this->closeCreateModal();
@@ -94,7 +94,7 @@ class Index extends Component
 
     public function render()
     {
-        $slas = HelpdeskBoardSla::query()
+        $slas = ServicepointBoardSla::query()
             ->when(Auth::check() && Auth::user()->currentTeam, function ($query) {
                 $query->where('team_id', Auth::user()->currentTeam->id);
             })

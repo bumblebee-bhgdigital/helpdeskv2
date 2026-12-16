@@ -7,7 +7,7 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Log;
 use Livewire\Attributes\Computed;
 use Platform\Core\Livewire\Concerns\WithExtraFields;
-use Platform\Servicepoint\Models\HelpdeskTicket;
+use Platform\Servicepoint\Models\ServicepointTicket;
 use Platform\Notifications\Models\NotificationsNotice;
 
 class Ticket extends Component
@@ -38,11 +38,11 @@ class Ticket extends Component
         'ticket.servicepoint_board_id' => 'nullable|integer',
     ];
 
-    public function mount(HelpdeskTicket $helpdeskTicket)
+    public function mount(ServicepointTicket $servicepointTicket)
     {
-        $this->authorize('view', $helpdeskTicket);
-        $this->ticket = $helpdeskTicket;
-        $this->ticket->load(['helpdeskBoard.sla', 'userInCharge', 'user']);
+        $this->authorize('view', $servicepointTicket);
+        $this->ticket = $servicepointTicket;
+        $this->ticket->load(['servicepointBoard.sla', 'userInCharge', 'user']);
 
         // Staleness-Tracking
         $this->ticket->recordView();
@@ -57,8 +57,8 @@ class Ticket extends Component
 
         // Mark ticket notifications as read for this user
         if (class_exists(NotificationsNotice::class)) {
-            NotificationsNotice::where('noticable_type', $helpdeskTicket->getMorphClass())
-                ->where('noticable_id', $helpdeskTicket->id)
+            NotificationsNotice::where('noticable_type', $servicepointTicket->getMorphClass())
+                ->where('noticable_id', $servicepointTicket->id)
                 ->where('user_id', Auth::id())
                 ->whereNull('read_at')
                 ->update(['read_at' => now()]);
@@ -177,7 +177,7 @@ class Ticket extends Component
             return collect();
         }
 
-        return HelpdeskTicket::whereIn('id', $ticketIds)
+        return ServicepointTicket::whereIn('id', $ticketIds)
             ->where('team_id', $this->ticket->team_id)
             ->latest('created_at')
             ->limit(5)
@@ -210,10 +210,10 @@ class Ticket extends Component
     public function rendered()
     {
         // Extra-Fields-Kontext setzen (zeigt auf Board für Definitionen)
-        if ($this->ticket->helpdeskBoard) {
+        if ($this->ticket->servicepointBoard) {
             $this->dispatch('extrafields', [
-                'context_type' => get_class($this->ticket->helpdeskBoard),
-                'context_id' => $this->ticket->helpdeskBoard->id,
+                'context_type' => get_class($this->ticket->servicepointBoard),
+                'context_id' => $this->ticket->servicepointBoard->id,
             ]);
         }
 
@@ -221,7 +221,7 @@ class Ticket extends Component
         $this->dispatch('organization', [
             'context_type' => get_class($this->ticket),
             'context_id' => $this->ticket->id,
-            'linked_contexts' => $this->ticket->helpdeskBoard ? [['type' => get_class($this->ticket->helpdeskBoard), 'id' => $this->ticket->helpdeskBoard->id]] : [],
+            'linked_contexts' => $this->ticket->servicepointBoard ? [['type' => get_class($this->ticket->servicepointBoard), 'id' => $this->ticket->servicepointBoard->id]] : [],
             'allow_time_entry' => true,
             'allow_entities' => false,
             'allow_dimensions' => false,
@@ -248,7 +248,7 @@ class Ticket extends Component
                 'due_date' => $this->ticket->due_date?->toIso8601String(),
                 'story_points' => $this->ticket->story_points,
                 'is_done' => $this->ticket->is_done,
-                'board' => $this->ticket->helpdeskBoard?->name,
+                'board' => $this->ticket->servicepointBoard?->name,
             ],
         ]);
 
@@ -267,7 +267,7 @@ class Ticket extends Component
                 'due_date' => $this->ticket->due_date?->toIso8601String(),
                 'story_points' => $this->ticket->story_points,
                 'is_done' => $this->ticket->is_done,
-                'board' => $this->ticket->helpdeskBoard?->name,
+                'board' => $this->ticket->servicepointBoard?->name,
             ],
         ]);
     }
@@ -299,8 +299,8 @@ class Ticket extends Component
             $this->ticket->unlock();
         }
 
-        if ($this->ticket->helpdeskBoard) {
-            return $this->redirect(route('servicepoint.boards.show', $this->ticket->helpdeskBoard), navigate: true);
+        if ($this->ticket->servicepointBoard) {
+            return $this->redirect(route('servicepoint.boards.show', $this->ticket->servicepointBoard), navigate: true);
         }
 
         return $this->redirect(route('servicepoint.my-tickets'), navigate: true);
