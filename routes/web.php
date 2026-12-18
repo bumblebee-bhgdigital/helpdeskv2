@@ -18,6 +18,7 @@
  * @see Platform\Core\Routing\ModuleRouter für Details
  */
 
+use Platform\Servicepoint\Livewire\Board\Show as BoardShow;
 use Platform\Servicepoint\Livewire\Dashboard;
 use Platform\Servicepoint\Livewire\Health\Index as HealthIndex;
 use Platform\Servicepoint\Livewire\MyTickets;
@@ -37,6 +38,11 @@ Route::get('/', Dashboard::class)->name('servicepoint.dashboard');
 Route::get('/my-tickets', MyTickets::class)->name('servicepoint.my-tickets');
 Route::get('/slas', SlaIndex::class)->name('servicepoint.slas.index');
 Route::get('/health', HealthIndex::class)->name('servicepoint.health.index');
+
+/**
+ * Boards
+ */
+Route::get('/boards/{board}', BoardShow::class)->name('servicepoint.boards.show');
 
 /**
  * nx-Showcase Route
