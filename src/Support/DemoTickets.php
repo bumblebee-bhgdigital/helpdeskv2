@@ -32,6 +32,50 @@ class DemoTickets
         ];
     }
 
+    /**
+     * Beispiel-E-Mails eines Tickets (älteste zuerst). Tickets ohne eigenen
+     * Verlauf bekommen ihre Beschreibung als erste eingehende Mail.
+     */
+    public static function messages(array $ticket): array
+    {
+        $support = 'support@example.com';
+
+        if ($ticket['id'] === 2409) {
+            $sig = "Petra Sommer\nEinkauf\nBeispiel Handel GmbH\nMusterstraße 12 · 12345 Musterstadt\nTel. 01234 56789-0";
+            return [
+                ['in' => true, 'day' => 'Montag, 14. Dezember', 'time' => '14.12.2026, 08:47', 'from' => $ticket['email'], 'to' => $support, 'subject' => $ticket['title'],
+                    'body' => "Hallo zusammen,\n\nbei Sammelbestellungen im Bestellportal wird immer die alte Adresse der Zentrale als Lieferadresse übernommen. Zwei Lieferungen sind dadurch schon falsch angekommen.\n\nIm Screenshot sieht man die Bestellbestätigung:",
+                    'image' => ['kind' => 'screen', 'name' => 'bestellbestaetigung.png'], 'after' => 'Könnt ihr euch das bitte kurzfristig ansehen?', 'files' => [], 'signature' => $sig, 'sigBig' => true, 'quote' => null],
+                ['in' => false, 'day' => 'Montag, 14. Dezember', 'time' => '14.12.2026, 10:05', 'from' => $support, 'to' => $ticket['email'], 'subject' => 'Re: ' . $ticket['title'],
+                    'body' => "Hallo Frau Sommer,\n\ndanke für den Hinweis. Können Sie uns die Bestellnummern der beiden falschen Lieferungen schicken? Dann stellen wir den Fehler nach.\n\nViele Grüße\nMira Kaya",
+                    'image' => null, 'after' => null, 'files' => [], 'signature' => "IT-Support · support@example.com", 'sigBig' => false, 'quote' => "Am 14.12.2026 um 08:47 schrieb Petra Sommer:\n> bei Sammelbestellungen im Bestellportal wird immer die alte Adresse …"],
+                ['in' => true, 'day' => 'Montag, 14. Dezember', 'time' => '14.12.2026, 11:20', 'from' => $ticket['email'], 'to' => $support, 'subject' => 'Re: ' . $ticket['title'],
+                    'body' => "Gern, es sind die Bestellungen 4711 und 4718. Den Lieferschein der ersten hänge ich an.",
+                    'image' => null, 'after' => null, 'files' => ['Lieferschein_4711.pdf'], 'signature' => 'Von meinem Smartphone gesendet', 'sigBig' => false, 'quote' => "Am 14.12.2026 um 10:05 schrieb IT-Support:\n> Können Sie uns die Bestellnummern der beiden falschen Lieferungen schicken?"],
+                ['in' => false, 'day' => 'Dienstag, 15. Dezember', 'time' => '15.12.2026, 09:30', 'from' => $support, 'to' => $ticket['email'], 'cc' => 'einkauf@example.com', 'subject' => 'Re: ' . $ticket['title'],
+                    'body' => "Hallo Frau Sommer,\n\nwir konnten den Fehler nachstellen: Das Portal hat die Adresse aus einem alten Stammdatensatz gezogen. Das ist korrigiert. Machen Sie bitte eine Testbestellung und geben uns kurz Bescheid?\n\nViele Grüße\nMira Kaya",
+                    'image' => null, 'after' => null, 'files' => [], 'signature' => "IT-Support · support@example.com", 'sigBig' => false, 'quote' => null],
+                ['in' => true, 'day' => 'Heute', 'time' => 'Heute, 08:15', 'from' => $ticket['email'], 'to' => $support, 'subject' => 'Re: ' . $ticket['title'],
+                    'body' => "Guten Morgen,\n\ndie Testbestellung ging an die richtige Adresse. Nur bei der Filiale Nord steht auf dem Etikett noch die alte Anschrift, siehe Foto:",
+                    'image' => ['kind' => 'photo', 'name' => 'etikett.jpg'], 'after' => 'Viele Grüße', 'files' => ['Testbestellung_4730.pdf'], 'signature' => $sig, 'sigBig' => true, 'quote' => null],
+            ];
+        }
+
+        return [
+            ['in' => true, 'day' => 'Heute', 'time' => $ticket['age'], 'from' => $ticket['email'], 'to' => $support, 'subject' => $ticket['title'],
+                'body' => "Hallo,\n\n" . $ticket['description'] . "\n\nDanke und viele Grüße\n" . $ticket['contact'],
+                'image' => null, 'after' => null, 'files' => [], 'signature' => $ticket['contact'] . "\nBeispiel Handel GmbH", 'sigBig' => false, 'quote' => null],
+        ];
+    }
+
+    /** Beispiel-Punkte der Definition of Done. */
+    public static function dod(array $ticket): array
+    {
+        return $ticket['id'] === 2409
+            ? [['Fehler nachgestellt', true], ['Adressquelle im Portal korrigiert', true], ['Testbestellung mit Kunde geprüft', false]]
+            : [];
+    }
+
     public static function find(int $id): ?array
     {
         foreach (self::all() as $ticket) {
