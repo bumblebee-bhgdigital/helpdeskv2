@@ -16,6 +16,12 @@ class DemoTickets
         'high' => ['label' => 'Hoch', 'variant' => 'danger'],
     ];
 
+    /** Beispiel-Nutzerin, aus deren Sicht „Meine Tickets“ gezeigt wird. */
+    public const ME = 'Mira Kaya';
+
+    /** Namen der Beispiel-Spalten (Index wie bei 'column'). */
+    public const SLOT_NAMES = ['In Bearbeitung', 'Wartet auf Kunde'];
+
     public const STORY_POINTS = ['xs' => 1, 's' => 2, 'm' => 3, 'l' => 5, 'xl' => 8, 'xxl' => 13];
 
     public static function all(): array
@@ -26,7 +32,7 @@ class DemoTickets
             ['id' => 2415, 'column' => 'backlog', 'title' => 'Drucker im Büro zieht kein Papier ein', 'description' => 'Fach 2 meldet dauerhaft Papierstau, obwohl nichts klemmt.', 'priority' => 'low', 'sp' => 'xs', 'contact' => 'Lena Hoffmann', 'email' => 'l.hoffmann@example.com', 'assignee' => null, 'age' => 'vor 1 Tag', 'due' => null, 'escalated' => false],
             ['id' => 2409, 'column' => 0, 'title' => 'Bestellportal zeigt falsche Lieferadresse', 'description' => 'Bei Sammelbestellungen wird immer die alte Adresse der Zentrale übernommen. Zwei Lieferungen sind schon falsch angekommen.', 'priority' => 'high', 'sp' => 'l', 'contact' => 'Petra Sommer', 'email' => 'p.sommer@example.com', 'assignee' => 'Mira Kaya', 'age' => 'vor 2 Tagen', 'due' => '15.12.2026', 'escalated' => false],
             ['id' => 2411, 'column' => 0, 'title' => 'Kasse 1 geht nicht an', 'description' => 'Nach dem Stromausfall heute früh startet Kasse 1 nicht mehr. Die Lampe am Netzteil leuchtet.', 'priority' => 'normal', 'sp' => 's', 'contact' => 'Tom Weber', 'email' => 't.weber@example.com', 'assignee' => 'Felix Braun', 'age' => 'vor 5 Std.', 'due' => null, 'escalated' => false],
-            ['id' => 2402, 'column' => 1, 'title' => 'Kalender wird auf dem Handy nicht aktualisiert', 'description' => 'Termine aus Outlook erscheinen erst nach Stunden auf dem Diensthandy.', 'priority' => 'low', 'sp' => 's', 'contact' => 'Sara Klein', 'email' => 's.klein@example.com', 'assignee' => 'Felix Braun', 'age' => 'vor 4 Tagen', 'due' => null, 'escalated' => false],
+            ['id' => 2402, 'column' => 1, 'title' => 'Kalender wird auf dem Handy nicht aktualisiert', 'description' => 'Termine aus Outlook erscheinen erst nach Stunden auf dem Diensthandy.', 'priority' => 'low', 'sp' => 's', 'contact' => 'Sara Klein', 'email' => 's.klein@example.com', 'assignee' => 'Mira Kaya', 'age' => 'vor 4 Tagen', 'due' => null, 'escalated' => false],
             ['id' => 2398, 'column' => 'done', 'title' => 'Passwort für das Bestellportal zurücksetzen', 'description' => 'Konto nach drei Fehlversuchen gesperrt.', 'priority' => 'normal', 'sp' => 'xs', 'contact' => 'Jonas Becker', 'email' => 'j.becker@example.com', 'assignee' => 'Mira Kaya', 'age' => 'vor 6 Tagen', 'due' => null, 'escalated' => false],
             ['id' => 2391, 'column' => 'done', 'title' => 'Neuer Monitor für den Empfang', 'description' => 'Der alte Monitor flackert.', 'priority' => 'low', 'sp' => 's', 'contact' => 'Lena Hoffmann', 'email' => 'l.hoffmann@example.com', 'assignee' => 'Felix Braun', 'age' => 'vor 1 Woche', 'due' => null, 'escalated' => false],
         ];
@@ -74,6 +80,31 @@ class DemoTickets
         return $ticket['id'] === 2409
             ? [['Fehler nachgestellt', true], ['Adressquelle im Portal korrigiert', true], ['Testbestellung mit Kunde geprüft', false]]
             : [];
+    }
+
+    /**
+     * Kennzahlen aus den Beispieldaten für Dashboard und Übersichten.
+     */
+    public static function stats(?array $tickets = null): array
+    {
+        $all = $tickets ?? self::all();
+        $open = array_filter($all, fn ($t) => $t['column'] !== 'done');
+        $done = array_filter($all, fn ($t) => $t['column'] === 'done');
+        $sp = fn ($list) => array_sum(array_map(fn ($t) => self::STORY_POINTS[$t['sp']] ?? 0, $list));
+        $late = array_filter($open, fn ($t) => $t['due'] && \DateTime::createFromFormat('!d.m.Y', $t['due']) < new \DateTime('today'));
+
+        return [
+            'total' => count($all),
+            'open' => count($open),
+            'done' => count($done),
+            'escalated' => count(array_filter($open, fn ($t) => $t['escalated'])),
+            'high' => count(array_filter($all, fn ($t) => $t['priority'] === 'high')),
+            'late' => count($late),
+            'without_due' => count(array_filter($open, fn ($t) => ! $t['due'])),
+            'sp_open' => $sp($open),
+            'sp_done' => $sp($done),
+            'sp_all' => $sp($all),
+        ];
     }
 
     public static function find(int $id): ?array
