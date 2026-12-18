@@ -68,16 +68,10 @@ return [
         [
             'group' => 'Allgemein',
             'items' => [
-                [
-                    'label' => 'Dashboard',
-                    'route' => 'servicepoint.dashboard',
-                    'icon'  => 'heroicon-o-home',
-                ],
-                [
-                    'label' => 'nx-Showcase',
-                    'route' => 'servicepoint.showcase',
-                    'icon'  => 'heroicon-o-swatch',
-                ],
+                ['label' => 'Dashboard', 'route' => 'servicepoint.dashboard', 'icon' => 'heroicon-o-chart-bar'],
+                ['label' => 'Meine Tickets', 'route' => 'servicepoint.my-tickets', 'icon' => 'heroicon-o-home'],
+                ['label' => 'SLA-Verwaltung', 'route' => 'servicepoint.slas.index', 'icon' => 'heroicon-o-clock'],
+                ['label' => 'Health-Index', 'route' => 'servicepoint.health.index', 'icon' => 'heroicon-o-heart'],
             ],
         ],
     ],
