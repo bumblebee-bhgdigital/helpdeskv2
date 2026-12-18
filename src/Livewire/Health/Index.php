@@ -3,18 +3,17 @@
 namespace Platform\Servicepoint\Livewire\Health;
 
 use Livewire\Component;
+use Platform\Servicepoint\Support\DemoHealth;
 
 /**
- * Health-Index – Platzhalter, bis die Seite in einer späteren Stufe gebaut wird.
+ * Health-Index – teamweite Sicht über alle Boards, vorerst Beispieldaten (nur UI).
  */
 class Index extends Component
 {
     public function render()
     {
-        return view('servicepoint::livewire.placeholder', [
-            'title' => 'Health-Index',
-            'icon' => 'heart',
-            'text' => 'Hier erscheint bald der Zustand aller Servicepoint-Boards.',
+        return view('servicepoint::livewire.health.index', [
+            'boards' => DemoHealth::all(),
         ])->layout('platform::layouts.app');
     }
 }

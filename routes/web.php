@@ -21,8 +21,10 @@
 use Platform\Servicepoint\Livewire\Board\Show as BoardShow;
 use Platform\Servicepoint\Livewire\Dashboard;
 use Platform\Servicepoint\Livewire\Health\Index as HealthIndex;
+use Platform\Servicepoint\Livewire\Health\Show as HealthShow;
 use Platform\Servicepoint\Livewire\MyTickets;
 use Platform\Servicepoint\Livewire\Sla\Index as SlaIndex;
+use Platform\Servicepoint\Livewire\Sla\Show as SlaShow;
 use Platform\Servicepoint\Livewire\Ticket\Show as TicketShow;
 use Platform\Servicepoint\Livewire\Showcase;
 
@@ -38,7 +40,9 @@ Route::get('/', Dashboard::class)->name('servicepoint.dashboard');
  */
 Route::get('/my-tickets', MyTickets::class)->name('servicepoint.my-tickets');
 Route::get('/slas', SlaIndex::class)->name('servicepoint.slas.index');
+Route::get('/slas/{sla}', SlaShow::class)->whereNumber('sla')->name('servicepoint.slas.show');
 Route::get('/health', HealthIndex::class)->name('servicepoint.health.index');
+Route::get('/health/{board}', HealthShow::class)->whereNumber('board')->name('servicepoint.health.show');
 
 /**
  * Boards

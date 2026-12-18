@@ -3,18 +3,17 @@
 namespace Platform\Servicepoint\Livewire\Sla;
 
 use Livewire\Component;
+use Platform\Servicepoint\Support\DemoSlas;
 
 /**
- * SLA-Verwaltung – Platzhalter, bis die Seite in einer späteren Stufe gebaut wird.
+ * SLA-Verwaltung – Liste, vorerst Beispieldaten (nur UI).
  */
 class Index extends Component
 {
     public function render()
     {
-        return view('servicepoint::livewire.placeholder', [
-            'title' => 'SLA-Verwaltung',
-            'icon' => 'clock',
-            'text' => 'Hier werden bald Reaktions- und Lösungszeiten für die Boards gepflegt.',
+        return view('servicepoint::livewire.sla.index', [
+            'slas' => DemoSlas::all(),
         ])->layout('platform::layouts.app');
     }
 }
