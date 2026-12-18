@@ -1,4 +1,4 @@
-{{-- Board-Seite (nx-Design-System). Tickets folgen in der nächsten Stufe. --}}
+{{-- Board-Seite (nx-Design-System). Tickets sind vorerst Beispieldaten (nur UI). --}}
 @php
     $empty = fn () => '<div class="flex flex-col items-center justify-center py-8 text-[color:var(--nx-muted)]">'
         . svg('heroicon-o-inbox', 'w-8 h-8 mb-2 opacity-40')->toHtml()
@@ -46,26 +46,42 @@
             .sp-board .overflow-x-auto { scrollbar-width: thin; scrollbar-color: var(--nx-line-strong) transparent; }
         </style>
         <x-nx-kanban-container>
-            <x-nx-kanban-column title="Backlog / Inbox" :muted="true" tone="slate" :count="0">
-                {!! $empty() !!}
+            <x-nx-kanban-column title="Backlog / Inbox" :muted="true" tone="slate" :count="count($columns['backlog'])">
+                <x-slot name="headerActions">@include('servicepoint::livewire.board.new-ticket-button', ['column' => 'Backlog / Inbox'])</x-slot>
+                @forelse($columns['backlog'] as $ticket)
+                    @include('servicepoint::livewire.board.ticket-card')
+                @empty
+                    {!! $empty() !!}
+                @endforelse
             </x-nx-kanban-column>
 
-            @foreach($slots as $slot)
-                <x-nx-kanban-column wire:key="sp-slot-{{ $slot->id }}" :title="$slot->name" tone="indigo" :count="0">
+            @foreach($slots as $i => $slot)
+                <x-nx-kanban-column wire:key="sp-slot-{{ $slot->id }}" :title="$slot->name" tone="indigo" :count="count($columns['slots'][$i])">
                     <x-slot name="headerActions">
+                        @include('servicepoint::livewire.board.new-ticket-button', ['column' => $slot->name])
                         <button type="button" wire:click="openSlot({{ $slot->id }})"
                                 class="text-[color:var(--nx-faint)] hover:text-[color:var(--nx-text)] transition-colors"
                                 title="Spalte einstellen" aria-label="Spalte {{ $slot->name }} einstellen">
                             @svg('heroicon-o-cog-6-tooth', 'w-4 h-4')
                         </button>
                     </x-slot>
-                    {!! $empty() !!}
+                    @forelse($columns['slots'][$i] as $ticket)
+                        @include('servicepoint::livewire.board.ticket-card')
+                    @empty
+                        {!! $empty() !!}
+                    @endforelse
                 </x-nx-kanban-column>
             @endforeach
 
-            <x-nx-kanban-column title="Erledigt" :muted="true" tone="emerald" :count="0">
-                {!! $empty() !!}
-            </x-nx-kanban-column>
+            @if($showDone)
+                <x-nx-kanban-column title="Erledigt" :muted="true" tone="emerald" :count="count($columns['done'])">
+                    @forelse($columns['done'] as $ticket)
+                        @include('servicepoint::livewire.board.ticket-card')
+                    @empty
+                        {!! $empty() !!}
+                    @endforelse
+                </x-nx-kanban-column>
+            @endif
         </x-nx-kanban-container>
     </div>
 
@@ -75,6 +91,25 @@
             <div class="p-6 space-y-3">
                 <h3 class="text-sm font-semibold text-[color:var(--nx-text)]">{{ $board->name }}</h3>
                 <p class="text-sm text-[color:var(--nx-muted)] whitespace-pre-line">{{ $board->description ?: 'Keine Beschreibung' }}</p>
+                <div class="pt-3">
+                    <div class="mb-2 text-xs font-medium uppercase tracking-wide text-[color:var(--nx-faint)]">Ansicht</div>
+                    <label class="flex items-center gap-2 text-sm text-[color:var(--nx-text)] cursor-pointer">
+                        <input type="checkbox" wire:model.live="showDone" class="rounded border-[color:var(--nx-line-strong)]">
+                        Erledigte Tickets anzeigen
+                    </label>
+                </div>
+                <div class="pt-3">
+                    <div class="mb-2 text-xs font-medium uppercase tracking-wide text-[color:var(--nx-faint)]">Statistiken</div>
+                    <div class="grid grid-cols-2 gap-2">
+                        @foreach($stats as $label => $value)
+                            <div class="rounded-[8px] border border-[color:var(--nx-line)] px-2.5 py-2">
+                                <div class="text-[10px] uppercase tracking-wide text-[color:var(--nx-faint)]">{{ $label }}</div>
+                                <div class="text-base font-semibold text-[color:var(--nx-text)] tabular-nums">{{ $value }}</div>
+                            </div>
+                        @endforeach
+                    </div>
+                    <p class="mt-2 text-xs text-[color:var(--nx-faint)]">Beispieldaten, noch ohne echte Tickets.</p>
+                </div>
             </div>
         </x-ui-page-sidebar>
     </x-slot>

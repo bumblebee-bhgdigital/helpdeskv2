@@ -23,6 +23,7 @@ use Platform\Servicepoint\Livewire\Dashboard;
 use Platform\Servicepoint\Livewire\Health\Index as HealthIndex;
 use Platform\Servicepoint\Livewire\MyTickets;
 use Platform\Servicepoint\Livewire\Sla\Index as SlaIndex;
+use Platform\Servicepoint\Livewire\Ticket\Show as TicketShow;
 use Platform\Servicepoint\Livewire\Showcase;
 
 /**
@@ -43,6 +44,11 @@ Route::get('/health', HealthIndex::class)->name('servicepoint.health.index');
  * Boards
  */
 Route::get('/boards/{board}', BoardShow::class)->name('servicepoint.boards.show');
+
+/**
+ * Tickets (vorerst Beispieldaten, nur UI)
+ */
+Route::get('/tickets/{ticket}', TicketShow::class)->whereNumber('ticket')->name('servicepoint.tickets.show');
 
 /**
  * nx-Showcase Route
