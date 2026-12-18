@@ -28,7 +28,23 @@
         </x-ui-page-actionbar>
     </x-slot>
 
-    <div class="flex-1 min-h-0 flex bg-[color:var(--nx-surface)]">
+    {{-- min-w-0 + overflow-hidden: sonst wächst die Fläche mit den Spalten mit
+         und wird abgeschnitten, statt seitlich zu scrollen. --}}
+    <div class="sp-board flex-1 min-h-0 min-w-0 overflow-hidden flex bg-[color:var(--nx-surface)]"
+         x-data
+         @wheel="
+            if ($event.shiftKey || Math.abs($event.deltaX) > Math.abs($event.deltaY)) return;
+            const col = $event.target.closest('.overflow-y-auto');
+            if (col && col.scrollHeight > col.clientHeight) return;
+            const s = $el.querySelector('.overflow-x-auto');
+            if (s && s.offsetParent && s.scrollWidth > s.clientWidth) { s.scrollLeft += $event.deltaY; $event.preventDefault(); }
+         ">
+        <style>
+            /* Spalten etwas runder als der nx-Standard (10px) */
+            .sp-board .kanban-column > div { border-radius: 16px; }
+            /* Dezente Scrollleiste für das seitliche Scrollen */
+            .sp-board .overflow-x-auto { scrollbar-width: thin; scrollbar-color: var(--nx-line-strong) transparent; }
+        </style>
         <x-nx-kanban-container>
             <x-nx-kanban-column title="Backlog / Inbox" :muted="true" tone="slate" :count="0">
                 {!! $empty() !!}
