@@ -4,14 +4,18 @@ namespace Platform\Servicepoint\Livewire\Board;
 
 use Livewire\Component;
 use Platform\Servicepoint\Models\ServicepointBoard;
+use Platform\Servicepoint\Support\DemoTickets;
 
 /**
  * Board-Seite: Spalten „Backlog / Inbox“, eigene Spalten, „Erledigt“.
- * Tickets kommen in der nächsten Stufe dazu.
+ * Tickets sind vorerst Beispieldaten (nur UI, siehe DemoTickets).
  */
 class Show extends Component
 {
     public ServicepointBoard $board;
+
+    /** Spalte „Erledigt“ einblenden (nur Ansicht). */
+    public bool $showDone = false;
 
     // Board-Einstellungen
     public bool $showSettings = false;
@@ -103,8 +107,20 @@ class Show extends Component
 
     public function render()
     {
+        $slots = $this->board->slots()->get();
+        $columns = DemoTickets::forColumns($slots->count());
+        $all = DemoTickets::all();
+        $open = array_filter($all, fn ($t) => $t['column'] !== 'done');
+
         return view('servicepoint::livewire.board.show', [
-            'slots' => $this->board->slots()->get(),
+            'slots' => $slots->values(),
+            'columns' => $columns,
+            'stats' => [
+                'Offen' => count($open),
+                'Erledigt' => count($all) - count($open),
+                'SP offen' => array_sum(array_map(fn ($t) => DemoTickets::STORY_POINTS[$t['sp']] ?? 0, $open)),
+                'Eskaliert' => count(array_filter($open, fn ($t) => $t['escalated'])),
+            ],
         ])->layout('platform::layouts.app');
     }
 }
