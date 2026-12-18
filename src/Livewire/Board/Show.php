@@ -4,11 +4,13 @@ namespace Platform\Servicepoint\Livewire\Board;
 
 use Livewire\Component;
 use Platform\Servicepoint\Models\ServicepointBoard;
-use Platform\Servicepoint\Support\DemoTickets;
+use Platform\Servicepoint\Models\ServicepointTicket;
+use Platform\Servicepoint\Models\ServicepointTicketPriority;
+use Platform\Servicepoint\Models\ServicepointTicketStoryPoint;
 
 /**
  * Board-Seite: Spalten „Backlog / Inbox“, eigene Spalten, „Erledigt“.
- * Tickets sind vorerst Beispieldaten (nur UI, siehe DemoTickets).
+ * Tickets sind jetzt echt (ServicepointTicket), gruppiert nach Slot.
  */
 class Show extends Component
 {
@@ -27,6 +29,16 @@ class Show extends Component
     public bool $showSlot = false;
     public ?int $slotId = null;
     public string $slotName = '';
+
+    // Neues Ticket
+    public bool $showNewTicket = false;
+    public ?int $newTicketSlotId = null;
+    public string $ticketTitle = '';
+    public string $ticketDescription = '';
+    public string $ticketContactName = '';
+    public string $ticketContactEmail = '';
+    public ?int $ticketPriorityId = null;
+    public ?int $ticketStoryPointId = null;
 
     public function mount(ServicepointBoard $board): void
     {
@@ -105,22 +117,101 @@ class Show extends Component
         $this->showSlot = false;
     }
 
+    // ── Neues Ticket ──────────────────────────────────────────
+
+    /** Öffnet das Anlegen-Fenster für eine Spalte (null = Backlog). */
+    public function openNewTicket(?int $slotId = null): void
+    {
+        // Slot gehört zu diesem Board? (null = Backlog ist immer ok)
+        if ($slotId !== null) {
+            abort_unless($this->board->slots()->whereKey($slotId)->exists(), 404);
+        }
+
+        $this->reset(['ticketTitle', 'ticketDescription', 'ticketContactName', 'ticketContactEmail', 'ticketPriorityId', 'ticketStoryPointId']);
+        $this->newTicketSlotId = $slotId;
+        $this->ticketPriorityId = $this->defaultPriorityId();
+        $this->resetValidation();
+        $this->showNewTicket = true;
+    }
+
+    public function createTicket(): void
+    {
+        $data = $this->validate([
+            'ticketTitle' => 'required|string|max:255',
+            'ticketDescription' => 'nullable|string|max:10000',
+            'ticketContactName' => 'nullable|string|max:255',
+            'ticketContactEmail' => 'nullable|email|max:255',
+            'ticketPriorityId' => 'nullable|integer',
+            'ticketStoryPointId' => 'nullable|integer',
+        ], [], [
+            'ticketTitle' => 'Titel',
+            'ticketContactEmail' => 'Absender-E-Mail',
+        ]);
+
+        ServicepointTicket::create([
+            'servicepoint_board_id' => $this->board->id,
+            'servicepoint_board_slot_id' => $this->newTicketSlotId,
+            'servicepoint_ticket_priority_id' => $data['ticketPriorityId'] ?: null,
+            'servicepoint_ticket_story_point_id' => $data['ticketStoryPointId'] ?: null,
+            'title' => trim($data['ticketTitle']),
+            'description' => trim((string) $data['ticketDescription']) ?: null,
+            'contact_name' => trim((string) $data['ticketContactName']) ?: null,
+            'contact_email' => trim((string) $data['ticketContactEmail']) ?: null,
+            'order' => (int) ServicepointTicket::where('servicepoint_board_id', $this->board->id)->max('order') + 1,
+        ]);
+
+        $this->showNewTicket = false;
+    }
+
+    protected function defaultPriorityId(): ?int
+    {
+        $teamId = auth()->user()?->currentTeam?->id;
+
+        return ServicepointTicketPriority::where('team_id', $teamId)
+            ->orderByDesc('is_default')->orderBy('sort_order')->value('id');
+    }
+
     public function render()
     {
         $slots = $this->board->slots()->get();
-        $columns = DemoTickets::forColumns($slots->count());
-        $all = DemoTickets::all();
-        $open = array_filter($all, fn ($t) => $t['column'] !== 'done');
+
+        // Slot-ID → Position (Reihenfolge wie in der Ansicht)
+        $slotIndex = $slots->values()->mapWithKeys(fn ($slot, $i) => [$slot->id => $i]);
+
+        $tickets = ServicepointTicket::where('servicepoint_board_id', $this->board->id)
+            ->with(['priority', 'storyPoint', 'userInCharge'])
+            ->orderBy('slot_order')->orderBy('order')->orderByDesc('id')
+            ->get();
+
+        $columns = ['backlog' => collect(), 'slots' => [], 'done' => collect()];
+        foreach ($slots as $i => $slot) {
+            $columns['slots'][$i] = collect();
+        }
+
+        foreach ($tickets as $ticket) {
+            if ($ticket->is_done) {
+                $columns['done']->push($ticket);
+            } elseif ($ticket->servicepoint_board_slot_id !== null && $slotIndex->has($ticket->servicepoint_board_slot_id)) {
+                $columns['slots'][$slotIndex[$ticket->servicepoint_board_slot_id]]->push($ticket);
+            } else {
+                $columns['backlog']->push($ticket);
+            }
+        }
+
+        $open = $tickets->where('is_done', false);
+        $teamId = auth()->user()?->currentTeam?->id;
 
         return view('servicepoint::livewire.board.show', [
             'slots' => $slots->values(),
             'columns' => $columns,
             'stats' => [
-                'Offen' => count($open),
-                'Erledigt' => count($all) - count($open),
-                'SP offen' => array_sum(array_map(fn ($t) => DemoTickets::STORY_POINTS[$t['sp']] ?? 0, $open)),
-                'Eskaliert' => count(array_filter($open, fn ($t) => $t['escalated'])),
+                'Offen' => $open->count(),
+                'Erledigt' => $tickets->count() - $open->count(),
+                'SP offen' => $open->sum(fn ($t) => $t->storyPoint?->points ?? 0),
+                'Eskaliert' => $open->where('is_escalated', true)->count(),
             ],
+            'priorities' => ServicepointTicketPriority::where('team_id', $teamId)->where('is_active', true)->orderBy('sort_order')->get(),
+            'storyPoints' => ServicepointTicketStoryPoint::where('team_id', $teamId)->where('is_active', true)->orderBy('sort_order')->get(),
         ])->layout('platform::layouts.app');
     }
 }

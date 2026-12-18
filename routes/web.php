@@ -23,6 +23,7 @@ use Platform\Servicepoint\Livewire\Dashboard;
 use Platform\Servicepoint\Livewire\Health\Index as HealthIndex;
 use Platform\Servicepoint\Livewire\Health\Show as HealthShow;
 use Platform\Servicepoint\Livewire\MyTickets;
+use Platform\Servicepoint\Livewire\Settings\Index as SettingsIndex;
 use Platform\Servicepoint\Livewire\Sla\Index as SlaIndex;
 use Platform\Servicepoint\Livewire\Sla\Show as SlaShow;
 use Platform\Servicepoint\Livewire\Ticket\Show as TicketShow;
@@ -43,6 +44,11 @@ Route::get('/slas', SlaIndex::class)->name('servicepoint.slas.index');
 Route::get('/slas/{sla}', SlaShow::class)->whereNumber('sla')->name('servicepoint.slas.show');
 Route::get('/health', HealthIndex::class)->name('servicepoint.health.index');
 Route::get('/health/{board}', HealthShow::class)->whereNumber('board')->name('servicepoint.health.show');
+
+/**
+ * Einstellungen (pflegbare Lookups: Prioritäten, Story Points, Eskalationsstufen)
+ */
+Route::get('/settings/{section?}', SettingsIndex::class)->name('servicepoint.settings');
 
 /**
  * Boards

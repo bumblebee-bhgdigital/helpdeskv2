@@ -1,6 +1,6 @@
 {{--
     Servicepoint-Dashboard (nx-Design-System).
-    Kennzahlen vorerst aus Beispieldaten (nur UI), die Boards sind echt.
+    Ticket-Kennzahlen und Boards sind echt; SLA-Werte sind noch Platzhalter.
 --}}
 <x-ui-page>
     <x-slot name="navbar">
@@ -14,7 +14,7 @@
     </x-slot>
 
     <x-ui-page-container width="contained" spacing="space-y-6">
-        <x-nx-callout variant="info">Die Kennzahlen sind Beispieldaten, solange die Tickets nur als Oberfläche stehen.</x-nx-callout>
+        <x-nx-callout variant="info">Ticket-Kennzahlen und Boards sind echt. Die SLA-Werte sind noch Platzhalter – dafür kommt ein eigenes Modul.</x-nx-callout>
 
         <x-nx-stat-grid :cols="4">
             <x-nx-stat label="Offene Tickets" :value="$stats['open']" icon="heroicon-o-clock" accent="var(--nx-warning)" :href="route('servicepoint.my-tickets')" />

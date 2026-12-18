@@ -3,31 +3,39 @@
 namespace Platform\Servicepoint\Livewire;
 
 use Livewire\Component;
-use Platform\Servicepoint\Support\DemoTickets;
+use Platform\Servicepoint\Models\ServicepointTicket;
 
 /**
- * Meine Tickets – Kanban der mir zugewiesenen Tickets.
- * Vorerst Beispieldaten (nur UI), gezeigt aus Sicht von DemoTickets::ME.
+ * Meine Tickets – die mir (user_in_charge) zugewiesenen Tickets des Teams,
+ * grob nach Zustand gruppiert: Posteingang (ohne Spalte), in Bearbeitung, erledigt.
  */
 class MyTickets extends Component
 {
     public function render()
     {
-        $mine = array_values(array_filter(DemoTickets::all(), fn ($t) => $t['assignee'] === DemoTickets::ME));
-        $in = fn ($c) => array_values(array_filter($mine, fn ($t) => $t['column'] === $c));
+        $user = auth()->user();
 
-        $columns = [['title' => 'Posteingang', 'tone' => 'slate', 'muted' => true, 'tickets' => $in('backlog')]];
-        foreach (DemoTickets::SLOT_NAMES as $i => $name) {
-            $columns[] = ['title' => $name, 'tone' => 'indigo', 'muted' => false, 'tickets' => $in($i)];
-        }
-        $columns[] = ['title' => 'Erledigt', 'tone' => 'emerald', 'muted' => true, 'tickets' => $in('done')];
+        $mine = ServicepointTicket::forTeamOf($user)
+            ->where('user_in_charge_id', $user?->id)
+            ->with(['priority', 'storyPoint', 'userInCharge'])
+            ->orderByDesc('id')
+            ->get();
 
-        $stats = DemoTickets::stats($mine);
+        $open = $mine->where('is_done', false);
+
+        $columns = [
+            ['title' => 'Posteingang', 'tone' => 'slate', 'muted' => true,
+                'tickets' => $open->whereNull('servicepoint_board_slot_id')->values()],
+            ['title' => 'In Bearbeitung', 'tone' => 'indigo', 'muted' => false,
+                'tickets' => $open->whereNotNull('servicepoint_board_slot_id')->values()],
+            ['title' => 'Erledigt', 'tone' => 'emerald', 'muted' => true,
+                'tickets' => $mine->where('is_done', true)->values()],
+        ];
 
         return view('servicepoint::livewire.my-tickets', [
             'columns' => $columns,
-            'stats' => $stats,
-            'me' => DemoTickets::ME,
+            'stats' => ServicepointTicket::stats($mine),
+            'me' => $user?->fullname ?? $user?->name ?? 'dir',
         ])->layout('platform::layouts.app');
     }
 }

@@ -47,7 +47,7 @@
         </style>
         <x-nx-kanban-container>
             <x-nx-kanban-column title="Backlog / Inbox" :muted="true" tone="slate" :count="count($columns['backlog'])">
-                <x-slot name="headerActions">@include('servicepoint::livewire.board.new-ticket-button', ['column' => 'Backlog / Inbox'])</x-slot>
+                <x-slot name="headerActions">@include('servicepoint::livewire.board.new-ticket-button', ['slotId' => null])</x-slot>
                 @forelse($columns['backlog'] as $ticket)
                     @include('servicepoint::livewire.board.ticket-card')
                 @empty
@@ -58,7 +58,7 @@
             @foreach($slots as $i => $slot)
                 <x-nx-kanban-column wire:key="sp-slot-{{ $slot->id }}" :title="$slot->name" tone="indigo" :count="count($columns['slots'][$i])">
                     <x-slot name="headerActions">
-                        @include('servicepoint::livewire.board.new-ticket-button', ['column' => $slot->name])
+                        @include('servicepoint::livewire.board.new-ticket-button', ['slotId' => $slot->id])
                         <button type="button" wire:click="openSlot({{ $slot->id }})"
                                 class="text-[color:var(--nx-faint)] hover:text-[color:var(--nx-text)] transition-colors"
                                 title="Spalte einstellen" aria-label="Spalte {{ $slot->name }} einstellen">
@@ -108,7 +108,6 @@
                             </div>
                         @endforeach
                     </div>
-                    <p class="mt-2 text-xs text-[color:var(--nx-faint)]">Beispieldaten, noch ohne echte Tickets.</p>
                 </div>
             </div>
         </x-ui-page-sidebar>
@@ -157,6 +156,31 @@
                 </x-nx-button>
                 <x-nx-button variant="ghost" type="button" wire:click="$set('showSlot', false)">Abbrechen</x-nx-button>
                 <x-nx-button variant="primary" type="submit" form="sp-slot-settings">Speichern</x-nx-button>
+            </div>
+        </x-slot>
+    </x-nx-modal>
+
+    {{-- Neues Ticket --}}
+    <x-nx-modal wire:model="showNewTicket" size="md">
+        <x-slot name="header">Neues Ticket</x-slot>
+        <form id="sp-new-ticket" wire:submit="createTicket" class="space-y-4">
+            <x-nx-input-text name="ticketTitle" label="Titel" wire:model="ticketTitle" required />
+            <x-nx-input-textarea name="ticketDescription" label="Beschreibung" wire:model="ticketDescription" rows="3" />
+            <div class="grid grid-cols-2 gap-3">
+                <x-nx-input-text name="ticketContactName" label="Absender" placeholder="Name" wire:model="ticketContactName" />
+                <x-nx-input-text name="ticketContactEmail" label="Absender-E-Mail" type="email" placeholder="name@example.com" wire:model="ticketContactEmail" />
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+                <x-nx-input-select name="ticketPriorityId" label="Priorität" nullable nullLabel="– keine –" wire:model="ticketPriorityId"
+                    :options="$priorities->map(fn ($p) => ['value' => $p->id, 'label' => $p->label])->all()" />
+                <x-nx-input-select name="ticketStoryPointId" label="Story Points" nullable nullLabel="– keine –" wire:model="ticketStoryPointId"
+                    :options="$storyPoints->map(fn ($s) => ['value' => $s->id, 'label' => $s->label.' ('.$s->points.')'])->all()" />
+            </div>
+        </form>
+        <x-slot name="footer">
+            <div class="flex justify-end gap-3">
+                <x-nx-button variant="ghost" type="button" wire:click="$set('showNewTicket', false)">Abbrechen</x-nx-button>
+                <x-nx-button variant="primary" type="submit" form="sp-new-ticket">Ticket anlegen</x-nx-button>
             </div>
         </x-slot>
     </x-nx-modal>

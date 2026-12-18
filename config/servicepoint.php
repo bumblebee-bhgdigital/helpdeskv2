@@ -72,6 +72,7 @@ return [
                 ['label' => 'Meine Tickets', 'route' => 'servicepoint.my-tickets', 'icon' => 'heroicon-o-home'],
                 ['label' => 'SLA-Verwaltung', 'route' => 'servicepoint.slas.index', 'icon' => 'heroicon-o-clock'],
                 ['label' => 'Health-Index', 'route' => 'servicepoint.health.index', 'icon' => 'heroicon-o-heart'],
+                ['label' => 'Einstellungen', 'route' => 'servicepoint.settings', 'icon' => 'heroicon-o-cog-6-tooth'],
             ],
         ],
     ],

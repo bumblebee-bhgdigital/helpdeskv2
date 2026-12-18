@@ -5,10 +5,11 @@ namespace Platform\Servicepoint\Livewire;
 use Illuminate\Support\Facades\Auth;
 use Livewire\Component;
 use Platform\Servicepoint\Models\ServicepointBoard;
-use Platform\Servicepoint\Support\DemoTickets;
+use Platform\Servicepoint\Models\ServicepointTicket;
 
 /**
- * Dashboard – Kennzahlen vorerst aus Beispieldaten (nur UI), die Boards sind echt.
+ * Dashboard – Ticket-Kennzahlen und Boards sind echt. SLA-Werte sind noch
+ * Platzhalter (eigenes SLA-Modul folgt).
  */
 class Dashboard extends Component
 {
@@ -28,10 +29,13 @@ class Dashboard extends Component
 
     public function render()
     {
-        $boards = ServicepointBoard::forTeamOf(Auth::user())->orderBy('order')->orderBy('name')->get(['id', 'name', 'description']);
+        $user = Auth::user();
+
+        $tickets = ServicepointTicket::forTeamOf($user)->with(['priority', 'storyPoint'])->get();
+        $boards = ServicepointBoard::forTeamOf($user)->orderBy('order')->orderBy('name')->get(['id', 'name', 'description']);
 
         return view('servicepoint::livewire.dashboard', [
-            'stats' => DemoTickets::stats(),
+            'stats' => ServicepointTicket::stats($tickets),
             'boards' => $boards,
         ])->layout('platform::layouts.app');
     }

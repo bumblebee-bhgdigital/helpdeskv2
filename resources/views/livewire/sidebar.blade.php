@@ -8,6 +8,7 @@
         ['route' => 'servicepoint.my-tickets', 'active' => 'servicepoint.my-tickets', 'icon' => 'home', 'label' => 'Meine Tickets'],
         ['route' => 'servicepoint.slas.index', 'active' => 'servicepoint.slas.*', 'icon' => 'clock', 'label' => 'SLA-Verwaltung'],
         ['route' => 'servicepoint.health.index', 'active' => 'servicepoint.health.*', 'icon' => 'heart', 'label' => 'Health-Index'],
+        ['route' => 'servicepoint.settings', 'active' => 'servicepoint.settings', 'icon' => 'cog-6-tooth', 'label' => 'Einstellungen'],
     ];
     $isActive = fn ($pattern) => $activeRoute && \Illuminate\Support\Str::is($pattern, $activeRoute);
     $collapsedLink = 'flex items-center justify-center p-2 rounded-md text-[var(--nx-text)]';

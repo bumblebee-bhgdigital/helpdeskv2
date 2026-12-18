@@ -42,14 +42,14 @@
         </x-nx-kanban-container>
         <div x-show="hint" x-cloak x-transition.opacity role="status"
              class="fixed bottom-6 left-1/2 z-50 -translate-x-1/2 rounded-[8px] bg-[color:var(--nx-text)] px-4 py-2 text-sm text-[color:var(--nx-surface)]">
-            Neues Ticket ist noch nur Oberfläche.
+            Tickets werden direkt auf einem Board angelegt.
         </div>
     </div>
 
     <x-slot name="sidebar">
         <x-ui-page-sidebar title="Übersicht" width="w-80" :defaultOpen="true">
             <div class="p-5 space-y-6 text-sm">
-                <p class="text-[color:var(--nx-muted)]">Beispielansicht für {{ $me }}.</p>
+                <p class="text-[color:var(--nx-muted)]">Übersicht der dir zugewiesenen Tickets.</p>
                 <div class="space-y-2">
                     <div class="text-xs font-medium uppercase tracking-wide text-[color:var(--nx-faint)]">Monatliche Performance</div>
                     <x-nx-card class="space-y-2">
