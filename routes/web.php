@@ -19,6 +19,9 @@
  */
 
 use Platform\Servicepoint\Livewire\Dashboard;
+use Platform\Servicepoint\Livewire\Health\Index as HealthIndex;
+use Platform\Servicepoint\Livewire\MyTickets;
+use Platform\Servicepoint\Livewire\Sla\Index as SlaIndex;
 use Platform\Servicepoint\Livewire\Showcase;
 
 /**
@@ -27,6 +30,13 @@ use Platform\Servicepoint\Livewire\Showcase;
  * Hauptübersicht des Moduls
  */
 Route::get('/', Dashboard::class)->name('servicepoint.dashboard');
+
+/**
+ * Menüpunkte der Sidebar (vorerst leere Seiten)
+ */
+Route::get('/my-tickets', MyTickets::class)->name('servicepoint.my-tickets');
+Route::get('/slas', SlaIndex::class)->name('servicepoint.slas.index');
+Route::get('/health', HealthIndex::class)->name('servicepoint.health.index');
 
 /**
  * nx-Showcase Route

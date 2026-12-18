@@ -1,20 +1,16 @@
 {{--
-    Sidebar View
-    Modul-spezifische Sidebar (nx-Design-System)
-
-    WICHTIG FÜR LLMs:
-    - Wird automatisch in der Haupt-Sidebar eingebunden
-    - Verwendet x-ui-sidebar-list und x-ui-sidebar-item (Shell, „Eimer 1")
-    - Unterstützt collapsed/expanded Zustand
-    - Kann dynamische Listen enthalten
-
-    DESIGN: Nur var(--nx-*) Tokens — Text=var(--nx-text), Linien=var(--nx-line),
-    Hover=var(--nx-bg). KEINE var(--ui-*)/ENV-Farben.
-
-    ANPASSUNGEN:
-    - Füge modul-spezifische Navigation hinzu
-    - Implementiere dynamische Listen (z.B. aus Datenbank)
+    Servicepoint-Sidebar (nx-Design-System: nur var(--nx-*) Tokens).
+    Aufbau wie im Mockup. „Servicepoint-Board anlegen“ und die Board-Liste
+    kommen mit den Boards in der nächsten Stufe dazu.
 --}}
+@php
+    $items = [
+        ['route' => 'servicepoint.dashboard', 'active' => 'servicepoint.dashboard', 'icon' => 'chart-bar', 'label' => 'Dashboard'],
+        ['route' => 'servicepoint.my-tickets', 'active' => 'servicepoint.my-tickets', 'icon' => 'home', 'label' => 'Meine Tickets'],
+        ['route' => 'servicepoint.slas.index', 'active' => 'servicepoint.slas.*', 'icon' => 'clock', 'label' => 'SLA-Verwaltung'],
+        ['route' => 'servicepoint.health.index', 'active' => 'servicepoint.health.*', 'icon' => 'heart', 'label' => 'Health-Index'],
+    ];
+@endphp
 
 <div>
     {{-- Modul Header --}}
@@ -24,37 +20,23 @@
 
     {{-- Abschnitt: Allgemein --}}
     <x-ui-sidebar-list label="Allgemein">
-        <x-ui-sidebar-item :href="route('servicepoint.dashboard')">
-            @svg('heroicon-o-home', 'w-4 h-4 text-[var(--nx-text)]')
-            <span class="ml-2 text-sm">Dashboard</span>
-        </x-ui-sidebar-item>
-        <x-ui-sidebar-item :href="route('servicepoint.showcase')">
-            @svg('heroicon-o-swatch', 'w-4 h-4 text-[var(--nx-text)]')
-            <span class="ml-2 text-sm">nx-Showcase</span>
-        </x-ui-sidebar-item>
+        @foreach($items as $item)
+            <x-ui-sidebar-item :href="route($item['route'])" :active="request()->routeIs($item['active'])">
+                @svg('heroicon-o-' . $item['icon'], 'w-4 h-4 text-[var(--nx-text)]')
+                <span class="ml-2 text-sm">{{ $item['label'] }}</span>
+            </x-ui-sidebar-item>
+        @endforeach
     </x-ui-sidebar-list>
 
     {{-- Collapsed: Icons-only --}}
     <div x-show="collapsed" class="px-2 py-2 border-b border-[color:var(--nx-line)]">
         <div class="flex flex-col gap-2">
-            <a href="{{ route('servicepoint.dashboard') }}" wire:navigate class="flex items-center justify-center p-2 rounded-md text-[var(--nx-text)] hover:bg-[var(--nx-bg)]">
-                @svg('heroicon-o-home', 'w-5 h-5')
-            </a>
-            <a href="{{ route('servicepoint.showcase') }}" wire:navigate class="flex items-center justify-center p-2 rounded-md text-[var(--nx-text)] hover:bg-[var(--nx-bg)]">
-                @svg('heroicon-o-swatch', 'w-5 h-5')
-            </a>
+            @foreach($items as $item)
+                <a href="{{ route($item['route']) }}" wire:navigate title="{{ $item['label'] }}" aria-label="{{ $item['label'] }}"
+                   class="flex items-center justify-center p-2 rounded-md text-[var(--nx-text)] {{ request()->routeIs($item['active']) ? 'bg-[color:var(--nx-active)]' : 'hover:bg-[var(--nx-bg)]' }}">
+                    @svg('heroicon-o-' . $item['icon'], 'w-5 h-5')
+                </a>
+            @endforeach
         </div>
     </div>
-
-    {{-- BEISPIEL: Dynamische Liste (auskommentiert) --}}
-    {{--
-    <x-ui-sidebar-list label="Dynamische Liste">
-        @foreach($entities as $entity)
-            <x-ui-sidebar-item :href="route('servicepoint.entities.show', ['entity' => $entity])">
-                @svg('heroicon-o-cube', 'w-4 h-4 text-[var(--nx-text)]')
-                <span class="ml-2 text-sm">{{ $entity->name }}</span>
-            </x-ui-sidebar-item>
-        @endforeach
-    </x-ui-sidebar-list>
-    --}}
 </div>
