@@ -1,152 +1,85 @@
 {{--
-    Dashboard View — leeres, aber voll funktionsfähiges Grundgerüst (nx-Design-System)
-
-    Zeigt die Standard-Page-Shell eines Moduls:
-    - Navbar + Actionbar (Breadcrumbs + genau 1 primäre Aktion)
-    - Content-Bereich (x-ui-page-container)
-    - Linke Sidebar  (sidebar-Slot,  storeKey "sidebarOpen")
-    - Rechte Sidebar (activity-Slot, storeKey "activityOpen", side="right")
-
-    ─────────────────────────────────────────────────────────────────────────
-    DESIGN: Dieses Modul nutzt das plattformweite nx-Design-System (Notion-Look).
-    - Rahmen/Shell bleiben x-ui-* (bereits auf nx-Tokens, „Eimer 1").
-    - Inhalt baut ausschließlich mit x-nx-* Komponenten + var(--nx-*) Tokens.
-    - KEINE var(--ui-*)/ENV-Farben, keine Gradients, keine Schatten (außer Popover/Modal).
-    - Kanonische Referenz: ui-tailwind/docs/nx-design-system.md und dieses Modul.
-    ─────────────────────────────────────────────────────────────────────────
-
-    Der Content startet bewusst LEER (x-nx-empty). Ersetze ihn durch deine Inhalte.
-    Unten steht ein auskommentierter Referenzblock mit den nx-Bausteinen zum Kopieren.
+    Servicepoint-Dashboard (nx-Design-System).
+    Kennzahlen vorerst aus Beispieldaten (nur UI), die Boards sind echt.
 --}}
-
 <x-ui-page>
-    {{-- Navbar --}}
     <x-slot name="navbar">
-        <x-ui-page-navbar title="Servicepoint" />
+        <x-ui-page-navbar title="Servicepoint" icon="heroicon-o-lifebuoy" />
     </x-slot>
 
-    {{--
-        Actionbar = Seitenkopf-Navigation.
-        Links: Breadcrumb. Rechts (default-Slot): Aktionen.
-        Konvention: genau 1 Aktion → sichtbarer x-nx-button; ≥2 → ein x-nx-dropdown.
-    --}}
     <x-slot name="actionbar">
         <x-ui-page-actionbar :breadcrumbs="[
             ['label' => 'Servicepoint', 'icon' => 'lifebuoy'],
         ]" />
     </x-slot>
 
-    {{--
-        Hauptinhalt. width="contained" (max-w 1200, linksbündig) für
-        Dashboards/Listen/Formulare; "full" für Kanban/Canvas/breite Tabellen.
-    --}}
     <x-ui-page-container width="contained" spacing="space-y-6">
-        <x-nx-card>
-            <x-nx-empty icon="heroicon-o-lifebuoy">
-                Der Servicepoint wird gerade aufgebaut. Hier erscheinen bald Boards und Tickets.
-            </x-nx-empty>
-        </x-nx-card>
+        <x-nx-callout variant="info">Die Kennzahlen sind Beispieldaten, solange die Tickets nur als Oberfläche stehen.</x-nx-callout>
 
-        {{--
-            ══════════════════════════════════════════════════════════════════
-            nx-BAUSTEIN-REFERENZ (auskommentiert) — kopieren & anpassen.
-            Volle Prop-Liste je Komponente: Docblock in
-            ui-tailwind/resources/views/components-nx/<name>.blade.php.
-            WICHTIG: Blade-Kommentare NICHT verschachteln — dieser Block ist EIN
-            Kommentar; innere Labels stehen daher als Klartext-Zeilen (>> …).
-            ══════════════════════════════════════════════════════════════════
+        <x-nx-stat-grid :cols="4">
+            <x-nx-stat label="Offene Tickets" :value="$stats['open']" icon="heroicon-o-clock" accent="var(--nx-warning)" :href="route('servicepoint.my-tickets')" />
+            <x-nx-stat label="Eskalationen" :value="$stats['escalated']" icon="heroicon-o-fire" accent="var(--nx-danger)" />
+            <x-nx-stat label="Aktive Boards" :value="$boards->count()" icon="heroicon-o-rectangle-stack" />
+            <x-nx-stat label="SLA überfällig" :value="$stats['escalated']" icon="heroicon-o-exclamation-triangle" accent="var(--nx-danger)" :href="route('servicepoint.slas.index')" />
+        </x-nx-stat-grid>
 
-            >> Kennzahlen: KPI-Icon trägt Semantikfarbe, sonst neutral
-            <x-nx-stat-grid :cols="4">
-                <x-nx-stat label="Gesamt"   :value="$stats['total']"  icon="heroicon-o-cube" />
-                <x-nx-stat label="Aktiv"    :value="$stats['active']" icon="heroicon-o-check-circle" accent="var(--nx-success)" />
-                <x-nx-stat label="Offen"    :value="$stats['open']"   icon="heroicon-o-inbox" accent="var(--nx-warning)" hint="warten" />
-                <x-nx-stat label="Fehler"   :value="$stats['error']"  icon="heroicon-o-x-circle" accent="var(--nx-danger)" />
-            </x-nx-stat-grid>
+        <x-nx-stat-grid :cols="4">
+            <x-nx-stat label="SLA gefährdet" value="1" icon="heroicon-o-shield-exclamation" accent="var(--nx-warning)" />
+            <x-nx-stat label="Erledigt (Monat)" :value="$stats['done']" icon="heroicon-o-check-circle" accent="var(--nx-success)" />
+            <x-nx-stat label="Überfällig" :value="$stats['late']" icon="heroicon-o-calendar" accent="var(--nx-danger)" />
+            <x-nx-stat label="Tickets gesamt" :value="$stats['total']" icon="heroicon-o-ticket" />
+        </x-nx-stat-grid>
 
-            >> Section = ruhiger Kopf über einem Container
-            <x-nx-section icon="heroicon-o-list-bullet" title="Einträge" :hint="$entities->count()"
-                          description="Register-artige Daten → Tabelle; Entitäten mit Identität → Liste">
-                <x-slot name="action">
-                    <x-nx-button variant="ghost" size="sm" :href="route('servicepoint.entities.index')">Alle</x-nx-button>
-                </x-slot>
+        @if($stats['escalated'])
+            <x-nx-section icon="heroicon-o-fire" title="Eskalierte Tickets" :hint="$stats['escalated']" description="Tickets, die dringend Aufmerksamkeit brauchen">
+                <x-nx-stat-grid :cols="4">
+                    <x-nx-stat label="Warnung" value="0" accent="var(--nx-warning)" />
+                    <x-nx-stat label="Eskaliert" :value="$stats['escalated']" accent="var(--nx-warning)" />
+                    <x-nx-stat label="Kritisch" value="0" accent="var(--nx-danger)" />
+                    <x-nx-stat label="Dringend" value="0" accent="var(--nx-danger)" />
+                </x-nx-stat-grid>
+            </x-nx-section>
+        @endif
 
-                >> TABELLE = Register/Ledger: gleichförmige Datensätze, spaltenweise vergleichen/sortieren
-                <x-nx-card flush>
-                    <x-nx-table>
-                        <x-nx-table-header>
-                            <x-nx-table-header-cell>Name</x-nx-table-header-cell>
-                            <x-nx-table-header-cell align="right">Datum</x-nx-table-header-cell>
-                            <x-nx-table-header-cell>Status</x-nx-table-header-cell>
-                        </x-nx-table-header>
-                        <x-nx-table-body>
-                            @foreach($entities as $entity)
-                                <x-nx-table-row :href="route('servicepoint.entities.show', $entity)">
-                                    <x-nx-table-cell>{{ $entity->name }}</x-nx-table-cell>
-                                    <x-nx-table-cell align="right">{{ $entity->created_at->format('d.m.Y') }}</x-nx-table-cell>
-                                    <x-nx-table-cell><x-nx-badge variant="success" dot>Aktiv</x-nx-badge></x-nx-table-cell>
-                                </x-nx-table-row>
-                            @endforeach
-                        </x-nx-table-body>
-                    </x-nx-table>
+        <div class="grid gap-6 lg:grid-cols-2">
+            <x-nx-section icon="heroicon-o-ticket" title="Ticket-Übersicht">
+                <x-nx-stat-grid :cols="2">
+                    <x-nx-stat label="Hohe Priorität" :value="$stats['high']" accent="var(--nx-danger)" />
+                    <x-nx-stat label="Erstellt (Monat)" :value="$stats['total']" />
+                </x-nx-stat-grid>
+            </x-nx-section>
+            <x-nx-section icon="heroicon-o-clock" title="SLA-Performance">
+                <x-nx-stat-grid :cols="2">
+                    <x-nx-stat label="Überschritten" :value="$stats['escalated']" accent="var(--nx-danger)" />
+                    <x-nx-stat label="Erledigt" :value="$stats['done']" accent="var(--nx-success)" />
+                </x-nx-stat-grid>
+            </x-nx-section>
+        </div>
+
+        <x-nx-section icon="heroicon-o-rectangle-stack" title="Meine aktiven Servicepoint-Boards" description="Die ersten fünf Boards deines Teams">
+            @if($boards->isEmpty())
+                <x-nx-card>
+                    <x-nx-empty icon="heroicon-o-rectangle-stack">Noch keine Boards. Lege links in der Sidebar das erste an.</x-nx-empty>
                 </x-nx-card>
-
-                >> LISTE = Katalog/Entitäten: Element mit Identität, erkennen & handeln statt vergleichen
+            @else
                 <x-nx-card flush class="divide-y divide-[color:var(--nx-line)]">
-                    @foreach($entities as $entity)
-                        <x-nx-list-item :href="route('servicepoint.entities.show', $entity)"
-                                        icon="heroicon-o-cube"
-                                        :title="$entity->name"
-                                        subtitle="Beschreibung"
-                                        :meta="$entity->created_at->diffForHumans()" />
+                    @foreach($boards->take(5) as $board)
+                        <x-nx-list-item :href="route('servicepoint.boards.show', $board)" icon="heroicon-o-rectangle-stack"
+                                        :title="$board->name" :subtitle="$board->description ?: 'Keine Beschreibung'" meta="Öffnen" />
                     @endforeach
                 </x-nx-card>
-            </x-nx-section>
-
-            >> Hinweis/Attention → Callout (bedeutungstragende Farbe)
-            <x-nx-callout variant="info" icon="heroicon-o-information-circle" title="Hinweis">
-                Farbe lebt nur bedeutungstragend im Inhalt — Status, Hinweis, KPI, Timing.
-            </x-nx-callout>
-        --}}
+            @endif
+        </x-nx-section>
     </x-ui-page-container>
 
-    {{-- Linke Sidebar --}}
     <x-slot name="sidebar">
-        <x-ui-page-sidebar title="Übersicht" width="w-80" :defaultOpen="true">
-            <div class="p-6 space-y-6">
-                <div>
-                    <h3 class="text-xs font-semibold uppercase tracking-wide text-[color:var(--nx-faint)] mb-3">Übersicht</h3>
-                    <div class="text-sm text-[color:var(--nx-muted)]">Noch keine Einträge.</div>
-                </div>
+        <x-ui-page-sidebar title="Schnellzugriff" width="w-80" :defaultOpen="true">
+            <div class="p-5 space-y-3">
+                <div class="text-xs font-medium uppercase tracking-wide text-[color:var(--nx-faint)]">Schnellstatistiken</div>
+                <x-nx-stat label="Aktive Boards" :value="$boards->count()" />
+                <x-nx-stat label="Offene Tickets" :value="$stats['open']" />
+                <x-nx-stat label="Eskalationen" :value="$stats['escalated']" />
             </div>
         </x-ui-page-sidebar>
     </x-slot>
-
-    {{-- Rechte Sidebar --}}
-    <x-slot name="activity">
-        <x-ui-page-sidebar title="Aktivitäten" width="w-80" :defaultOpen="false" storeKey="activityOpen" side="right">
-            <div class="p-6 space-y-6">
-                <div>
-                    <h3 class="text-xs font-semibold uppercase tracking-wide text-[color:var(--nx-faint)] mb-3">Letzte Aktivitäten</h3>
-                    <div class="text-sm text-[color:var(--nx-muted)]">Keine Aktivitäten verfügbar.</div>
-                </div>
-            </div>
-        </x-ui-page-sidebar>
-    </x-slot>
-
-    {{--
-        Modals IMMER innerhalb von <x-ui-page> platzieren (sonst „Multiple Root Elements").
-        <x-nx-modal wire:model="showCreate" size="md">
-            <x-slot name="header">Eintrag anlegen</x-slot>
-            <div class="space-y-4">
-                <x-nx-input-text name="form.name" label="Name" wire:model="form.name" required />
-            </div>
-            <x-slot name="footer">
-                <div class="flex justify-end gap-3">
-                    <x-nx-button variant="ghost" wire:click="$set('showCreate', false)">Abbrechen</x-nx-button>
-                    <x-nx-button variant="primary" wire:click="save">Speichern</x-nx-button>
-                </div>
-            </x-slot>
-        </x-nx-modal>
-    --}}
 </x-ui-page>
